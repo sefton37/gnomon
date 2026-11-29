@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A gnomon: the upright blade of a sundial, with its shadow. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFC35C" android:pathData="M40,76 L40,32 L52,76 z" />
+    <path android:fillColor="#FF4A2C40" android:pathData="M40,76 L72,76 L72,70 L52,70 z" />
+    <path android:fillColor="#FFF06A2C" android:pathData="M34,78 h40 v4 h-40 z" />
+</vector>

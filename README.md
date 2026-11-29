@@ -1,3 +1,61 @@
 # Gnomon
 
-An Android launcher that tells you what needs you. Work in progress; the README and design plan land with Spec P1.
+A launcher for Android that makes the phone feel like a calmer operating system. You open your phone and get one line on the state of things, a short list of the notifications that need you, and a count of the rest as held back. Nothing leaves the device.
+
+Package `ai.talkingrock.gnomon`. Source: <https://github.com/sefton37/gnomon>.
+
+## What Gnomon is
+
+Gnomon is the upright blade of a sundial: it does one thing, and it tells you the time. This app is a home screen built in Kotlin and Jetpack Compose that replaces the stock launcher only while you choose to keep it, and that reads your notifications to answer one question: what needs me right now?
+
+What the first phase (P1) does:
+
+- **Home screen.** An LED clock, a sky that follows the real time of day (a dithered pixel scene drawn at low resolution and scaled up with nearest-neighbour filtering, so every block stays sharp), one Gnomon line, a needs-you list, and a held-back count.
+- **Needs you.** A `NotificationListenerService` reads active notifications and a deterministic, tested ranking picks at most five. People and messages come first, then calls and reminders; ongoing, media, progress, group-summary and low-importance notifications are never eligible. Everything else eligible is counted as held back; Gnomon acts on nothing in P1. There is no model in P1: the line on the screen is a fixed template.
+- **App drawer.** Every launchable app except Gnomon itself, sorted, with search.
+- **Setup.** Two stock prompts: Android's own Home app prompt, and the system Notification access screen. Both are derived from live state each time; Gnomon stores no flag.
+
+What P1 does not do: it has no INTERNET permission, no storage, no logging, no analytics, no crash reporting, no accessibility service, no SMS, call log or contacts access, and no model. See [docs/design-plan.md](docs/design-plan.md) for the look, the phase path and the Play policy notes, and [docs/privacy.md](docs/privacy.md) for the privacy draft.
+
+## Principles
+
+These come from the Talking Rock project and carry over unchanged.
+
+1. **Local first.** Center your data around you, not a data center. Notification text is read on the device and stays on the device.
+2. **Zero trust.** Intent verified, permission asked for. Gnomon never acts on a notification without a tap, and in P1 it never acts on one at all.
+3. **No trackers.** No analytics, no crash reporting, no ad networks, no third-party services. The release manifest declares no permissions, which is checked by a test of the built package, not by a promise.
+4. **Minimal dependencies.** Every dependency is a trust decision. Gnomon uses AndroidX, Kotlin and JUnit, and nothing else.
+5. **Transparency by default.** This repository is public so anyone can check that the app does what it says.
+6. **Leave cleanly.** Pick another home app in Settings and the stock launcher returns. Nothing else on the phone changed.
+
+## Setup and leaving
+
+1. Install Gnomon from the Play Store. (Until then, `make install-phone ANDROID_SERIAL=<serial>` installs a debug build for testing.)
+2. Open it. In the SETUP pane tap **SET HOME** and accept Android's stock Home app prompt.
+3. Tap **ALLOW** and turn on Notification access for Gnomon on the system screen.
+4. The home screen fills in. Tap the bar at the bottom for the app drawer.
+
+To leave: Settings, Apps, Default apps, Home app, and choose another launcher. To remove the notification grant: Settings, Notifications, Notification access. Uninstalling Gnomon removes everything; it keeps no data.
+
+## Build and test
+
+JDK 21 and the Android SDK (platform 36, build-tools 36) are required. Each make target runs one Gradle task.
+
+    make test-count        # unit tests, prints TESTS_PASSED=<n>
+    make build-debug       # debug APK
+    make build-release     # release APK (unsigned; signing is left to Play App Signing)
+    make build-bundle      # release AAB
+    make apk-facts         # facts read from the release manifest
+    make mutants           # six deliberate breakages, each must fail the unit tests
+    make e2e               # headless emulator run with a real home role, listener and posted notifications
+    make shots-check       # judge the screenshots of the last e2e run
+
+Online and offline: a fresh clone has an empty Gradle cache, so the first build needs network access and `make` runs Gradle online. Once the cache holds this project's dependencies, `make` runs Gradle with `--offline` automatically, so a machine without network still builds. Override either way: `GNOMON_ONLINE=1 make test-count` forces online (needed after a dependency change), `GNOMON_OFFLINE=1 make test-count` forces offline. The repository holds no offline switch in `gradle.properties`.
+
+## Provenance
+
+Gnomon is by the same author as Talking Rock, RIVA and Cairn. The voice and principles are borrowed from the Talking Rock site (MIT) and from RIVA (MIT); Cairn has no licence file, so only its structure and wording ideas are borrowed, never code. The build toolchain and test layout follow an earlier project by the same author. The pixel font is drawn in this repository (MIT); notification and app text uses the system font. No third-party font or code is bundled.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

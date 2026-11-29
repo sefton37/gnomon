@@ -1,0 +1,80 @@
+package ai.talkingrock.gnomon
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/** The app drawer: every launchable app except Gnomon, sorted, with a search field that matches label substrings. */
+@Composable
+fun DrawerScreen(
+    apps: List<AppEntry>,
+    ownPackage: String,
+    onLaunch: (AppEntry) -> Unit,
+    onClose: () -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val shown = remember(apps, query) { drawerApps(apps, ownPackage, query) }
+    Box(Modifier.fillMaxSize().background(Color(Theme.BG).copy(alpha = 0.985f)).testTag("drawer")) {
+        Column(
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                PixelText("APPS " + shown.size, 3.dp, Color(Theme.SUN))
+                PixelButton("CLOSE", "btn_close_drawer", onClose, quiet = true)
+            }
+            Row(
+                Modifier.fillMaxWidth().background(Color(Theme.PANEL)).border(2.dp, Color(Theme.SUN)).padding(horizontal = 9.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PixelText(">", 2.dp, Color(Theme.SAGE))
+                BasicTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    singleLine = true,
+                    textStyle = TextStyle(color = Color(Theme.FG), fontSize = 14.sp, fontFamily = FontFamily.Monospace),
+                    cursorBrush = SolidColor(Color(Theme.SUN)),
+                    modifier = Modifier.weight(1f).testTag("drawer_search"),
+                )
+            }
+            LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                items(shown, key = { it.packageName + "/" + it.activityClass }) { app ->
+                    BasicText(
+                        app.label,
+                        style = TextStyle(color = Color(Theme.FG), fontSize = 16.sp),
+                        modifier = Modifier.fillMaxWidth().testTag("app_row").clickable { onLaunch(app) }.padding(vertical = 11.dp, horizontal = 4.dp),
+                    )
+                }
+            }
+        }
+    }
+}

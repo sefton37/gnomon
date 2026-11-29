@@ -1,0 +1,394 @@
+#!/usr/bin/env python3
+"""Emulator end to end for Gnomon (headless AVD, software rendering).
+
+    run_e2e.py run        drive the debug build on the emulator, write e2e/out/results.json and five screenshots
+    run_e2e.py selftest   prove the judge catches five deliberately flipped observations
+
+What is real: the home role is granted through the stock system prompt, the notification listener is granted through
+the platform's own notification service and is bound by the system, and every notification is posted through the
+platform's notification service. The app is driven only through adb and uiautomator, the way a person would.
+Nothing here touches a real phone. Pattern from an earlier project by the same author (MIT).
+"""
+import copy
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "e2e", "out")
+SDK = os.environ.get("SDK", os.path.expanduser("~/Android/Sdk"))
+ADB_BIN = os.path.join(SDK, "platform-tools", "adb")
+EMULATOR = os.path.join(SDK, "emulator", "emulator")
+AVD = os.environ.get("E2E_AVD", "pixel_test")
+PORT = int(os.environ.get("E2E_EMU_PORT", "5580"))
+SERIAL = "emulator-%d" % PORT
+PKG = "ai.talkingrock.gnomon"
+LISTENER = PKG + "/" + PKG + ".GnomonListenerService"
+HOME_ROLE = "android.app.role.HOME"
+DEBUG_APK = os.path.join(ROOT, "app/build/outputs/apk/debug/app-debug.apk")
+WORDS = ["nothing", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+         "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
+SHOTS = [("01-onboarding.png", "home"), ("02-home-granted.png", "home"), ("03-needs-you.png", "home"),
+         ("04-drawer.png", "drawer"), ("05-drawer-search.png", "drawer")]
+
+
+# ---------------------------------------------------------------- adb helpers
+
+def adb(*args, check=True, binary=False, timeout=90):
+    p = subprocess.run([ADB_BIN, "-s", SERIAL, *args], capture_output=True, timeout=timeout)
+    if check and p.returncode != 0:
+        raise RuntimeError("adb %s failed: %s" % (" ".join(args), p.stderr.decode(errors="replace")))
+    return p.stdout if binary else p.stdout.decode(errors="replace")
+
+
+def sh(cmd, check=True):
+    """Run one shell command string on the device, so quoting is the device shell's."""
+    return adb("shell", cmd, check=check)
+
+
+def start_emulator():
+    devices = subprocess.run([ADB_BIN, "devices"], capture_output=True, text=True).stdout
+    proc = None
+    if SERIAL not in devices:
+        log = open(os.path.join(OUT, "emulator.log"), "w")
+        proc = subprocess.Popen(
+            [EMULATOR, "-avd", AVD, "-no-window", "-no-audio", "-no-snapshot", "-no-boot-anim",
+             "-gpu", "swiftshader_indirect", "-port", str(PORT)],
+            stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    subprocess.run([ADB_BIN, "-s", SERIAL, "wait-for-device"], timeout=300)
+    deadline = time.time() + 360
+    while time.time() < deadline:
+        if adb("shell", "getprop", "sys.boot_completed", check=False).strip() == "1":
+            break
+        time.sleep(3)
+    else:
+        raise RuntimeError("emulator did not finish booting")
+    for key in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+        adb("shell", "settings", "put", "global", key, "0")
+    adb("shell", "input", "keyevent", "82", check=False)
+    return proc
+
+
+def stop_emulator(proc):
+    """Stop only an emulator this run started."""
+    if proc is None:
+        return
+    subprocess.run([ADB_BIN, "-s", SERIAL, "emu", "kill"], capture_output=True, timeout=60)
+    try:
+        proc.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+
+
+# ---------------------------------------------------------------- ui helpers
+
+def dump():
+    adb("shell", "uiautomator", "dump", "--compressed", "/sdcard/ui.xml", check=False)
+    raw = adb("shell", "cat", "/sdcard/ui.xml", check=False)
+    start, end = raw.find("<?xml"), raw.rfind("</hierarchy>")
+    if start < 0 or end < 0:
+        return []
+    nodes = []
+    for n in ET.fromstring(raw[start:end + len("</hierarchy>")]).iter("node"):
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds", ""))
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            nodes.append({"text": n.get("text", ""), "rid": n.get("resource-id", ""), "desc": n.get("content-desc", ""),
+                          "x1": x1, "y1": y1, "x2": x2, "y2": y2, "cx": (x1 + x2) // 2, "cy": (y1 + y2) // 2})
+    return nodes
+
+
+def wait_for(pred, timeout=25, step=1.0):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        nodes = dump()
+        if pred(nodes):
+            return nodes
+        time.sleep(step)
+    return None
+
+
+def rid(name):
+    return lambda nodes: any(n["rid"] == name for n in nodes)
+
+
+def text(s):
+    return lambda nodes: any(n["text"] == s for n in nodes)
+
+
+def tap(node):
+    adb("shell", "input", "tap", str(node["cx"]), str(node["cy"]))
+
+
+def tap_rid(name, timeout=20):
+    nodes = wait_for(rid(name), timeout)
+    if not nodes:
+        raise RuntimeError("no node with id " + name)
+    tap(next(n for n in nodes if n["rid"] == name))
+
+
+def resumed():
+    out = adb("shell", "dumpsys", "activity", "activities", check=False)
+    m = re.search(r"topResumedActivity=ActivityRecord\{\S+ \S+ (\S+)", out)
+    return m.group(1) if m else ""
+
+
+def holders():
+    return adb("shell", "cmd", "role", "get-role-holders", "--user", "0", HOME_ROLE, check=False).strip()
+
+
+def screenshot(name):
+    path = os.path.join(OUT, name)
+    with open(path, "wb") as fh:
+        fh.write(adb("exec-out", "screencap", "-p", binary=True))
+    return os.path.getsize(path)
+
+
+def launch():
+    adb("shell", "am", "start", "-n", PKG + "/.MainActivity")
+    time.sleep(2.5)
+
+
+def inside(outer, inner):
+    return outer["x1"] <= inner["x1"] and outer["y1"] <= inner["y1"] and outer["x2"] >= inner["x2"] and outer["y2"] >= inner["y2"]
+
+
+def need_rows(nodes):
+    """The text inside each need_row, in screen order."""
+    rows = [n for n in nodes if n["rid"] == "need_row"]
+    rows.sort(key=lambda n: n["y1"])
+    return [" | ".join(c["text"] for c in nodes if c["text"] and inside(r, c)) for r in rows]
+
+
+def desc_of(nodes, prefix):
+    return next((n["desc"] for n in nodes if n["desc"].startswith(prefix)), "")
+
+
+def expected_line(hour, needs, held):
+    greeting = "Good morning" if 5 <= hour <= 11 else "Good afternoon" if 12 <= hour <= 17 else "Good evening"
+    need = "One thing needs you" if needs == 1 else WORDS[needs].capitalize() + " things need you"
+    tail = "; %s held back" % WORDS[held] if held > 0 else ""
+    return "%s. %s%s." % (greeting, need, tail)
+
+
+def status_icons_light(path):
+    """The status bar strip holds light (near white) icon pixels: legible on the dark sky."""
+    from PIL import Image
+    im = Image.open(path).convert("L")
+    w, h = im.size
+    strip = im.crop((int(w * 0.04), int(h * 0.012), int(w * 0.30), int(h * 0.035)))
+    return sum(1 for v in strip.get_flattened_data() if v >= 200) >= 30 if hasattr(strip, "get_flattened_data") \
+        else sum(1 for v in strip.getdata() if v >= 200) >= 30
+
+
+# ---------------------------------------------------------------- the run
+
+def drive():
+    obs = {}
+    shots = []
+    seen = []  # every text and description read off the screen, to look for banned wording
+
+    def shot(i):
+        name, kind = SHOTS[i]
+        shots.append({"file": name, "kind": kind, "bytes": screenshot(name)})
+
+    adb("uninstall", PKG, check=False)
+    original_home = holders()
+    adb("install", "-r", DEBUG_APK)
+    adb("shell", "cmd", "notification", "disallow_listener", LISTENER, check=False)
+    # Posts from an earlier run belong to the shell package; stopping it cancels them, so every run starts clean.
+    adb("shell", "am", "force-stop", "com.android.shell", check=False)
+    launch()
+
+    # 1. Onboarding: both steps missing, nothing in the list.
+    nodes = wait_for(rid("setup_pane"))
+    seen += [n["text"] + n["desc"] for n in nodes or []]
+    obs["onboarding_shows_both_steps"] = bool(nodes) and any(n["rid"] == "btn_set_home" for n in nodes) \
+        and any(n["rid"] == "btn_allow_notifications" for n in nodes) and desc_of(nodes, "SETUP") == "SETUP 2"
+    # Without notification access nothing may claim that nothing needs you or that nothing is waiting.
+    alltext = " ".join(n["text"] + " " + n["desc"] for n in nodes or []).lower()
+    line0 = next((n["text"] for n in nodes or [] if n["rid"] == "gnomon_line"), "")
+    obs["onboarding_claims_nothing"] = bool(nodes) and "can't see your notifications yet" in line0 and "access" in line0 \
+        and not any(w in alltext for w in ("nothing needs", "nothing else", "none held back", "waiting", "all clear"))
+    shot(0)
+    obs["status_icons_light"] = status_icons_light(os.path.join(OUT, SHOTS[0][0]))
+
+    # 2. The real home role prompt: pick Gnomon, accept.
+    tap_rid("btn_set_home")
+    prompt = wait_for(text("Set Gnomon as your default home app?"))
+    obs["role_prompt_is_the_stock_dialog"] = bool(prompt) and any(n["rid"] == "android:id/button1" for n in prompt)
+    if prompt:
+        pick = next((n for n in prompt if n["text"] == "Gnomon"), None)
+        if pick:
+            tap(pick)
+            time.sleep(1)
+        tap_rid("android:id/button1")
+    time.sleep(2)
+    obs["home_role_held_by_gnomon"] = holders() == PKG
+
+    # 3. The notification access link opens the system screen, then the listener is granted.
+    launch()
+    tap_rid("btn_allow_notifications")
+    time.sleep(2)
+    obs["listener_link_opens_system_screen"] = "NotificationAccessSettings" in resumed()
+    adb("shell", "input", "keyevent", "4")
+    time.sleep(1)
+    adb("shell", "cmd", "notification", "allow_listener", LISTENER)
+    time.sleep(2)
+    live = adb("shell", "dumpsys", "notification", check=False)
+    obs["listener_bound_by_the_system"] = re.search(r"Live notification listeners.*?ComponentInfo\{" + re.escape(LISTENER), live, re.S) is not None
+
+    # 4. The Home key now opens Gnomon: it really is the home app. Setup pane is gone.
+    adb("shell", "input", "keyevent", "3")
+    time.sleep(2.5)
+    obs["home_key_opens_gnomon"] = resumed().startswith(PKG)
+    nodes = wait_for(rid("gnomon_line")) or []
+    obs["setup_gone_after_grants"] = bool(nodes) and not any(n["rid"] == "setup_pane" for n in nodes)
+    now = adb("shell", "date", "+%H:%M").strip()
+    obs["led_clock_matches_device"] = bool(nodes) and desc_of_rid(nodes, "led_clock") in clock_window(now)
+    seen += [n["text"] + n["desc"] for n in nodes]
+    before = need_rows(nodes)
+    line1 = next((n["text"] for n in nodes if n["rid"] == "gnomon_line"), "")
+    # With access and an empty list the line is a timed answer; the emulator image may hold a notification of its own.
+    obs["empty_list_gives_timed_answer"] = bool(before) or re.match(r"Good \w+\. Nothing needs you as of \d{1,2}:\d\d\.$", line1) is not None
+    obs["no_conversation_before_posting"] = len(before) < 5 and not any("Ada" in r for r in before)
+    shot(1)
+
+    # 5. Real notifications through the platform service: one conversation, six plain, one media.
+    for i in range(1, 7):
+        sh("cmd notification post -t 'Plain %d' gnplain%d 'Plain body %d'" % (i, i, i))
+    sh("cmd notification post -S messaging --conversation 'Ada' --message 'Ada:Lunch at noon?' gnmsg 'Lunch at noon?'")
+    sh("cmd notification post -S media -t 'MEDIA-SENTINEL' gnmedia 'Artist'")
+    nodes = wait_for(lambda ns: len(need_rows(ns)) >= 5 and "NEEDS YOU 5" in [n["desc"] for n in ns], 30) or []
+    rows = need_rows(nodes)
+    obs["needs_you_has_five_rows"] = len(rows) == 5
+    obs["conversation_ranked_first"] = bool(rows) and "Ada" in rows[0] and "Lunch at noon?" in rows[0]
+    seen += [n["text"] + n["desc"] for n in nodes]
+    held = desc_of(nodes, "HELD BACK")
+    m = re.match(r"HELD BACK (\d+)$", held)
+    held_n = int(m.group(1)) if m else -1
+    # Seven eligible notifications were posted; an emulator image may hold more of its own, so at least two are held back.
+    obs["held_back_counts_the_rest"] = held_n >= 2
+    hour = int(now.split(":")[0])
+    line = next((n["text"] for n in nodes if n["rid"] == "gnomon_line"), "")
+    obs["gnomon_line_is_the_template"] = bool(m) and line == expected_line(hour, 5, held_n)
+    obs["media_never_listed"] = bool(nodes) and not any("MEDIA-SENTINEL" in n["text"] for n in nodes)
+    shot(2)
+
+    # 6. Drawer: every launchable app but Gnomon, sorted; search narrows by label substring.
+    tap_rid("prompt_bar")
+    nodes = wait_for(rid("drawer")) or []
+    labels = [n["text"] for n in sorted((x for x in nodes if x["rid"] == "app_row"), key=lambda x: x["y1"])]
+    obs["drawer_lists_apps_sorted"] = len(labels) >= 5 and labels == sorted(labels, key=str.lower)
+    seen += [n["text"] + n["desc"] for n in nodes]
+    obs["no_handled_word_on_screen"] = bool(seen) and not any("handled" in t.lower() for t in seen)
+    shot(3)
+    tap_rid("drawer_search")
+    time.sleep(0.5)
+    adb("shell", "input", "text", "gnom")
+    time.sleep(1.2)
+    nodes = dump()
+    obs["drawer_excludes_gnomon"] = any(n["rid"] == "drawer" for n in nodes) and not any(n["rid"] == "app_row" for n in nodes)
+    for _ in range(4):
+        adb("shell", "input", "keyevent", "67")
+    adb("shell", "input", "text", "set")
+    time.sleep(1.2)
+    nodes = dump()
+    found = [n["text"] for n in nodes if n["rid"] == "app_row"]
+    obs["search_narrows_by_substring"] = 1 <= len(found) < len(labels) and all("set" in f.lower() for f in found)
+    shot(4)
+
+    # 7. Launch an app from the drawer, then Home returns to Gnomon.
+    target = next((n for n in nodes if n["rid"] == "app_row" and n["text"] == "Settings"), None)
+    if target:
+        tap(target)
+        time.sleep(2.5)
+    obs["drawer_launches_an_app"] = target is not None and resumed().startswith("com.android.settings")
+    adb("shell", "input", "keyevent", "3")
+    time.sleep(2)
+    obs["home_returns_after_launch"] = resumed().startswith(PKG)
+
+    # 8. Leave cleanly, as Settings, Default apps, Home app does: give the role back to the earlier launcher. Home no
+    # longer opens Gnomon and the app uninstalls.
+    if original_home and original_home != PKG:
+        adb("shell", "cmd", "role", "add-role-holder", "--user", "0", HOME_ROLE, original_home, check=False)
+    time.sleep(1.5)
+    adb("shell", "input", "keyevent", "3")
+    time.sleep(2)
+    obs["leaves_cleanly"] = bool(original_home) and original_home != PKG and holders() == original_home \
+        and not resumed().startswith(PKG)
+    adb("shell", "cmd", "notification", "disallow_listener", LISTENER, check=False)
+    adb("uninstall", PKG, check=False)
+    return obs, shots
+
+
+def desc_of_rid(nodes, name):
+    return next((n["desc"] for n in nodes if n["rid"] == name), "")
+
+
+def clock_window(hhmm):
+    """The device minute just read, or the one before it (the clock redraws every 15 seconds)."""
+    h, m = map(int, hhmm.split(":"))
+    prev = (h * 60 + m - 1) % 1440
+    return {hhmm, "%02d:%02d" % (prev // 60, prev % 60)}
+
+
+# ---------------------------------------------------------------- the judge
+
+def evaluate(obs):
+    """{check: ok}. Every observation must be exactly True; a missing one fails."""
+    wanted = [
+        "onboarding_shows_both_steps", "onboarding_claims_nothing", "status_icons_light", "empty_list_gives_timed_answer", "no_handled_word_on_screen", "role_prompt_is_the_stock_dialog",
+        "home_role_held_by_gnomon", "listener_link_opens_system_screen", "listener_bound_by_the_system",
+        "home_key_opens_gnomon", "setup_gone_after_grants", "no_conversation_before_posting", "led_clock_matches_device", "needs_you_has_five_rows",
+        "conversation_ranked_first", "held_back_counts_the_rest", "gnomon_line_is_the_template", "media_never_listed",
+        "drawer_lists_apps_sorted", "drawer_excludes_gnomon", "search_narrows_by_substring", "drawer_launches_an_app",
+        "home_returns_after_launch", "leaves_cleanly",
+    ]
+    return {k: obs.get(k) is True for k in wanted}
+
+
+def run():
+    os.makedirs(OUT, exist_ok=True)
+    for f in os.listdir(OUT):
+        if f.endswith(".png") or f == "results.json":
+            os.remove(os.path.join(OUT, f))
+    started = time.time()
+    proc = start_emulator()
+    try:
+        obs, shots = drive()
+    finally:
+        stop_emulator(proc)
+    checks = evaluate(obs)
+    fails = [k for k, ok in checks.items() if not ok]
+    with open(os.path.join(OUT, "results.json"), "w") as fh:
+        json.dump({"run_started": started, "observations": obs, "checks": checks, "shots": shots}, fh, indent=1)
+    for k in fails:
+        print("FAIL", k, file=sys.stderr)
+    print("E2E_RESULT pass=%d fails=%d" % (1 if not fails else 0, len(fails)))
+    return 0 if not fails else 1
+
+
+def selftest():
+    good = {k: True for k in evaluate({})}
+    assert not [k for k, ok in evaluate(good).items() if not ok], "the all-true control must pass"
+    flips = ["home_role_held_by_gnomon", "listener_bound_by_the_system", "conversation_ranked_first",
+             "media_never_listed", "drawer_excludes_gnomon"]
+    caught = 0
+    for k in flips:
+        bad = copy.deepcopy(good)
+        bad[k] = False
+        caught += 1 if not all(evaluate(bad).values()) else 0
+    bad = copy.deepcopy(good)
+    del bad["needs_you_has_five_rows"]
+    missing_caught = not all(evaluate(bad).values())
+    print("E2E_SELFTEST caught=%d of %d missing_observation_caught=%s" % (caught, len(flips), missing_caught))
+    return 0 if caught == len(flips) and missing_caught else 1
+
+
+if __name__ == "__main__":
+    sys.exit(run() if sys.argv[1:] == ["run"] else selftest() if sys.argv[1:] == ["selftest"] else 2)

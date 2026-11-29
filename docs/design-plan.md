@@ -1,0 +1,114 @@
+# Gnomon design plan
+
+Status: P1 (shell and home). Package `ai.talkingrock.gnomon`. This document says what Gnomon looks like, what it will and will not do, and how it stays inside the rules of the Play Store.
+
+## Brief: a phone that stops pulling
+
+Source: design note, 2026-11-29.
+
+The phone should stop pulling at you. Success is shorter visits and less reaching, not more opens. A gnomon is the sundial pin that casts the shadow: it does one thing and tells you the time.
+
+What Gnomon could do (P1 unless marked as a later phase):
+
+- Rank by consequence: a person is waiting, something has a clock, or it is noise. (P1 ranks by people and messages first, then calls and reminders; a fuller consequence model is later.)
+- Keep the held-back count as an auditable promise, with the list one tap away. (Later: the list behind the count.)
+- Give a moment-aware line, such as the gate on a travel day or the meeting before a meeting. (Later.)
+- Keep an always-through list of people and senders that bypass ranking. (Later.)
+- Batch delivery into windows, with only real exceptions interrupting. (Later.)
+- Mirror reach patterns neutrally, never as a scold. (Later.)
+
+What Gnomon should not or cannot do:
+
+- See inside other apps. It reads notification text only; accessibility tricks risk Play policy and feel invasive.
+- Assume a snippet does not matter. The goal is for ranking to fail open: when in doubt, show it. (Later. P1 is simpler: it caps the list at five and leaves low-importance, ongoing and media notifications out of both the list and the held-back count; they stay in the notification shade.)
+- Run large on-device models. Battery and heat make that a poor trade.
+- Optimise for opens or engagement.
+- Decide for the user. It reports; the user chooses.
+
+Anti-pull mechanics, which every screen is held to:
+
+1. Close open loops with a definite answer. With notification access granted and nothing needing you, the line says so with a time ("Nothing needs you as of 8:31."), so there is nothing to go and check. Without access it says plainly that Gnomon cannot see notifications yet; it never claims a quiet it cannot know.
+2. No variable reward. The same state always gives the same screen.
+3. Treat the reach as information, with an occasional optional "what did you pick me up for?". (Later.)
+4. Trustworthy quiet: the held-back count and the line are true or absent, never reassuring by default.
+5. Every screen ends. No feed, nothing below the fold.
+6. Friction on pull apps is opt-in and set by the user's own rules, never Gnomon's. (Later.)
+
+## Look: Field Terminal
+
+The home screen is a field terminal set against a desert sky.
+
+- **Ground.** A plum ground (`#140a12`) with panel and rule tones (`#1f1019`, `#2e1a26`, `#4a2c40`). Cream text (`#f6e6cc`), a dim tone for secondary text (`#a8949f`).
+- **Accents.** Sun (`#ffc35c`) for the clock and buttons, ember (`#f06a2c`) for the Gnomon pane, lavender (`#aaa6dc`) and sage (`#93b07a`) for small marks, coral (`#e2503a`) for warnings. The same values live in `Theme.kt` and a unit test pins them.
+- **Sky.** A dithered, time-of-day sky drawn at 90 logical pixels across, with ordered 4 by 4 dithering between a few colour stops, a sun or moon, stars at night, two ridges and a few cacti. The canvas is scaled up by a whole number with nearest-neighbour filtering (no smoothing), so every logical pixel stays a hard square.
+- **Chrome.** Panes with inset pixel-font titles, hard offset shadows on buttons, and an LED clock whose digits are separate lit squares.
+- **Fonts.** The pixel font is a 5 by 7 grid drawn in this repository (`PixelFont.kt`, MIT) and used for chrome labels and the clock only. Notification and app text can be in any script, so it uses the system font. No third-party font is bundled.
+
+The look is ported from an in-house design mock-up by the same author; no code or asset from another project is used.
+
+## Home screen anatomy
+
+From top to bottom:
+
+1. **LED clock and date.** 24 hour, sun coloured, over clear sky.
+2. **GNOMON pane.** One calm line from a fixed template: a greeting for the hour, then how many things need you and how many are held back, or a timed all-clear when nothing needs you ("Nothing needs you as of 8:31."). Without notification access it says that Gnomon cannot see notifications yet and needs access. No model writes it.
+3. **SETUP pane.** Shown only while a step is missing: the stock Home app prompt (via `ROLE_HOME`) and a link to Notification access. Derived from live role and listener state every time the screen resumes; nothing is stored.
+4. **NEEDS YOU pane.** At most five notifications. Each row shows the app name, the title and text, and an OPEN button that fires the notification's own target. Gnomon never dismisses or edits a notification.
+5. **HELD BACK pane.** The count of eligible notifications that did not make the list. Gnomon acts on nothing in P1, so it says "held back" and never claims to have dealt with anything; they all remain in the notification shade. Without notification access the pane says the count is unknown until access is granted, and the needs-you pane says Gnomon cannot see notifications yet.
+6. **Prompt bar.** Opens the app drawer: every launchable app except Gnomon, sorted ignoring case, with a search field that matches label substrings.
+
+Ranking, in words: ongoing, media, progress, group-summary, quiet-category and low-importance notifications are never eligible. Of the rest, messages (the messaging style) score highest, then calls and reminders, then email and events, then everything else. A reply-capable notification scores higher, and score decays with age. Ties break by notification key so the order is stable.
+
+## The agency ladder
+
+How much Gnomon may do for you, adapted to what Play policy and good manners allow. Each rung is a separate decision, opt-in, and reversible.
+
+- **Rung 1: Watch.** Read notifications through a `NotificationListenerService` and tell you what needs you. Nothing on the phone changes. This is P1.
+- **Rung 2: Sort.** Group, rank and quiet the list using a deterministic ranking (by consequence, with an always-through list of people and senders that bypass it), and later optionally a model you connect yourself. Still no change to your notifications.
+- **Rung 3: Draft.** Prepare a reply and show it to you. Nothing is sent until you tap send, in the app that owns the conversation.
+- **Rung 4: Act on a notification.** Use the notification's own actions, including a reply through `RemoteInput`, but only after an explicit tap on that specific action. Gnomon never acts without a tap, and it never uses an `AccessibilityService` to drive other apps.
+
+## Phase path
+
+- **P1 (this phase).** Repository docs, the Compose launcher shell, the Field Terminal home, a deterministic needs-you list, unit tests, mutation checks and an emulator end to end. No INTERNET permission.
+- **P2.** Connect a brain: an optional, opt-in connection to any OpenAI-compatible endpoint or a Claude API key you supply. This is the first phase that needs the network, so it is the first to add the INTERNET permission, a prominent disclosure and an updated Data safety form. It stays off until you turn it on.
+- **P3.** Drafts (Rung 3) and a model-written Gnomon line, still showing you everything before anything is sent.
+- **P4.** Acting on a notification (Rung 4) with per-action confirmation.
+
+Out of scope for P1: any model, connect-a-brain, the assistant role, a Play listing or upload, Play signing keys, widgets, wallpaper changes, persistence of any kind.
+
+## Play Store policy notes
+
+- **Target API.** Play requires new apps to target API level 36. Gnomon compiles and targets API level 36 and supports Android 10 (API 29) and later, the first release with `RoleManager` and `ROLE_HOME`.
+- **Home role.** Gnomon asks for `ROLE_HOME` through the stock system prompt (`RoleManager.createRequestRoleIntent`). It does not hide, disable or replace any other app or setting.
+- **App list.** The drawer uses a `<queries>` entry for the launcher intent. It does not request `QUERY_ALL_PACKAGES`, which Play restricts.
+- **Notifications.** Reading notifications uses a `NotificationListenerService`, enabled by the user on the system Notification access screen. The app explains why before sending you there. P1 reads text in memory only and stores, logs and sends nothing.
+- **No accessibility service.** Play limits `AccessibilityService` to accessibility use. Gnomon does not declare one and never will for automation.
+- **Sensitive data.** No SMS, call log or contacts permissions. No device admin. No component disabling.
+- **Data safety.** P1 collects and shares nothing. The release manifest declares no permissions at all, and the build checks that.
+- **Signing.** Release signing is left to Play App Signing; no key is in this repository.
+
+## Setup and leaving
+
+Setup: open Gnomon, tap SET HOME and accept the stock Home app prompt, then tap ALLOW and turn on Notification access.
+
+Leaving: Settings, Apps, Default apps, Home app, and pick another launcher. The stock launcher returns at once. To withdraw the notification grant: Settings, Notifications, Notification access. Uninstalling removes Gnomon completely; it keeps no data to clean up.
+
+A launcher must never trap you. Back does nothing on the home screen except close the drawer, and Gnomon never blocks a way out of itself.
+
+## Decisions and open questions
+
+Decisions taken for P1 (the owner may overturn them):
+
+1. The application id is `ai.talkingrock.gnomon`. It is permanent once on Play, so change it before the first upload or never.
+2. `minSdk` 29, `compileSdk` and `targetSdk` 36.
+3. App list through a launcher `<queries>` entry, not `QUERY_ALL_PACKAGES`. The drawer excludes Gnomon itself.
+4. Needs-you holds at most five items; held back is eligible minus needs-you.
+5. P1 stores, logs and sends nothing. Setup state comes from the live role and listener state.
+6. Release signing is left to Play App Signing.
+
+Open questions:
+
+- Whether the daily phone should run Gnomon, or a second device first.
+- Whether a later phase should offer a small on-device model for sorting instead of, or as well as, an endpoint the user connects.
+- Icon and name finish: the launcher icon is a placeholder sundial blade.
