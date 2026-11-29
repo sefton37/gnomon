@@ -46,6 +46,25 @@ The home screen is a field terminal set against a desert sky.
 
 The look is ported from an in-house design mock-up by the same author; no code or asset from another project is used.
 
+## Eras
+
+The home background and chrome can be drawn in one of four computing eras, picked once from the drawer (the ERA button beside the title). Field Terminal above is the default and is the 90s 16-bit era. An era is data: a palette, a logical sky width, the eleven colour tokens, a chrome description (border, title, button, panel opacity, scanlines, font treatment) and a sky renderer. The time-of-day mapping of the Field Terminal sky applies unchanged in every era.
+
+| id | picker name | depth line | colours | sky columns | look |
+| -- | -- | -- | -- | -- | -- |
+| `phosphor70` | 70s PHOSPHOR | 1-bit, 2 colours | 2 in the sky; chrome uses four intensity steps of one green hue | 48 | 4 by 4 ordered dither between off and lit, a lit-disc sun, scanlines baked into the cached bitmap, single-line borders, inverse title tab, dot-matrix text, glow only as a text shadow under the LED digits |
+| `home4` | 80s 4-BIT | 4-bit, 16 colours | the sixteen RGBI colours: each channel off or `0xAA`, plus the `0x55` lift for the bright half, dark yellow shown as brown | 64 | hard colour bands with a 2 by 2 checker mix at each seam, double-line borders, full-width title bars, a blue ground, touching text cells |
+| `console8` | 80s 8-BIT | 8-bit, 32 colours | 32 hand-chosen colours of our own, at most four in any 8 by 8 tile | 80 | no dither: flat tile-row bands, tile patterns for hills and ground, sprite sun and moon, chunky borders, doubled-wide text cells |
+| `field16` | 90s 16-BIT | 16-bit, 20 colours | the 20 colours of the Field Terminal sky | 90 | byte-identical to the first phase |
+
+The picker shows the true colour count of each era, so the 16-bit era says 20, not the nominal 65,536. Names use generic words; the RGBI values are the standard facts of that palette, and no palette is copied from a proprietary asset. Fonts are not new: the one 5 by 7 `PixelFont` is reused with a treatment per era, and no font file is bundled.
+
+Cost and battery. A sky frame is built at low resolution (at most 40,000 logical pixels on a 20:9 phone) and cached by era, screen size and a ten-minute step of the day, so a day builds at most 144 frames and a screen that is not changing builds none. There is no animation and no frame callback anywhere. That structure, not a measured milliampere figure, is the battery claim.
+
+Storage. The chosen era is the one setting Gnomon stores: a private `SharedPreferences` file with one string key holding the era id, written with `apply()`. It is a platform class, so no dependency is added; the file is private to the app and not backed up. It is read once before the first frame. A missing, corrupt or retired value falls back to the default era. There is no random era, no daily era, no unlockable era and no era chosen from the clock, location or usage: the era is whatever the person last picked. Notification text is still never stored.
+
+Later (not in this phase): 32-bit, 64-bit, 2000s and 2010s eras, with a software rasteriser as the leading approach for the 3D looks.
+
 ## Home screen anatomy
 
 From top to bottom:

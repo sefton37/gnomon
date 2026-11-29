@@ -1,0 +1,47 @@
+package ai.talkingrock.gnomon
+
+import android.content.Context
+import android.content.SharedPreferences
+
+/** Two methods over a settings file, so tests can stand in an in-memory fake. */
+interface EraSettings {
+    fun read(key: String): String?
+    fun write(key: String, value: String)
+}
+
+/**
+ * The one stored setting in Gnomon: which era the home screen is drawn in. The value is the era's stable id and
+ * nothing else. A missing, corrupt or retired value resolves to the default era and never throws.
+ */
+class EraStore(private val settings: EraSettings) {
+    fun load(): Era {
+        val stored = try {
+            settings.read(KEY)
+        } catch (_: RuntimeException) {
+            null
+        }
+        return Eras.resolve(stored)
+    }
+
+    fun save(era: Era) {
+        settings.write(KEY, era.id)
+    }
+
+    companion object {
+        const val KEY = "era"
+        private const val FILE = "gnomon_era"
+
+        fun forContext(context: Context): EraStore = EraStore(PrefsSettings(context.applicationContext))
+    }
+
+    /** The device-backed settings: a private SharedPreferences file with one string key, written with apply(). */
+    private class PrefsSettings(context: Context) : EraSettings {
+        private val prefs: SharedPreferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+
+        override fun read(key: String): String? = prefs.getString(key, null)
+
+        override fun write(key: String, value: String) {
+            prefs.edit().putString(key, value).apply()
+        }
+    }
+}

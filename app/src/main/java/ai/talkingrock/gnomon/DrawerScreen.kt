@@ -1,7 +1,6 @@
 package ai.talkingrock.gnomon
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,6 +37,7 @@ fun DrawerScreen(
     apps: List<AppEntry>,
     ownPackage: String,
     onLaunch: (AppEntry) -> Unit,
+    onOpenEra: () -> Unit,
     onClose: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
@@ -49,10 +49,13 @@ fun DrawerScreen(
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 PixelText("APPS " + shown.size, 3.dp, Color(Theme.SUN))
-                PixelButton("CLOSE", "btn_close_drawer", onClose, quiet = true)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    PixelButton("ERA", "drawer_era_button", onOpenEra, quiet = true)
+                    PixelButton("CLOSE", "btn_close_drawer", onClose, quiet = true)
+                }
             }
             Row(
-                Modifier.fillMaxWidth().background(Color(Theme.PANEL)).border(2.dp, Color(Theme.SUN)).padding(horizontal = 9.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().background(Color(Theme.PANEL)).eraBorder(Color(Theme.SUN)).padding(horizontal = 9.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {

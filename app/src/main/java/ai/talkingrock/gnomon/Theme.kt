@@ -1,26 +1,38 @@
 package ai.talkingrock.gnomon
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
 /**
- * Field Terminal palette: a plum ground with sun, ember, lavender and sage accents.
- * The tokens are the single source; docs/design-plan.md lists the same hex values.
+ * The colour tokens of the current era. The default era is the Field Terminal palette: a plum ground with sun, ember,
+ * lavender and sage accents. [current] is Compose state, so every screen that reads a token redraws when it changes.
+ * The tokens are the single source; docs/design-plan.md lists the Field Terminal hex values.
  */
 object Theme {
-    private fun rgb(hex: Int): Int = 0xFF000000.toInt() or hex
+    private var era: Era by mutableStateOf(Eras.default)
 
-    val BG = rgb(0x140A12)
-    val PANEL = rgb(0x1F1019)
-    val OVER = rgb(0x2E1A26)
-    val RULE = rgb(0x4A2C40)
-    val FG = rgb(0xF6E6CC)
-    val DIM = rgb(0xA8949F)
-    val SUN = rgb(0xFFC35C)
-    val EMBER = rgb(0xF06A2C)
-    val LAV = rgb(0xAAA6DC)
-    val SAGE = rgb(0x93B07A)
-    val CORAL = rgb(0xE2503A)
+    /** The era the screens are drawn in. Set once at start from the stored choice, then by the picker. */
+    var current: Era
+        get() = era
+        set(value) { era = value }
 
-    val TOKENS: Map<String, Int> = linkedMapOf(
-        "bg" to BG, "panel" to PANEL, "over" to OVER, "rule" to RULE, "fg" to FG, "dim" to DIM,
-        "sun" to SUN, "ember" to EMBER, "lav" to LAV, "sage" to SAGE, "coral" to CORAL,
-    )
+    private fun token(name: String): Int = era.tokens.getValue(name)
+
+    val BG: Int get() = token("bg")
+    val PANEL: Int get() = token("panel")
+    val OVER: Int get() = token("over")
+    val RULE: Int get() = token("rule")
+    val FG: Int get() = token("fg")
+    val DIM: Int get() = token("dim")
+    val SUN: Int get() = token("sun")
+    val EMBER: Int get() = token("ember")
+    val LAV: Int get() = token("lav")
+    val SAGE: Int get() = token("sage")
+    val CORAL: Int get() = token("coral")
+
+    /** The shadow under LED digits and hard-shadow buttons. */
+    val SHADOW: Int get() = era.chrome.shadow
+
+    val TOKENS: Map<String, Int> get() = era.tokens
 }

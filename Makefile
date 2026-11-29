@@ -24,7 +24,7 @@ GRADLE      := ./gradlew $(GNOMON_GRADLE_FLAGS)
 export DEBUG_APK RELEASE_APK BUILD_TOOLS SDK GNOMON_GRADLE_FLAGS
 
 .PHONY: build-debug build-release build-bundle test-run test-count test-names apk-facts manifest-permissions-raw \
-        mutants e2e e2e-selftest shots-check install-phone
+        mutants e2e e2e-selftest shots-check install-phone era-mutants e2e-eras eras-shots-check eras-perf
 
 build-debug:
 	@$(GRADLE) assembleDebug
@@ -81,3 +81,20 @@ install-phone:
 	  echo "NEED_SERIAL: run make install-phone ANDROID_SERIAL=<serial> (adb devices lists it)"; exit 2; fi
 	@$(MAKE) --no-print-directory build-debug
 	@$(SDK)/platform-tools/adb -s "$(ANDROID_SERIAL)" install -r "$(DEBUG_APK)"
+
+# Eras (spec 656). Six deliberate era breakages in scratch copies; the unit tests must fail for every one.
+era-mutants:
+	@$(PYTHON) tools/era_mutants.py
+
+# Emulator end to end for the picker: every era picked through the drawer, persisted, home still working.
+e2e-eras: build-debug
+	@$(PYTHON) e2e/run_eras.py run
+
+# Judge the era screenshots of the last e2e-eras run in pixels, then prove the judge rejects six bad inputs.
+eras-shots-check:
+	@$(PYTHON) tools/eras_check.py run
+	@$(PYTHON) tools/eras_check.py selftest
+
+# Cold-start time in each era on the emulator (median of three).
+eras-perf: build-debug
+	@$(PYTHON) e2e/run_eras.py perf

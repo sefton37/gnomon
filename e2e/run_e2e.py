@@ -39,6 +39,9 @@ SHOTS = [("01-onboarding.png", "home"), ("02-home-granted.png", "home"), ("03-ne
 # ---------------------------------------------------------------- adb helpers
 
 def adb(*args, check=True, binary=False, timeout=90):
+    # Every call is pinned to the emulator by serial. A real phone on the same adb server is never addressed.
+    if not SERIAL.startswith("emulator-"):
+        raise RuntimeError("refusing to run adb against a non-emulator serial: " + SERIAL)
     p = subprocess.run([ADB_BIN, "-s", SERIAL, *args], capture_output=True, timeout=timeout)
     if check and p.returncode != 0:
         raise RuntimeError("adb %s failed: %s" % (" ".join(args), p.stderr.decode(errors="replace")))
@@ -71,6 +74,60 @@ def start_emulator():
         adb("shell", "settings", "put", "global", key, "0")
     adb("shell", "input", "keyevent", "82", check=False)
     return proc
+
+
+NIGHT_LOCAL_HOUR = 1  # the sky is night from 21:00 to 05:00, so a run that starts at 01:00 stays in it for hours
+
+
+def night_zone_for(utc_hour):
+    """A fixed-offset zone that makes the local hour NIGHT_LOCAL_HOUR when the UTC hour is [utc_hour].
+    Etc/GMT zones carry the opposite sign: Etc/GMT-3 is UTC+3."""
+    offset = (NIGHT_LOCAL_HOUR - utc_hour) % 24
+    if offset > 12:
+        offset -= 24
+    return "Etc/GMT" if offset == 0 else "Etc/GMT%+d" % (-offset)
+
+
+def save_timezone():
+    """The emulator's zone and automatic-zone setting as they are now. Call this BEFORE anything is changed, so that
+    every later path, including a failed pin, can restore them."""
+    before = adb("shell", "getprop", "persist.sys.timezone", check=False).strip()
+    auto = adb("shell", "settings", "get", "global", "auto_time_zone", check=False).strip()
+    return before, auto
+
+
+def pin_night_timezone():
+    """Put the emulator's local clock in the night band, so the home screenshots show a night sky whatever the real
+    time of day is. Raises when the clock did not land in the band; the caller restores through run_pinned."""
+    utc_hour = int(adb("shell", "date", "-u", "+%H").strip())
+    zone = night_zone_for(utc_hour)
+    adb("shell", "settings", "put", "global", "auto_time_zone", "0", check=False)
+    adb("shell", "cmd", "alarm", "set-timezone", zone, check=False)
+    time.sleep(1)
+    local_hour = int(adb("shell", "date", "+%H").strip())
+    if not (local_hour >= 21 or local_hour < 5):
+        raise RuntimeError("could not pin the emulator to a night hour (zone %s, local hour %d)" % (zone, local_hour))
+    return zone
+
+
+def run_pinned(body):
+    """Run [body] with the emulator in the night band. The original state is saved first and restored on every path:
+    a failed pin, a failed body, or success."""
+    saved = save_timezone()
+    try:
+        pin_night_timezone()
+        return body()
+    finally:
+        restore_timezone(saved)
+
+
+def restore_timezone(saved):
+    """Give the emulator its original zone and automatic-zone setting back."""
+    before, auto = saved
+    if before:
+        adb("shell", "cmd", "alarm", "set-timezone", before, check=False)
+    if auto in ("0", "1"):
+        adb("shell", "settings", "put", "global", "auto_time_zone", auto, check=False)
 
 
 def stop_emulator(proc):
@@ -360,7 +417,7 @@ def run():
     started = time.time()
     proc = start_emulator()
     try:
-        obs, shots = drive()
+        obs, shots = run_pinned(drive)
     finally:
         stop_emulator(proc)
     checks = evaluate(obs)
@@ -386,8 +443,59 @@ def selftest():
     bad = copy.deepcopy(good)
     del bad["needs_you_has_five_rows"]
     missing_caught = not all(evaluate(bad).values())
-    print("E2E_SELFTEST caught=%d of %d missing_observation_caught=%s" % (caught, len(flips), missing_caught))
-    return 0 if caught == len(flips) and missing_caught else 1
+    zone_ok = zone_restore_selftest()
+    print("E2E_SELFTEST caught=%d of %d missing_observation_caught=%s zone_restored_on_failed_pin=%s" % (
+        caught, len(flips), missing_caught, zone_ok))
+    return 0 if caught == len(flips) and missing_caught and zone_ok else 1
+
+
+def zone_restore_selftest():
+    """The failure path of the time-zone pin, against a fake adb: the clock never reaches the night band, the pin
+    raises, and the original zone and automatic-zone setting must still be put back (and a second case: the body
+    fails after a good pin). No device is touched."""
+    global adb
+    real = adb
+
+    def run_case(local_hour, body):
+        global adb
+        log = []
+
+        def fake(*args, check=True, binary=False, timeout=90):
+            log.append(args)
+            if args[:3] == ("shell", "getprop", "persist.sys.timezone"):
+                return "America/Chicago\n"
+            if args[:4] == ("shell", "settings", "get", "global"):
+                return "1\n"
+            if args[:3] == ("shell", "date", "-u"):
+                return "17\n"
+            if args[:2] == ("shell", "date"):
+                return "%02d\n" % local_hour
+            return ""
+        adb = fake
+        raised = False
+        try:
+            run_pinned(body)
+        except RuntimeError:
+            raised = True
+        finally:
+            adb = real
+        return raised, log
+
+    def boom():
+        raise RuntimeError("body failed")
+
+    try:
+        raised, log = run_case(12, lambda: None)  # the clock stays at midday: the pin must fail
+        failed_pin = raised and ("shell", "cmd", "alarm", "set-timezone", "America/Chicago") in log \
+            and ("shell", "settings", "put", "global", "auto_time_zone", "1") in log
+        raised, log = run_case(1, boom)  # the pin works, the body fails
+        failed_body = raised and ("shell", "cmd", "alarm", "set-timezone", "America/Chicago") in log \
+            and ("shell", "settings", "put", "global", "auto_time_zone", "1") in log
+        raised, log = run_case(1, lambda: None)  # success restores too
+        ok_path = (not raised) and ("shell", "settings", "put", "global", "auto_time_zone", "1") in log
+        return bool(failed_pin and failed_body and ok_path)
+    finally:
+        adb = real
 
 
 if __name__ == "__main__":

@@ -37,6 +37,8 @@ import java.time.LocalDateTime
 class MainActivity : ComponentActivity() {
     private var refresh by mutableIntStateOf(0)
     private var drawerOpen by mutableStateOf(false)
+    private var eraOpen by mutableStateOf(false)
+    private lateinit var eraStore: EraStore
 
     private fun listenerEnabled(): Boolean =
         NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
@@ -75,6 +77,9 @@ class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The era is read once, before anything is drawn, so the first frame is already in the chosen era.
+        eraStore = EraStore.forContext(this)
+        Theme.current = eraStore.load()
         // Dark bar style means light icons: the sky behind the bars is dark plum or deep blue.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
@@ -92,7 +97,7 @@ class MainActivity : ComponentActivity() {
             val apps = remember(refresh) { loadApps() }
             val setup = remember(refresh) { SetupState(homeHeld = homeHeld(), listenerEnabled = listenerEnabled()) }
             // A home app is the bottom of the stack and should never close on Back. Back only closes the drawer.
-            BackHandler(enabled = true) { drawerOpen = false }
+            BackHandler(enabled = true) { if (eraOpen) eraOpen = false else drawerOpen = false }
             Box(Modifier.fillMaxSize().background(Color(Theme.BG)).semantics { testTagsAsResourceId = true }) {
                 HomeScreen(
                     now = now,
@@ -109,7 +114,18 @@ class MainActivity : ComponentActivity() {
                     onOpenNotification = { NotificationHub.open(it) },
                 )
                 if (drawerOpen) {
-                    DrawerScreen(apps = apps, ownPackage = packageName, onLaunch = ::launch, onClose = { drawerOpen = false })
+                    DrawerScreen(apps = apps, ownPackage = packageName, onLaunch = ::launch, onOpenEra = { eraOpen = true }, onClose = { drawerOpen = false })
+                }
+                if (eraOpen) {
+                    EraScreen(
+                        current = Theme.current,
+                        minuteOfDay = now.hour * 60 + now.minute,
+                        onPick = { era ->
+                            Theme.current = era
+                            eraStore.save(era)
+                        },
+                        onClose = { eraOpen = false },
+                    )
                 }
             }
         }
@@ -127,6 +143,9 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // Pressing Home while already on Gnomon returns to the top of the home screen.
-        if (intent.hasCategory(Intent.CATEGORY_HOME)) drawerOpen = false
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) {
+            drawerOpen = false
+            eraOpen = false
+        }
     }
 }

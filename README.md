@@ -15,7 +15,9 @@ What the first phase (P1) does:
 - **App drawer.** Every launchable app except Gnomon itself, sorted, with search.
 - **Setup.** Two stock prompts: Android's own Home app prompt, and the system Notification access screen. Both are derived from live state each time; Gnomon stores no flag.
 
-What P1 does not do: it has no INTERNET permission, no storage, no logging, no analytics, no crash reporting, no accessibility service, no SMS, call log or contacts access, and no model. See [docs/design-plan.md](docs/design-plan.md) for the look, the phase path and the Play policy notes, and [docs/privacy.md](docs/privacy.md) for the privacy draft.
+- **Eras.** The background and chrome can be drawn in four computing eras, picked once from the drawer: 70s phosphor (1-bit), 80s 4-bit, 80s 8-bit and 90s 16-bit (the default Field Terminal). The era is the one setting Gnomon stores; it is a private on-device setting, never random, and never sent anywhere. See the Eras section of the design plan.
+
+What Gnomon does not do: it has no INTERNET permission, no storage of notifications or apps (the era is the only stored setting), no logging, no analytics, no crash reporting, no accessibility service, no SMS, call log or contacts access, and no model. See [docs/design-plan.md](docs/design-plan.md) for the look, the phase path and the Play policy notes, and [docs/privacy.md](docs/privacy.md) for the privacy draft.
 
 ## Principles
 
@@ -49,6 +51,10 @@ JDK 21 and the Android SDK (platform 36, build-tools 36) are required. Each make
     make mutants           # six deliberate breakages, each must fail the unit tests
     make e2e               # headless emulator run with a real home role, listener and posted notifications
     make shots-check       # judge the screenshots of the last e2e run
+    make era-mutants       # six deliberate era breakages, each must fail the unit tests
+    make e2e-eras          # emulator run: pick each era through the drawer, relaunch, check the home screen
+    make eras-shots-check  # judge the era screenshots of the last e2e-eras run
+    make eras-perf         # cold-start time in each era on the emulator
 
 Online and offline: a fresh clone has an empty Gradle cache, so the first build needs network access and `make` runs Gradle online. Once the cache holds this project's dependencies, `make` runs Gradle with `--offline` automatically, so a machine without network still builds. Override either way: `GNOMON_ONLINE=1 make test-count` forces online (needed after a dependency change), `GNOMON_OFFLINE=1 make test-count` forces offline. The repository holds no offline switch in `gradle.properties`.
 

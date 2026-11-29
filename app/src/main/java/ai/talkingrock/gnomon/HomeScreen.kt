@@ -2,7 +2,6 @@ package ai.talkingrock.gnomon
 
 import android.content.pm.PackageManager
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -79,7 +78,7 @@ fun HomeScreen(
                 Column {
                     PixelText(
                         LedClock.format(now.hour, now.minute), ledCell, Color(Theme.SUN),
-                        shadow = Color(0xFF3D2814), led = true, modifier = Modifier.testTag("led_clock"),
+                        shadow = Color(Theme.SHADOW), led = true, modifier = Modifier.testTag("led_clock"),
                     )
                     Spacer(Modifier.height(6.dp))
                     PixelText(dateLine(now), 2.dp, Color(Theme.FG).copy(alpha = 0.85f))
@@ -128,7 +127,7 @@ fun HomeScreen(
                     Modifier
                         .fillMaxWidth()
                         .background(Color(Theme.PANEL))
-                        .border(2.dp, Color(Theme.SUN))
+                        .eraBorder(Color(Theme.SUN))
                         .clickable(onClick = onOpenDrawer)
                         .testTag("prompt_bar")
                         .padding(horizontal = 9.dp, vertical = 10.dp),

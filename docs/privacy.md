@@ -4,7 +4,7 @@ Status: draft. This is the privacy text for the first phase (P1). It is not a le
 
 ## The short version
 
-Gnomon reads your notifications on your device to decide which ones need you. It does not send them or share them, and nothing is stored. The release app has no INTERNET permission, so it cannot send anything off the phone even if it wanted to.
+Gnomon reads your notifications on your device to decide which ones need you. It does not send them or share them, and nothing is stored about them; one setting is stored, your era (the look of the home screen). The release app has no INTERNET permission, so it cannot send anything off the phone even if it wanted to.
 
 ## What Gnomon reads
 
@@ -13,7 +13,7 @@ Gnomon reads your notifications on your device to decide which ones need you. It
 
 ## What Gnomon keeps
 
-Nothing is stored. Notification text lives in memory while the app is running and is gone when it stops. Gnomon writes no files, keeps no database, no saved settings and no history, and writes no logs. Whether Gnomon is your home app, and whether Notification access is on, are read from Android each time and are not remembered by Gnomon.
+Nothing is stored about your notifications or your apps. Notification text lives in memory while the app is running and is gone when it stops. Gnomon keeps no database and no history, and writes no logs. The one setting Gnomon stores is your era, the look you picked for the home screen (for example "90s 16-BIT"), in a private settings file on the phone that is not backed up. Whether Gnomon is your home app, and whether Notification access is on, are read from Android each time and are not remembered by Gnomon.
 
 ## What Gnomon sends
 
@@ -27,7 +27,7 @@ If a later phase adds an optional connection to a model you choose, it will be o
 
 - **Notification access:** Settings, Notifications, Notification access, then switch Gnomon off.
 - **Home app:** Settings, Apps, Default apps, Home app, then choose another launcher.
-- **Everything:** uninstall Gnomon. Because nothing is stored, there is nothing left behind.
+- **Everything:** uninstall Gnomon. Because the only thing stored is one setting, your era, uninstalling removes it and there is nothing left behind.
 
 ## Questions
 
