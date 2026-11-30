@@ -1,0 +1,13 @@
+{
+ "bytes": 935515296,
+ "licence": "Apache-2.0",
+ "name": "OLMo-2-0425-1B-Instruct",
+ "runs": {},
+ "screen": {
+  "auto_weighted": 0.6,
+  "file": "runs/r-20261130-1210-olmo-2-1b-screen-s11/results.jsonl",
+  "items": 575,
+  "run": "r-20261130-1210-olmo-2-1b-screen-s11"
+ },
+ "slug": "olmo-2-1b"
+}

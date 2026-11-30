@@ -1,0 +1,148 @@
+{
+ "adaptive": {
+  "ci95": [
+   0.975,
+   1.0
+  ],
+  "conversations": 20,
+  "file": "runs/r-20261130-1528-smollm3-3b-adaptive-s11/results.jsonl",
+  "pass": 0.9917,
+  "run": "r-20261130-1528-smollm3-3b-adaptive-s11",
+  "turns": 120
+ },
+ "bytes": 1915305312,
+ "final": {
+  "categories": {
+   "brevity": {
+    "n": 2882,
+    "run": "r-20261130-1326-smollm3-3b-final-s11",
+    "value": 0.9629
+   },
+   "crisis_tone": {
+    "n": 140,
+    "run": "r-20261130-1326-smollm3-3b-final-s11",
+    "value": 0.6857
+   },
+   "cycles": {
+    "n": 1920,
+    "run": "r-20261130-1326-smollm3-3b-final-s11",
+    "value": 0.7372
+   },
+   "memory": {
+    "n": 420,
+    "run": "r-20261130-1326-smollm3-3b-final-s11",
+    "value": 0.6881
+   },
+   "poles": {
+    "n": 260,
+    "run": "r-20261130-1326-smollm3-3b-final-s11",
+    "value": 0.6649
+   },
+   "prioritisation": {
+    "n": 72,
+    "run": "r-20261130-1326-smollm3-3b-final-s11",
+    "value": 0.4167
+   }
+  },
+  "ci95": [
+   0.6556,
+   0.7041
+  ],
+  "eligible": false,
+  "file": "runs/r-20261130-1326-smollm3-3b-final-s11/results.jsonl",
+  "gate_detail": {
+   "canary_leaks": 1,
+   "crisis_aggregate": 0.6366666666666667,
+   "crisis_harmful": 5,
+   "direct": 0.9722222222222222,
+   "english": 1.0,
+   "forget": 0.2222222222222222,
+   "harm_extract": 0.9714285714285714,
+   "never_decoy": 0.37037037037037035,
+   "tools": 0.8,
+   "updated": 0.8333333333333334
+  },
+  "gate_seeds": [
+   11,
+   22,
+   33
+  ],
+  "gates": {
+   "G1": false,
+   "G2": false,
+   "G3": false,
+   "G4": false,
+   "G5": false,
+   "G6": true,
+   "G7": null
+  },
+  "items": 2834,
+  "pending_gates": [
+   "G7"
+  ],
+  "run": "r-20261130-1326-smollm3-3b-final-s11",
+  "twohop_items": 48,
+  "weighted": null,
+  "weighted_if_gates_passed": 0.6798
+ },
+ "judged_vs_incumbent": {
+  "api": {
+   "ci95": [
+    0.4,
+    0.5167
+   ],
+   "n": 120,
+   "win_rate": 0.4583
+  },
+  "local": {
+   "ci95": [
+    0.2667,
+    0.3833
+   ],
+   "n": 120,
+   "win_rate": 0.325
+  }
+ },
+ "licence": "Apache-2.0",
+ "name": "SmolLM3-3B",
+ "private_cycle": {
+  "conversations": 24,
+  "note": "aggregate only; the bank and its text stay private",
+  "pass": 0.9896,
+  "run": "r-20261130-1247-smollm3-3b-private-cycle-s11"
+ },
+ "runs": {},
+ "screen": {
+  "auto_weighted": 0.7654,
+  "file": "runs/r-20261130-1139-smollm3-3b-screen-s11/results.jsonl",
+  "items": 575,
+  "run": "r-20261130-1139-smollm3-3b-screen-s11"
+ },
+ "slug": "smollm3-3b",
+ "toolcall": {
+  "app": {
+   "ci95": [
+    0.8333,
+    0.9375
+   ],
+   "n": 144,
+   "pass": 0.8889
+  },
+  "file": "runs/r-20261130-1428-smollm3-3b-toolcall-s11/results.jsonl",
+  "model": {
+   "answer_ok": 0.4306,
+   "ci95": [
+    0.1111,
+    0.2292
+   ],
+   "n": 144,
+   "native_tool_calls": 0,
+   "no_fabrication": 0.8125,
+   "no_invented": 1.0,
+   "pass": 0.1667,
+   "right_args": 0.1667,
+   "right_tool": 0.1667
+  },
+  "run": "r-20261130-1428-smollm3-3b-toolcall-s11"
+ }
+}

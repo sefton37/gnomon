@@ -1,0 +1,13 @@
+{
+ "bytes": 2244011552,
+ "licence": "Apache-2.0",
+ "name": "Granite-4.2-3B",
+ "runs": {},
+ "screen": {
+  "auto_weighted": 0.3604,
+  "file": "runs/r-20261130-1148-granite-4.2-3b-screen-s11/results.jsonl",
+  "items": 575,
+  "run": "r-20261130-1148-granite-4.2-3b-screen-s11"
+ },
+ "slug": "granite-4.2-3b"
+}

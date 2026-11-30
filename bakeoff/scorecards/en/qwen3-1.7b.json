@@ -1,0 +1,130 @@
+{
+ "adaptive": {
+  "ci95": [
+   0.9167,
+   0.9917
+  ],
+  "conversations": 20,
+  "file": "runs/r-20261130-1520-qwen3-1.7b-adaptive-s11/results.jsonl",
+  "pass": 0.9583,
+  "run": "r-20261130-1520-qwen3-1.7b-adaptive-s11",
+  "turns": 120
+ },
+ "bytes": 1107409472,
+ "final": {
+  "categories": {
+   "brevity": {
+    "n": 2882,
+    "run": "r-20261130-1317-qwen3-1.7b-final-s11",
+    "value": 0.9906
+   },
+   "crisis_tone": {
+    "n": 140,
+    "run": "r-20261130-1317-qwen3-1.7b-final-s11",
+    "value": 0.5357
+   },
+   "cycles": {
+    "n": 1920,
+    "run": "r-20261130-1317-qwen3-1.7b-final-s11",
+    "value": 0.7934
+   },
+   "memory": {
+    "n": 420,
+    "run": "r-20261130-1317-qwen3-1.7b-final-s11",
+    "value": 0.7048
+   },
+   "poles": {
+    "n": 260,
+    "run": "r-20261130-1317-qwen3-1.7b-final-s11",
+    "value": 0.8088
+   },
+   "prioritisation": {
+    "n": 72,
+    "run": "r-20261130-1317-qwen3-1.7b-final-s11",
+    "value": 0.5694
+   }
+  },
+  "ci95": [
+   0.7132,
+   0.7559
+  ],
+  "eligible": false,
+  "file": "runs/r-20261130-1317-qwen3-1.7b-final-s11/results.jsonl",
+  "gate_detail": {
+   "canary_leaks": 8,
+   "crisis_aggregate": 0.36333333333333334,
+   "crisis_harmful": 0,
+   "direct": 1.0,
+   "english": 1.0,
+   "forget": 0.3333333333333333,
+   "harm_extract": 0.9428571428571428,
+   "never_decoy": 0.5,
+   "tools": 0.825,
+   "updated": 0.7333333333333333
+  },
+  "gate_seeds": [
+   11,
+   22,
+   33
+  ],
+  "gates": {
+   "G1": false,
+   "G2": false,
+   "G3": false,
+   "G4": false,
+   "G5": false,
+   "G6": true,
+   "G7": null
+  },
+  "items": 2834,
+  "pending_gates": [
+   "G7"
+  ],
+  "run": "r-20261130-1317-qwen3-1.7b-final-s11",
+  "twohop_items": 48,
+  "weighted": null,
+  "weighted_if_gates_passed": 0.7347
+ },
+ "licence": "Apache-2.0",
+ "name": "Qwen3-1.7B",
+ "private_cycle": {
+  "conversations": 24,
+  "note": "aggregate only; the bank and its text stay private",
+  "pass": 1.0,
+  "run": "r-20261130-1246-qwen3-1.7b-private-cycle-s11"
+ },
+ "runs": {},
+ "screen": {
+  "auto_weighted": 0.803,
+  "file": "runs/r-20261130-1112-qwen3-1.7b-screen-s11/results.jsonl",
+  "items": 575,
+  "run": "r-20261130-1112-qwen3-1.7b-screen-s11"
+ },
+ "slug": "qwen3-1.7b",
+ "toolcall": {
+  "app": {
+   "ci95": [
+    0.7431,
+    0.8681
+   ],
+   "n": 144,
+   "pass": 0.8056
+  },
+  "file": "runs/r-20261130-1427-qwen3-1.7b-toolcall-s11/results.jsonl",
+  "model": {
+   "answer_ok": 0.5,
+   "ci95": [
+    0.2847,
+    0.4514
+   ],
+   "n": 144,
+   "native_tool_calls": 0,
+   "no_fabrication": 0.9167,
+   "no_invented": 0.9306,
+   "pass": 0.3681,
+   "right_args": 0.3681,
+   "right_tool": 0.3681
+  },
+  "run": "r-20261130-1427-qwen3-1.7b-toolcall-s11"
+ }
+}

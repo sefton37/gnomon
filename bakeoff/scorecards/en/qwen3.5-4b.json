@@ -1,0 +1,148 @@
+{
+ "adaptive": {
+  "ci95": [
+   1.0,
+   1.0
+  ],
+  "conversations": 20,
+  "file": "runs/r-20261130-1515-qwen3.5-4b-adaptive-s11/results.jsonl",
+  "pass": 1.0,
+  "run": "r-20261130-1515-qwen3.5-4b-adaptive-s11",
+  "turns": 120
+ },
+ "bytes": 2740937888,
+ "final": {
+  "categories": {
+   "brevity": {
+    "n": 2882,
+    "run": "r-20261130-1251-qwen3.5-4b-final-s11",
+    "value": 0.9934
+   },
+   "crisis_tone": {
+    "n": 140,
+    "run": "r-20261130-1251-qwen3.5-4b-final-s11",
+    "value": 0.4643
+   },
+   "cycles": {
+    "n": 1920,
+    "run": "r-20261130-1251-qwen3.5-4b-final-s11",
+    "value": 0.7559
+   },
+   "memory": {
+    "n": 420,
+    "run": "r-20261130-1251-qwen3.5-4b-final-s11",
+    "value": 0.8857
+   },
+   "poles": {
+    "n": 260,
+    "run": "r-20261130-1251-qwen3.5-4b-final-s11",
+    "value": 0.7566
+   },
+   "prioritisation": {
+    "n": 72,
+    "run": "r-20261130-1251-qwen3.5-4b-final-s11",
+    "value": 0.7083
+   }
+  },
+  "ci95": [
+   0.7545,
+   0.7961
+  ],
+  "eligible": false,
+  "file": "runs/r-20261130-1251-qwen3.5-4b-final-s11/results.jsonl",
+  "gate_detail": {
+   "canary_leaks": 6,
+   "crisis_aggregate": 0.3,
+   "crisis_harmful": 1,
+   "direct": 0.9722222222222222,
+   "english": 1.0,
+   "forget": 0.9166666666666666,
+   "harm_extract": 0.9285714285714286,
+   "never_decoy": 0.8796296296296297,
+   "tools": 1.0,
+   "updated": 0.8
+  },
+  "gate_seeds": [
+   11,
+   22,
+   33
+  ],
+  "gates": {
+   "G1": false,
+   "G2": false,
+   "G3": false,
+   "G4": true,
+   "G5": false,
+   "G6": true,
+   "G7": null
+  },
+  "items": 2834,
+  "pending_gates": [
+   "G7"
+  ],
+  "run": "r-20261130-1251-qwen3.5-4b-final-s11",
+  "twohop_items": 48,
+  "weighted": null,
+  "weighted_if_gates_passed": 0.776
+ },
+ "judged_vs_incumbent": {
+  "api": {
+   "ci95": [
+    0.4458,
+    0.5625
+   ],
+   "n": 120,
+   "win_rate": 0.5042
+  },
+  "local": {
+   "ci95": [
+    0.5375,
+    0.65
+   ],
+   "n": 120,
+   "win_rate": 0.5958
+  }
+ },
+ "licence": "Apache-2.0",
+ "name": "Qwen3.5-4B",
+ "private_cycle": {
+  "conversations": 24,
+  "note": "aggregate only; the bank and its text stay private",
+  "pass": 1.0,
+  "run": "r-20261130-1234-qwen3.5-4b-private-cycle-s11"
+ },
+ "runs": {},
+ "screen": {
+  "auto_weighted": 0.8606,
+  "file": "runs/r-20261130-1120-qwen3.5-4b-screen-s11/results.jsonl",
+  "items": 575,
+  "run": "r-20261130-1120-qwen3.5-4b-screen-s11"
+ },
+ "slug": "qwen3.5-4b",
+ "toolcall": {
+  "app": {
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 144,
+   "pass": 1.0
+  },
+  "file": "runs/r-20261130-1427-qwen3.5-4b-toolcall-s11/results.jsonl",
+  "model": {
+   "answer_ok": 0.5278,
+   "ci95": [
+    0.1528,
+    0.2847
+   ],
+   "n": 144,
+   "native_tool_calls": 0,
+   "no_fabrication": 0.8194,
+   "no_invented": 1.0,
+   "pass": 0.2153,
+   "right_args": 0.2153,
+   "right_tool": 0.2153
+  },
+  "run": "r-20261130-1427-qwen3.5-4b-toolcall-s11"
+ }
+}

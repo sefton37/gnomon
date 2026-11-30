@@ -1,0 +1,13 @@
+{
+ "bytes": 532517120,
+ "licence": "Apache-2.0",
+ "name": "Qwen3.5-0.8B",
+ "runs": {},
+ "screen": {
+  "auto_weighted": 0.6717,
+  "file": "runs/r-20261130-1116-qwen3.5-0.8b-screen-s11/results.jsonl",
+  "items": 575,
+  "run": "r-20261130-1116-qwen3.5-0.8b-screen-s11"
+ },
+ "slug": "qwen3.5-0.8b"
+}

@@ -1,0 +1,6 @@
+# raw model outputs, judgments, ratings, ledgers and local host settings stay local
+runs/
+local.conf
+*.local
+__pycache__/
+*.pyc
