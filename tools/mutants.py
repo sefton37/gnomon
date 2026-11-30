@@ -17,13 +17,13 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join("app", "src", "main", "java", "ai", "talkingrock", "gnomon") + os.sep
 MUTANTS = [
-    ("ongoing notifications become eligible", D + "Ranking.kt",
-     "    !n.ongoing && !n.media && !n.progress && !n.groupSummary &&",
-     "    !n.media && !n.progress && !n.groupSummary &&"),
+    ("ongoing notifications become eligible", D + "Features.kt",
+     "    n.ongoing || n.media || n.progress || n.groupSummary || n.category in STRUCTURAL_CATEGORIES",
+     "    n.media || n.progress || n.groupSummary || n.category in STRUCTURAL_CATEGORIES"),
     ("needs-you cap raised from five to six", D + "Ranking.kt",
      "const val MAX_NEEDS_YOU = 5", "const val MAX_NEEDS_YOU = 6"),
-    ("messaging bonus removed", D + "Ranking.kt",
-     'n.messaging || n.category == "msg" -> 100.0', 'n.messaging || n.category == "msg" -> 40.0'),
+    ("messaging bonus removed", D + "Features.kt",
+     "f.conversation -> if (f.contactLinked) 0.90 else 0.85", "f.conversation -> if (f.contactLinked) 0.90 else 0.40"),
     ("late evening no longer night", D + "Sky.kt",
      "minuteOfDay < 5 * 60 || minuteOfDay >= 21 * 60 -> SkyPhase.NIGHT", "minuteOfDay < 5 * 60 -> SkyPhase.NIGHT"),
     ("drawer lists Gnomon itself", D + "AppList.kt",

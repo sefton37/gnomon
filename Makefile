@@ -25,7 +25,8 @@ export DEBUG_APK RELEASE_APK BUILD_TOOLS SDK GNOMON_GRADLE_FLAGS
 
 .PHONY: build-debug build-release build-bundle test-run test-count test-names apk-facts manifest-permissions-raw \
         mutants e2e e2e-selftest shots-check install-phone era-mutants e2e-eras eras-shots-check eras-perf \
-        i18n-check lint-i18n i18n-mutants e2e-i18n i18n-shots-check
+        i18n-check lint-i18n i18n-mutants e2e-i18n i18n-shots-check \
+        rank-score rank-corpus-check elo-golden-check rank-mutants e2e-rank
 
 build-debug:
 	@$(GRADLE) assembleDebug
@@ -122,3 +123,28 @@ e2e-i18n: build-debug
 i18n-shots-check:
 	@$(PYTHON) tools/i18n_shots.py run
 	@$(PYTHON) tools/i18n_shots.py selftest
+
+# Learned ranking (spec 661). The golden Elo cases are rebuilt from the Lithium tree's own constants and compared with
+# the committed file (LITHIUM_DIR names the tree; the default is ~/dev/Lithium).
+elo-golden-check:
+	@$(PYTHON) tools/elo_golden.py check
+
+# The synthetic corpus is regenerated from its seeds and compared with the committed files.
+rank-corpus-check:
+	@$(PYTHON) tools/rank_corpus.py check
+
+# Replays the corpus for one seed through the real ranker and prints the EVAL_SUMMARY and FLOOD lines.
+# Old results are cleared first so Gradle cannot skip the run as up to date.
+rank-score:
+	@rm -f app/build/rank/score-$(SEED).txt
+	@rm -rf app/build/test-results/testDebugUnitTest
+	@RANK_SEED=$(SEED) $(GRADLE) -q testDebugUnitTest --tests 'ai.talkingrock.gnomon.CorpusEvalTest.evaluatesTheSelectedSeed' > /dev/null
+	@cat app/build/rank/score-$(SEED).txt
+
+# Eight deliberate ranking breakages in scratch copies; the unit tests must fail for every one.
+rank-mutants:
+	@$(PYTHON) tools/rank_mutants.py
+
+# Emulator end to end for the learned ranking: seven scenarios on the real listener.
+e2e-rank: build-debug
+	@$(PYTHON) e2e/run_rank.py run

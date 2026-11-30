@@ -20,6 +20,7 @@ import time
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import poster  # noqa: E402
 import run_e2e as base  # noqa: E402  (helpers only; its own run is guarded by __main__)
 
 ROOT = base.ROOT
@@ -28,7 +29,7 @@ PKG = base.PKG
 LISTENER = base.LISTENER
 SCENARIOS = ["pseudo_accented", "pseudo_mirrored", "native_digits", "twelve_twentyfour", "targets_48dp", "roles_large_text"]
 # Words that come from notifications and app names, not from our resources: they are never bracketed by en-XA.
-OUTSIDE_TEXT = re.compile(r"Plain|Ada|Shell|Lunch")
+OUTSIDE_TEXT = re.compile(r"Plain|Ada|Shell|Lunch|poster|Dialer|Clock|Dentist|Rent|Missed|Wake|Tomorrow|Due on")
 # English with a numbering-system extension for each system: on this emulator the platform applied a per-app language
 # only when the app has resources for it (a bare ar-EG request was not applied, fa-IR, mr-IN and th-TH crashed the
 # platform's configuration code), so each digit system is asked for through English.
@@ -132,18 +133,18 @@ def precondition_english(nodes):
     return latin and english, "clock=%r title=%r latin=%s english_title=%s" % (desc, title, latin, english)
 
 
-def clean_english():
+def clean_english(rows=5):
     """Start a scenario from a clean language state, whatever ran before: clear the app language, force-stop Gnomon,
     relaunch it, and check the precondition. When it does not hold, set English explicitly once and check again.
     Returns (home nodes, ok, log)."""
     clear_locale()
-    nodes = home_nodes()
+    nodes = home_nodes(rows)
     ok, log = precondition_english(nodes)
     print("precondition after clear + force-stop + relaunch: %s -> %s" % (log, "ok" if ok else "NOT MET"), file=sys.stderr)
     if not ok:
         base.adb("shell", "cmd", "locale", "set-app-locales", PKG, "--user", "0", "--locales", "en-US", check=False)
         relaunch()
-        nodes = home_nodes()
+        nodes = home_nodes(rows)
         ok, log = precondition_english(nodes)
         print("precondition after explicit en-US: %s -> %s" % (log, "ok" if ok else "NOT MET"), file=sys.stderr)
     return nodes, ok, log
@@ -157,9 +158,10 @@ def shot(name, shots, kind):
     shots.append({"file": name, "kind": kind, "bytes": os.path.getsize(path)})
 
 
-def home_nodes():
-    """The home screen once its rows have settled."""
-    return wait_ui(lambda ns: sum(1 for n in ns if n["rid"] == "need_row") >= 5 and has("led_clock")(ns), 30) or []
+def home_nodes(rows=5):
+    """The home screen once its rows have settled. [rows] is how many need rows must be on screen: a need row now also
+    carries its reason line and its teaching buttons, so at twice the text size fewer of them fit."""
+    return wait_ui(lambda ns: sum(1 for n in ns if n["rid"] == "need_row") >= rows and has("led_clock")(ns), 30) or []
 
 
 def spoken_in(nodes, node):
@@ -247,21 +249,43 @@ def scenario_pseudo_accented(ctx):
 
 
 def same_minute_pair(ctx):
-    """An English and a mirrored capture of the home screen in the same device minute (so the clock text is equal)."""
+    """An English and a mirrored capture of the home screen in the same device minute (so the clock text is equal).
+
+    The nodes are read with the five need rows on screen (the mirroring checks need them). The screenshots are taken with
+    the list empty: the shot judge compares the sky and the ground below the panes, and five rows, each with its reason
+    and teaching buttons, fill that part of the screen. The notifications are posted again afterwards."""
     for _ in range(4):
         before = base.adb("shell", "date", "+%H:%M").strip()
         en, ok, log = clean_english()
         if not ok:
             return en, [], False, log
-        shot("en-home.png", ctx["shots"], "en_home")
         set_locale("ar-XB")
         xb = home_nodes()
+        clear_notifications()
         shot("xb-home.png", ctx["shots"], "xb_home")
+        _, ok, log = clean_english(rows=0)
+        if not ok:
+            return en, xb, False, log
+        shot("en-home.png", ctx["shots"], "en_home")
         after = base.adb("shell", "date", "+%H:%M").strip()
+        repost_notifications()
         if before == after:
             return en, xb, True, log
         ctx["shots"][:] = [s for s in ctx["shots"] if s["kind"] not in ("en_home", "xb_home")]
     return en, xb, True, log
+
+
+def clear_notifications():
+    """Take every notification off the shade (the stand-in app's and the shell's) and wait for the list to empty."""
+    poster.stop(base.adb)
+    base.adb("shell", "am", "force-stop", "com.android.shell", check=False)
+    wait_ui(lambda ns: has("led_clock")(ns) and not any(n["rid"] == "need_row" for n in ns), 30)
+
+
+def repost_notifications():
+    for i in range(1, 7):
+        base.sh("cmd notification post -t 'Plain %d' gnplain%d 'Plain body %d'" % (i, i, i))
+    poster.post_surfacing(base.sh)
 
 
 def scenario_pseudo_mirrored(ctx):
@@ -345,6 +369,14 @@ def clickables(nodes, layer=None):
     return cs
 
 
+def truncated(n, cs, px):
+    """True when [n] is a cut-off copy of a control: shorter than 48 dp, but the same control (same id) is full size elsewhere
+    in the dump. A scrolling list or pane shows its last row partly, and the dump reports the visible part only. A control
+    that is never full size is not excused."""
+    h = n["y2"] - n["y1"]
+    return h < px - 1 and any(m is not n and m["rid"] == n["rid"] and (m["y2"] - m["y1"]) >= px - 1 for m in cs)
+
+
 def scenario_targets_48dp(ctx):
     home, ok, log = clean_english()
     if not ok:
@@ -360,7 +392,8 @@ def scenario_targets_48dp(ctx):
     obs = {"precondition_ok": True}
     for name, nodes in ctx["clickable_sets"].items():
         cs = clickables(nodes, name)
-        small = [n["rid"] or n["desc"] for n in cs if (n["x2"] - n["x1"]) < px - 1 or (n["y2"] - n["y1"]) < px - 1]
+        small = [n["rid"] or n["desc"] for n in cs
+                 if ((n["x2"] - n["x1"]) < px - 1 or (n["y2"] - n["y1"]) < px - 1) and not truncated(n, cs, px)]
         if small:
             print("below 48 dp on %s: %s" % (name, small), file=sys.stderr)
         obs["all_clickables_48dp_" + name] = len(cs) >= 3 and not small
@@ -386,13 +419,15 @@ def scenario_roles_large_text(ctx):
     base.adb("shell", "settings", "put", "system", "font_scale", "2.0")
     try:
         relaunch()
-        nodes = home_nodes()
+        nodes = home_nodes(rows=1)
         after = by_id(nodes, "gnomon_line")
         shot("large-text.png", ctx["shots"], "large_text")
         obs["large_text_scales_the_line"] = bool(before and after) and (after["y2"] - after["y1"]) >= 1.5 * (before["y2"] - before["y1"])
         obs["large_text_stays_on_screen"] = within_screen(nodes, ctx["width"]) and by_id(nodes, "btn_open") is not None \
             and by_id(nodes, "prompt_bar") is not None
-        obs["large_text_keeps_48dp"] = all((n["y2"] - n["y1"]) >= 48 * ctx["density"] / 160.0 - 1 for n in clickables(nodes, "home"))
+        px = 48 * ctx["density"] / 160.0
+        homes = clickables(nodes, "home")
+        obs["large_text_keeps_48dp"] = all((n["y2"] - n["y1"]) >= px - 1 or truncated(n, homes, px) for n in homes)
     finally:
         if saved in ("", "null"):
             base.adb("shell", "settings", "delete", "system", "font_scale", check=False)
@@ -423,9 +458,11 @@ def drive():
     base.launch()
     base.adb("shell", "cmd", "notification", "allow_listener", LISTENER)
     time.sleep(2)
+    # Six plain notifications (a control: they start held back) and the five a stand-in app posts that surface cold.
+    poster.install(base.adb)
     for i in range(1, 7):
         base.sh("cmd notification post -t 'Plain %d' gnplain%d 'Plain body %d'" % (i, i, i))
-    base.sh("cmd notification post -S messaging --conversation 'Ada' --message 'Ada:Lunch at noon?' gnmsg 'Lunch at noon?'")
+    poster.post_surfacing(base.sh)
     relaunch()
     try:
         for name, fn in zip(SCENARIOS, RUNNERS):
@@ -443,6 +480,7 @@ def drive():
         else:
             base.adb("shell", "settings", "put", "system", "time_12_24", saved_12_24, check=False)
         base.adb("shell", "cmd", "notification", "disallow_listener", LISTENER, check=False)
+        poster.uninstall(base.adb)
         base.adb("uninstall", PKG, check=False)
     return results, ctx["shots"]
 
@@ -473,6 +511,7 @@ def run():
     try:
         results, shots = base.run_pinned(drive)
     finally:
+        base.restore_animation_scales()
         base.stop_emulator(proc)
     passed, fails = evaluate(results)
     with open(os.path.join(OUT, "results.json"), "w") as fh:

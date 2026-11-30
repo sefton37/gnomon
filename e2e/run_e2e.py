@@ -13,10 +13,15 @@ import copy
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import xml.etree.ElementTree as ET
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import poster  # noqa: E402  (a stand-in app that posts notifications with a category, a Person and a conversation shortcut)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "e2e", "out")
@@ -113,6 +118,20 @@ def sh(cmd, check=True):
     return adb("shell", cmd, check=check)
 
 
+ANIM_KEYS = ("window_animation_scale", "transition_animation_scale", "animator_duration_scale")
+ANIM_SAVED = {}
+
+
+def restore_animation_scales():
+    """Give the emulator's animation settings the values they had before this run turned them off."""
+    for key, value in ANIM_SAVED.items():
+        if value in ("", "null"):
+            adb("shell", "settings", "delete", "global", key, check=False)
+        else:
+            adb("shell", "settings", "put", "global", key, value, check=False)
+    ANIM_SAVED.clear()
+
+
 def start_emulator():
     devices = subprocess.run([ADB_BIN, "devices"], capture_output=True, text=True).stdout
     proc = None
@@ -130,7 +149,9 @@ def start_emulator():
         time.sleep(3)
     else:
         raise RuntimeError("emulator did not finish booting")
-    for key in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+    for key in ANIM_KEYS:
+        # Saved before the first change, so the run can put the emulator's own values back (restore_animation_scales).
+        ANIM_SAVED.setdefault(key, adb("shell", "settings", "get", "global", key, check=False).strip())
         adb("shell", "settings", "put", "global", key, "0")
     adb("shell", "input", "keyevent", "82", check=False)
     return proc
@@ -384,24 +405,45 @@ def drive():
     before = need_rows(nodes)
     line1 = next((n["text"] for n in nodes if n["rid"] == "gnomon_line"), "")
     # With access and an empty list the line is a timed answer; the emulator image may hold a notification of its own.
-    obs["empty_list_gives_timed_answer"] = bool(before) or line1 in {S("line_all_clear", greeting_for(h), spoken_time(hh, mm, is24)) for h in device_hours() for hh, mm in minute_pair(now)}
+    mh = re.match(plural_regex("held_back_title"), pane_text(nodes, "held_back_pane"))
+    held0 = int(mh.group(1)) if mh else 0
+    timed = {S("line_all_clear", greeting_for(h), spoken_time(hh, mm, is24)) for h in device_hours() for hh, mm in minute_pair(now)}
+    if held0 > 0:
+        # The emulator image may hold a low-importance notification of its own, which is now counted as held back.
+        timed = {P("line_all_clear_held", held0, greeting_for(h), spoken_time(hh, mm, is24), held0) for h in device_hours() for hh, mm in minute_pair(now)}
+    obs["empty_list_gives_timed_answer"] = bool(before) or line1 in timed
     obs["no_conversation_before_posting"] = len(before) < 5 and not any("Ada" in r for r in before)
     shot(1)
 
-    # 5. Real notifications through the platform service: one conversation, six plain, one media.
+    # 5. Real notifications through the platform service. The shell posts what an unknown app would: six plain notifications
+    # (the control: they start held back) and one media notification. A stand-in app posts what Gnomon surfaces cold, by
+    # structure alone: a call, an alarm, two reminders and, last, a conversation the system itself flags.
+    work = tempfile.mkdtemp(prefix="gnomon-poster.")
+    try:
+        adb("install", "-r", poster.build(work))
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    adb("shell", "pm", "grant", poster.PKG, "android.permission.POST_NOTIFICATIONS")
     for i in range(1, 7):
         sh("cmd notification post -t 'Plain %d' gnplain%d 'Plain body %d'" % (i, i, i))
-    sh("cmd notification post -S messaging --conversation 'Ada' --message 'Ada:Lunch at noon?' gnmsg 'Lunch at noon?'")
     sh("cmd notification post -S media -t 'MEDIA-SENTINEL' gnmedia 'Artist'")
+    sh(poster.post_command("call", channel="calls", category="call", title="Dialer", text="Missed call"))
+    sh(poster.post_command("alarm", channel="alarms", category="alarm", title="Clock", text="Wake up"))
+    sh(poster.post_command("rem1", channel="agenda", category="reminder", title="Dentist", text="Tomorrow at three"))
+    sh(poster.post_command("rem2", channel="agenda", category="reminder", title="Rent", text="Due on the first"))
+    time.sleep(1.5)
+    sh(poster.post_command("ada", channel="chat", person="Ada", conv=True, title="Ada", text="Lunch at noon?"))
     nodes = wait_for(lambda ns: len(need_rows(ns)) >= 5 and pane_text(ns, "needs_pane") == P("needs_you_title", 5, 5), 30) or []
     rows = need_rows(nodes)
     obs["needs_you_has_five_rows"] = len(rows) == 5
+    # The control: the six plain notifications were posted too, and none of them is on the list.
+    obs["plain_control_is_held"] = bool(rows) and not any("Plain" in r for r in rows)
     obs["conversation_ranked_first"] = bool(rows) and "Ada" in rows[0] and "Lunch at noon?" in rows[0]
     seen += [n["text"] + n["desc"] for n in nodes]
     m = re.match(plural_regex("held_back_title"), pane_text(nodes, "held_back_pane"))
     held_n = int(m.group(1)) if m else -1
-    # Seven eligible notifications were posted; an emulator image may hold more of its own, so at least two are held back.
-    obs["held_back_counts_the_rest"] = held_n >= 2
+    # The six plain notifications start held back; an emulator image may hold more of its own, so at least six are held back.
+    obs["held_back_counts_the_rest"] = held_n >= 6
     hour = int(now.split(":")[0])
     line = next((n["text"] for n in nodes if n["rid"] == "gnomon_line"), "")
     obs["gnomon_line_is_the_template"] = bool(m) and line == expected_line(hour, 5, held_n)
@@ -451,6 +493,7 @@ def drive():
     obs["leaves_cleanly"] = bool(original_home) and original_home != PKG and holders() == original_home \
         and not resumed().startswith(PKG)
     adb("shell", "cmd", "notification", "disallow_listener", LISTENER, check=False)
+    adb("uninstall", poster.PKG, check=False)
     adb("uninstall", PKG, check=False)
     return obs, shots
 
@@ -490,7 +533,7 @@ def evaluate(obs):
         "onboarding_shows_both_steps", "onboarding_claims_nothing", "status_icons_light", "empty_list_gives_timed_answer", "no_handled_word_on_screen", "role_prompt_is_the_stock_dialog",
         "home_role_held_by_gnomon", "listener_link_opens_system_screen", "listener_bound_by_the_system",
         "home_key_opens_gnomon", "setup_gone_after_grants", "no_conversation_before_posting", "led_clock_matches_device", "needs_you_has_five_rows",
-        "conversation_ranked_first", "held_back_counts_the_rest", "gnomon_line_is_the_template", "media_never_listed",
+        "conversation_ranked_first", "plain_control_is_held", "held_back_counts_the_rest", "gnomon_line_is_the_template", "media_never_listed",
         "drawer_lists_apps_sorted", "drawer_excludes_gnomon", "search_narrows_by_substring", "drawer_launches_an_app",
         "home_returns_after_launch", "leaves_cleanly",
     ]
@@ -507,6 +550,7 @@ def run():
     try:
         obs, shots = run_pinned(drive)
     finally:
+        restore_animation_scales()
         stop_emulator(proc)
     checks = evaluate(obs)
     fails = [k for k, ok in checks.items() if not ok]

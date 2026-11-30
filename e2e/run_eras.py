@@ -22,6 +22,7 @@ import time
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import poster  # noqa: E402
 import run_e2e as base  # noqa: E402  (helpers only; its own run is guarded by __main__)
 
 ROOT = base.ROOT
@@ -194,9 +195,11 @@ def drive():
     time.sleep(1.5)
     base.launch()
     wait_app(base.rid("prompt_bar"))
+    # Six plain notifications are a control (they start held back); a stand-in app posts the five that surface cold.
+    poster.install(base.adb)
     for i in range(1, 7):
         base.sh("cmd notification post -t 'Plain %d' gnplain%d 'Plain body %d'" % (i, i, i))
-    base.sh("cmd notification post -S messaging --conversation 'Ada' --message 'Ada:Lunch at noon?' gnmsg 'Lunch at noon?'")
+    poster.post_surfacing(base.sh)
     wait_app(lambda ns: sum(1 for n in ns if n["rid"] == "need_row") >= 5, 30)
     for era, label in ERAS:
         o = obs[era]
@@ -211,6 +214,17 @@ def drive():
         o["gnomon_line_is_the_template"] = any(
             line.startswith(base.P("line_needs_you", 5, greeting(h), 5).rstrip(".")) for h in device_hours())
         words["access"][era] = home_words(home)
+
+    # The era judge looks at the clear sky below the panes, and five need rows (each with its reason and its teaching
+    # buttons) now fill that part of the screen. So the shots are taken once the rows are gone: the stand-in app's
+    # notifications and the shell's are cancelled, and each era is looked at again with an empty list.
+    poster.uninstall(base.adb)
+    base.adb("shell", "am", "force-stop", "com.android.shell", check=False)
+    wait_app(lambda ns: not any(n["rid"] == "need_row" for n in ns), 30)
+    for era, label in ERAS:
+        pick(era, label)
+        close_picker()
+        time.sleep(1.0)
         keep(era + "-home.png", era, "home")
 
     for state in ("noaccess", "access"):
@@ -222,6 +236,7 @@ def drive():
         obs[era]["no_handled_word"] = bool(seen) and not any("handled" in w.lower() for w in seen)
 
     base.adb("shell", "cmd", "notification", "disallow_listener", LISTENER, check=False)
+    poster.uninstall(base.adb)
     base.adb("uninstall", PKG, check=False)
     return obs, fresh, shots
 
@@ -249,6 +264,7 @@ def run():
         # The home screenshots are taken in the night band whatever the real time of day is.
         obs, fresh, shots = base.run_pinned(drive)
     finally:
+        base.restore_animation_scales()
         base.stop_emulator(proc)
     passed, fails = evaluate(obs, fresh)
     with open(os.path.join(OUT, "results.json"), "w") as fh:
@@ -299,6 +315,7 @@ def perf():
     try:
         medians = perf_drive()
     finally:
+        base.restore_animation_scales()
         base.stop_emulator(proc)
     ref = medians[DEFAULT_ERA]
     if all(m <= COLD_BUDGET_MS and m - ref <= COLD_DELTA_MS for m in medians.values()):

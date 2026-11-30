@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   All user-facing text lives here. Every string carries a note for translators: what the screen shows and what it must
-  never imply. Gnomon acts on nothing in this phase, so no string may say or suggest that anything was dealt with, and
+  never imply. Gnomon acts on nothing in another app, so no string may say or suggest that Gnomon acted on anything, and
   the copy shown without notification access must never claim a quiet it cannot know.
   Labels drawn in the pixel font are folded to capitals by the font; write them in normal case.
 -->
@@ -19,7 +19,7 @@
     <!-- The calm line when Gnomon CANNOT see notifications. %1$s is the greeting. Must say plainly that Gnomon cannot see them. Must never claim that nothing needs the person, that nothing is waiting, or any count. -->
     <string name="line_no_access">%1$s. Gnomon can\'t see your notifications yet. It needs notification access.</string>
 
-    <!-- The calm line when Gnomon CAN see notifications and none need the person. %1$s is the greeting, %2$s the local time of the check, as the phone formats it. Must state a definite time. Must not say anything was dealt with. -->
+    <!-- The calm line when Gnomon CAN see notifications and none need the person. %1$s is the greeting, %2$s the local time of the check, as the phone formats it. Must state a definite time. Must not say Gnomon acted on anything. -->
     <string name="line_all_clear">%1$s. Nothing needs you as of <xliff:g id="time" example="8:31">%2$s</xliff:g>.</string>
 
     <!-- As above, with notifications held back from the list. %3$d is how many were held back (the form follows this count). They are only held back from the list; they stay in the notification shade. -->
@@ -154,5 +154,159 @@
 
     <!-- One line under an era name in the picker. %1$s is the decade, %2$s the bits and colours. -->
     <string name="era_years_depth"><xliff:g id="years" example="1980s">%1$s</xliff:g>, <xliff:g id="depth" example="4-bit, 16 colours">%2$s</xliff:g></string>
+
+    <!-- Button on a needs-you row: tells Gnomon this kind of notification is not important, so it is held back from now on. Short, pixel font. -->
+    <string name="button_not_important">Not important</string>
+
+    <!-- Spoken description of the Not important button on one row. %1$s is the app name, %2$s the notification\'s headline. Different for every row. -->
+    <string name="not_important_description">Not important: <xliff:g id="app" example="Messages">%1$s</xliff:g>: <xliff:g id="headline" example="Ada: Lunch at noon?">%2$s</xliff:g></string>
+
+    <!-- Button on a held-back row: tells Gnomon to always show this kind of notification on the needs-you list. Short, pixel font. -->
+    <string name="button_always_show">Always show</string>
+
+    <!-- Spoken description of the Always show button on one row. %1$s is the app name, %2$s the notification\'s headline. Different for every row. -->
+    <string name="always_show_description">Always show like this: <xliff:g id="app" example="Messages">%1$s</xliff:g>: <xliff:g id="headline" example="Ada: Lunch at noon?">%2$s</xliff:g></string>
+
+    <!-- Button on a needs-you row for a person: marks that person as inner circle, so their notifications are always shown. Short, pixel font. -->
+    <string name="button_inner_circle">Inner circle</string>
+
+    <!-- Spoken description of the Inner circle button on one row. %1$s is the app name, %2$s the notification\'s headline. Different for every row. -->
+    <string name="inner_circle_description">Mark this person as inner circle: <xliff:g id="app" example="Messages">%1$s</xliff:g>: <xliff:g id="headline" example="Ada: Lunch at noon?">%2$s</xliff:g></string>
+
+    <!-- Button in the held-back pane that opens the list of held-back notifications. Short, pixel font. -->
+    <string name="button_show_list">Show list</string>
+
+    <!-- Spoken description of the Show list button in the held-back pane. -->
+    <string name="show_list_description">Show the list of held back notifications</string>
+
+    <!-- Short note on the held-back list: which notifications are not counted or listed. They are only left out of Gnomon\'s lists; nothing was done to them. -->
+    <string name="held_list_note">Ongoing, media, progress and summary notifications stay in your notification shade and are not counted here.</string>
+
+    <!-- Held-back list when Gnomon CAN see notifications and none are held back. A real answer. -->
+    <string name="held_list_empty">Nothing is held back.</string>
+
+
+    <!-- Button on the app drawer that opens the screen listing what Gnomon has learned. Short, pixel font. -->
+    <string name="button_learned">Learned</string>
+
+    <!-- Spoken description of the Learned button on the app drawer. -->
+    <string name="learned_description">What Gnomon learned</string>
+
+    <!-- Title of the screen that lists what Gnomon has learned from the person\'s taps. -->
+    <string name="learned_title">What Gnomon learned</string>
+
+    <!-- Body of the learned screen when nothing has been taught yet. Points at the two buttons that teach. -->
+    <string name="learned_empty">Nothing yet. Choose Not important or Always show on a notification to teach Gnomon.</string>
+
+    <!-- One sentence on the learned screen about where this is kept. It must say it stays on the phone and holds no notification text. -->
+    <string name="learned_privacy">Kept on this phone only, encrypted, never sent anywhere. It holds app and channel identifiers and counts, never notification text.</string>
+
+    <!-- A line on the learned screen: the person chose Always show for a channel. %1$s is the app name, %2$s the channel identifier the app chose. -->
+    <string name="learned_always_item">Always show: <xliff:g id="app" example="Messages">%1$s</xliff:g>, channel <xliff:g id="channel" example="direct_messages">%2$s</xliff:g></string>
+
+    <!-- A line on the learned screen: the person marked someone as inner circle. %1$s is the app name. No name of the person is kept. -->
+    <string name="learned_inner_item">Inner circle: a person in <xliff:g id="app" example="Messages">%1$s</xliff:g></string>
+
+    <!-- A line on the learned screen: the person chose Not important for a channel. %1$s is the app name, %2$s the channel identifier, %3$d how many times. -->
+    <plurals name="learned_muted_item">
+        <item quantity="one">Not important: <xliff:g id="app" example="Messages">%1$s</xliff:g>, channel <xliff:g id="channel" example="promotions">%2$s</xliff:g>, chosen %3$d time</item>
+        <item quantity="other">Not important: <xliff:g id="app" example="Messages">%1$s</xliff:g>, channel <xliff:g id="channel" example="promotions">%2$s</xliff:g>, chosen %3$d times</item>
+    </plurals>
+
+    <!-- What stands in for a channel identifier when the app gave the notification no channel. -->
+    <string name="channel_unnamed">default</string>
+
+    <!-- Tally on the learned screen: how many notifications Gnomon has put on the needs-you list. %d is the count. -->
+    <plurals name="learned_stat_shown">
+        <item quantity="one">%d notification shown on your needs-you list</item>
+        <item quantity="other">%d notifications shown on your needs-you list</item>
+    </plurals>
+
+    <!-- Tally on the learned screen: how many notifications the person opened. %d is the count. -->
+    <plurals name="learned_stat_opened">
+        <item quantity="one">%d notification opened by you</item>
+        <item quantity="other">%d notifications opened by you</item>
+    </plurals>
+
+    <!-- Tally on the learned screen: how many times the person taught Gnomon with a button. %d is the count. -->
+    <plurals name="learned_stat_taught">
+        <item quantity="one">Taught %d time</item>
+        <item quantity="other">Taught %d times</item>
+    </plurals>
+
+    <!-- Button on a line of the learned screen: takes that lesson back. Short, pixel font. -->
+    <string name="button_undo">Undo</string>
+
+    <!-- Spoken description of the Undo button on one line of the learned screen. %1$s is that line\'s own text, so it differs for every line. -->
+    <string name="undo_description">Undo: <xliff:g id="line" example="Always show: Messages, channel direct_messages">%1$s</xliff:g></string>
+
+    <!-- Button on the learned screen: forgets everything Gnomon learned, after a confirmation. Short, pixel font. -->
+    <string name="button_reset_learning">Reset learning</string>
+
+    <!-- Confirmation text before everything Gnomon learned is forgotten. Must say it cannot be undone. -->
+    <string name="reset_confirm_text">Forget everything Gnomon has learned on this phone? This cannot be undone.</string>
+
+    <!-- Button that confirms forgetting everything Gnomon learned. Short, pixel font. -->
+    <string name="button_confirm_reset">Forget it</string>
+
+    <!-- Button that backs out of a confirmation. Short, pixel font. -->
+    <string name="button_cancel">Cancel</string>
+
+    <!-- Reason on a needs-you row: the person marked the sender as inner circle. The tag is the words Inner circle. -->
+    <string name="reason_inner_marked">Inner circle: you marked this person.</string>
+
+    <!-- Reason on a needs-you row: the history shows the person opens this sender quickly and often, though nobody marked them. Must not say Inner circle, which means a mark. -->
+    <string name="reason_inner_learned">Often opened by you.</string>
+
+    <!-- Reason on a needs-you row: the person chose Always show for this channel. %1$s is the app name. -->
+    <string name="reason_always_show">You chose Always show for <xliff:g id="app" example="Messages">%1$s</xliff:g>.</string>
+
+    <!-- Reason on a needs-you row: the stored counts show at least three opens and at least 60 percent of this sender\'s notifications opened. Names no number. -->
+    <string name="reason_usually_opens">You usually open notifications from this person soon after they arrive.</string>
+
+    <!-- Reason on a needs-you row: the system flags this notification as a conversation. %1$s is the app name. -->
+    <string name="reason_conversation">A conversation in <xliff:g id="app" example="Messages">%1$s</xliff:g>.</string>
+
+    <!-- Reason on a needs-you row: the sender is linked to a saved contact. %1$s is the app name. -->
+    <string name="reason_saved_contact">From a saved contact in <xliff:g id="app" example="Messages">%1$s</xliff:g>.</string>
+
+    <!-- Reason on a needs-you row: the app marked this notification as a call. %1$s is the app name. -->
+    <string name="reason_call"><xliff:g id="app" example="Phone">%1$s</xliff:g>: a call.</string>
+
+    <!-- Reason on a needs-you row: the app marked this notification as an alarm. %1$s is the app name. -->
+    <string name="reason_alarm"><xliff:g id="app" example="Clock">%1$s</xliff:g>: an alarm.</string>
+
+    <!-- Reason on a needs-you row: the app marked this notification as a reminder. %1$s is the app name. -->
+    <string name="reason_reminder"><xliff:g id="app" example="Calendar">%1$s</xliff:g>: a reminder.</string>
+
+    <!-- Reason on a needs-you row: the app marked this notification as a calendar event. %1$s is the app name. -->
+    <string name="reason_event"><xliff:g id="app" example="Calendar">%1$s</xliff:g>: an event.</string>
+
+    <!-- Reason on a needs-you row: the app set the highest importance levels for this channel. %1$s is the app name. -->
+    <string name="reason_urgent"><xliff:g id="app" example="Bank">%1$s</xliff:g> marked this urgent.</string>
+
+    <!-- Reason on a needs-you row: the person has opened notifications from this channel before. %1$s is the app name. -->
+    <string name="reason_learned_opened">You have opened notifications like this from <xliff:g id="app" example="Shop">%1$s</xliff:g>.</string>
+
+    <!-- Reason on a held-back row: the person chose Not important for this kind of notification. -->
+    <string name="reason_held_not_important">You chose Not important for this kind.</string>
+
+    <!-- Reason on a held-back row: the app set a low importance for this channel. %1$s is the app name. -->
+    <string name="reason_held_low_importance"><xliff:g id="app" example="Shop">%1$s</xliff:g> marked this low priority.</string>
+
+    <!-- Reason on a held-back row: the way the app sent it (category or channel) looks like marketing. States how it looks, not a fact about the content. %1$s is the app name. -->
+    <string name="reason_held_promotional">Looks like a promotion, going by how <xliff:g id="app" example="Shop">%1$s</xliff:g> sent it.</string>
+
+    <!-- Reason on a held-back row: this app has posted many notifications in a short time. %1$s is the app name. -->
+    <string name="reason_held_posting_a_lot"><xliff:g id="app" example="Shop">%1$s</xliff:g> has posted a lot lately.</string>
+
+    <!-- Reason on a held-back row: the person has swiped away or ignored similar notifications from this app. %1$s is the app name. -->
+    <string name="reason_held_learned_low">You have skipped similar ones from <xliff:g id="app" example="Shop">%1$s</xliff:g>.</string>
+
+    <!-- Reason on a held-back row: it would qualify, but the needs-you list holds five at most and is full. -->
+    <string name="reason_held_over_limit">The needs-you list is full.</string>
+
+    <!-- Reason on a held-back row: nothing in its structure says it needs the person yet. Points at the two ways to change that. -->
+    <string name="reason_held_unknown">Not enough to tell yet. Open it or choose Always show.</string>
 
 </resources>

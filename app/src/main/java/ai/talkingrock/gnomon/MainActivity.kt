@@ -4,6 +4,9 @@ import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -39,7 +42,15 @@ class MainActivity : ComponentActivity() {
     private var refresh by mutableIntStateOf(0)
     private var drawerOpen by mutableStateOf(false)
     private var eraOpen by mutableStateOf(false)
+    private var learnedOpen by mutableStateOf(false)
     private lateinit var eraStore: EraStore
+
+    /** Re-reads the access state whenever the person changes the notification access setting while Gnomon is in front. */
+    private val accessObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) {
+            refresh++
+        }
+    }
 
     private fun listenerEnabled(): Boolean =
         NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
@@ -91,6 +102,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // The era is read once, before anything is drawn, so the first frame is already in the chosen era.
         eraStore = EraStore.forContext(this)
+        // The learner's encrypted file is opened here as well as in the listener, whichever starts first.
+        NotificationHub.attach(applicationContext)
         Theme.current = eraStore.load()
         // Dark bar style means light icons: the sky behind the bars is dark plum or deep blue.
         enableEdgeToEdge(
@@ -110,9 +123,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
             val apps = remember(refresh) { loadApps() }
-            val setup = remember(refresh) { SetupState(homeHeld = homeHeld(), listenerEnabled = listenerEnabled()) }
+            // Access is the setting AND the system having the listener bound. The bound flag is read here, outside
+            // remember, so a revoke while Gnomon is in front recomposes the line at once instead of on the next resume.
+            val bound = NotificationHub.connected
+            val setup = remember(refresh, bound) { SetupState(homeHeld = homeHeld(), listenerEnabled = listenerEnabled(), connected = bound) }
             // A home app is the bottom of the stack and should never close on Back. Back only closes the drawer.
-            BackHandler(enabled = true) { if (eraOpen) eraOpen = false else drawerOpen = false }
+            BackHandler(enabled = true) { if (learnedOpen) learnedOpen = false else if (eraOpen) eraOpen = false else drawerOpen = false }
             Box(Modifier.fillMaxSize().background(Color(Theme.BG)).semantics { testTagsAsResourceId = true }) {
                 HomeScreen(
                     now = now,
@@ -130,7 +146,7 @@ class MainActivity : ComponentActivity() {
                     onOpenNotification = { NotificationHub.open(it) },
                 )
                 if (drawerOpen) {
-                    DrawerScreen(apps = apps, ownPackage = packageName, onLaunch = ::launch, onOpenEra = { eraOpen = true }, onClose = { drawerOpen = false })
+                    DrawerScreen(apps = apps, ownPackage = packageName, onLaunch = ::launch, onOpenEra = { eraOpen = true }, onOpenLearned = { learnedOpen = true }, onClose = { drawerOpen = false })
                 }
                 if (eraOpen) {
                     EraScreen(
@@ -143,8 +159,21 @@ class MainActivity : ComponentActivity() {
                         onClose = { eraOpen = false },
                     )
                 }
+                if (learnedOpen) {
+                    LearnedScreen(onClose = { learnedOpen = false })
+                }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        contentResolver.registerContentObserver(Settings.Secure.getUriFor("enabled_notification_listeners"), false, accessObserver)
+    }
+
+    override fun onStop() {
+        contentResolver.unregisterContentObserver(accessObserver)
+        super.onStop()
     }
 
     override fun onResume() {
@@ -162,6 +191,7 @@ class MainActivity : ComponentActivity() {
         if (intent.hasCategory(Intent.CATEGORY_HOME)) {
             drawerOpen = false
             eraOpen = false
+            learnedOpen = false
         }
     }
 }

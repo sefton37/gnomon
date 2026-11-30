@@ -9,11 +9,13 @@ class RankingTest {
     private val now = 1_000_000_000L
     private val minute = 60_000L
 
+    // A plain notification now starts held back unless its structure gives it a surfacing prior. The "plain" fixture
+    // therefore carries the event category (prior 0.70); a conversation is a notification the system flags as one.
     private fun n(
         key: String,
         ageMin: Long = 1,
         messaging: Boolean = false,
-        category: String? = null,
+        category: String? = "event",
         ongoing: Boolean = false,
         groupSummary: Boolean = false,
         media: Boolean = false,
@@ -24,7 +26,7 @@ class RankingTest {
         key = key, packageName = "pkg.$key", title = "t$key", text = "x$key",
         postTimeMs = now - ageMin * minute, category = category, messaging = messaging,
         ongoing = ongoing, groupSummary = groupSummary, media = media, progress = progress,
-        importance = importance, canReply = canReply,
+        importance = importance, canReply = canReply, channelId = "main", conversation = messaging,
     )
 
     @Test
@@ -68,7 +70,8 @@ class RankingTest {
             listOf(n("ongoing", ongoing = true), n("quiet", importance = 2))
         val r = rankNotifications(items, now)
         assertEquals(5, r.needsYou.size)
-        assertEquals(4, r.heldBackCount)
+        // Four surfacing items did not fit; the low-importance one is held back and counted too.
+        assertEquals(5, r.heldBackCount)
     }
 
     @Test

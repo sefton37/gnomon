@@ -1,12 +1,15 @@
 package ai.talkingrock.gnomon
 
 import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,7 +24,11 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,11 +47,11 @@ import androidx.compose.ui.unit.sp
 import androidx.core.text.BidiFormatter
 import java.time.LocalDateTime
 
-private fun body(color: Int, size: Float = 13f) =
+internal fun body(color: Int, size: Float = 13f) =
     TextStyle(color = Color(color), fontSize = size.sp, fontFamily = FontFamily.Monospace, lineHeight = (size * 1.4f).sp)
 
 /** The app name for a package, from the launcher query's visibility; the package's last segment when it is not visible. */
-private fun appLabel(pm: PackageManager, pkg: String): String = try {
+internal fun appLabel(pm: PackageManager, pkg: String): String = try {
     pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
 } catch (_: PackageManager.NameNotFoundException) {
     pkg.substringAfterLast('.')
@@ -66,8 +73,15 @@ fun HomeScreen(
     val locale = currentLocale()
     // App names and notification text have a direction of their own, so they are wrapped before they meet our text.
     val bidi = remember(locale) { BidiFormatter.getInstance(locale) }
-    val ranked = remember(items, now.minute, now.hour) { rankNotifications(items, System.currentTimeMillis()) }
-    val access = setup.listenerEnabled
+    // Every teaching tap bumps the version, so the list is ranked again with what Gnomon just learned.
+    val learnVersion = NotificationHub.learnVersion
+    val ranked = remember(items, now.minute, now.hour, learnVersion) {
+        rankNotifications(items, System.currentTimeMillis(), NotificationHub.learner)
+    }
+    LaunchedEffect(ranked) { NotificationHub.noteSurfaced(ranked.needsYou.map { it.key }) }
+    var heldOpen by remember { mutableStateOf(false) }
+    BackHandler(enabled = heldOpen) { heldOpen = false }
+    val access = setup.hasAccess
     val clock = TimeText.clock(now.hour, now.minute, is24Hour, locale)
     Box(Modifier.fillMaxSize()) {
         // The sky is a scene and the clock is read left to right in every language, so neither mirrors.
@@ -139,7 +153,7 @@ fun HomeScreen(
                         } else {
                             // No gap between rows: each row's 48 dp button box already leaves room above and below.
                             Column {
-                                for (n in ranked.needsYou) NeedRow(strings, bidi.unicodeWrap(appLabel(pm, n.packageName)), n, bidi, onOpenNotification)
+                                for (n in ranked.needsYou) NeedRow(strings, bidi.unicodeWrap(appLabel(pm, n.packageName)), n, ranked.why[n.key], bidi, onOpenNotification)
                             }
                         }
                     }
@@ -148,10 +162,18 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth().testTag("held_back_pane"),
                         titleDescription = Copy.heldBackDescription(strings, access, ranked.heldBackCount),
                     ) {
-                        BasicText(
-                            Copy.heldBackBody(strings, access, ranked.heldBackCount),
-                            style = body(Theme.DIM, 12f),
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            BasicText(
+                                Copy.heldBackBody(strings, access, ranked.heldBackCount),
+                                style = body(Theme.DIM, 12f),
+                            )
+                            if (access && ranked.heldBackCount > 0) {
+                                PixelButton(
+                                    strings.text(R.string.button_show_list), "btn_show_held", { heldOpen = true }, quiet = true,
+                                    description = strings.text(R.string.show_list_description),
+                                )
+                            }
+                        }
                     }
                 }
                 Row(
@@ -173,6 +195,7 @@ fun HomeScreen(
                 }
             }
         }
+        if (heldOpen) HeldBackScreen(ranked, access) { heldOpen = false }
     }
 }
 
@@ -184,26 +207,45 @@ private fun SetupRow(text: String, label: String, tag: String, onClick: () -> Un
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun NeedRow(strings: Strings, app: String, n: NotifInfo, bidi: BidiFormatter, onOpen: (String) -> Unit) {
+private fun NeedRow(strings: Strings, app: String, n: NotifInfo, why: Reason?, bidi: BidiFormatter, onOpen: (String) -> Unit) {
     // Only text that exists is wrapped, so a blank part stays blank and the headline falls back correctly.
     val headline = Copy.headline(
         strings,
         if (n.title.isBlank()) "" else bidi.unicodeWrap(n.title),
         if (n.text.isBlank()) "" else bidi.unicodeWrap(n.text),
     )
-    Row(
-        Modifier.fillMaxWidth().testTag("need_row"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            BasicText(app, style = body(Theme.DIM, 10f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            BasicText(headline, style = body(Theme.FG, 12.5f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+    val marked = NotificationHub.learner.innerTag(n) == InnerTag.MARKED
+    Column(Modifier.fillMaxWidth().testTag("need_row"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        // The text sits at the start and OPEN at the end, as before; the teaching buttons wrap on the line below.
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f)) {
+                BasicText(app, style = body(Theme.DIM, 10f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                BasicText(headline, style = body(Theme.FG, 12.5f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (why != null) {
+                    BasicText(
+                        Copy.reason(strings, why, app, if (n.title.isBlank()) "" else bidi.unicodeWrap(n.title)),
+                        style = body(Theme.DIM, 11f), modifier = Modifier.testTag("need_reason"),
+                    )
+                }
+            }
+            PixelButton(
+                strings.text(R.string.open_label), "btn_open", { onOpen(n.key) }, quiet = true,
+                description = strings.text(R.string.open_notification, app, headline),
+            )
         }
-        PixelButton(
-            strings.text(R.string.open_label), "btn_open", { onOpen(n.key) }, quiet = true,
-            description = strings.text(R.string.open_notification, app, headline),
-        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PixelButton(
+                strings.text(R.string.button_not_important), "btn_not_important", { NotificationHub.notImportant(n) }, quiet = true,
+                description = strings.text(R.string.not_important_description, app, headline),
+            )
+            if (n.sender != null && !marked) {
+                PixelButton(
+                    strings.text(R.string.button_inner_circle), "btn_inner_circle", { NotificationHub.markInner(n) }, quiet = true,
+                    description = strings.text(R.string.inner_circle_description, app, headline),
+                )
+            }
+        }
     }
 }

@@ -1,0 +1,506 @@
+{
+ "constants": {
+  "IMPLICIT_APP": 4.0,
+  "IMPLICIT_CHANNEL": 8.0,
+  "K": 32.0,
+  "K0": 10.0,
+  "K1": 5.0
+ },
+ "reading": [
+  {
+   "p": 0.2689414213699951,
+   "rating": 800.0
+  },
+  {
+   "p": 0.3775406687981454,
+   "rating": 1000.0
+  },
+  {
+   "p": 0.5,
+   "rating": 1200.0
+  },
+  {
+   "p": 0.5621765008857981,
+   "rating": 1300.0
+  },
+  {
+   "p": 0.7310585786300049,
+   "rating": 1600.0
+  }
+ ],
+ "reference": 1200.0,
+ "shrink": [
+  {
+   "k": 10.0,
+   "n": 0,
+   "out": 0.5,
+   "parent": 0.5,
+   "raw": 0.9
+  },
+  {
+   "k": 10.0,
+   "n": 5,
+   "out": 0.6333333333333333,
+   "parent": 0.5,
+   "raw": 0.9
+  },
+  {
+   "k": 10.0,
+   "n": 10,
+   "out": 0.7,
+   "parent": 0.5,
+   "raw": 0.9
+  },
+  {
+   "k": 10.0,
+   "n": 40,
+   "out": 0.82,
+   "parent": 0.5,
+   "raw": 0.9
+  },
+  {
+   "k": 5.0,
+   "n": 3,
+   "out": 0.5125,
+   "parent": 0.7,
+   "raw": 0.2
+  },
+  {
+   "k": 5.0,
+   "n": 5,
+   "out": 0.45,
+   "parent": 0.7,
+   "raw": 0.2
+  },
+  {
+   "k": 5.0,
+   "n": 50,
+   "out": 0.24545454545454545,
+   "parent": 0.7,
+   "raw": 0.2
+  },
+  {
+   "k": 5.0,
+   "n": 7,
+   "out": 0.4166666666666667,
+   "parent": 0.3,
+   "raw": 0.5
+  },
+  {
+   "k": 10.0,
+   "n": 2,
+   "out": 0.725,
+   "parent": 0.85,
+   "raw": 0.1
+  },
+  {
+   "k": 5.0,
+   "n": 8,
+   "out": 0.5,
+   "parent": 0.66,
+   "raw": 0.4
+  }
+ ],
+ "source": "Lithium ui/training/Elo.kt, ai/scoring/Scorer.kt, ai/scoring/ScoringRefit.kt (MIT, Talking Rock)",
+ "update": [
+  {
+   "actual": 0.0,
+   "k": 32.0,
+   "lithium_rounded": 992,
+   "next": 992.3119016527346,
+   "rating": 1000.0
+  },
+  {
+   "actual": 0.0,
+   "k": 8.0,
+   "lithium_rounded": 998,
+   "next": 998.0779754131837,
+   "rating": 1000.0
+  },
+  {
+   "actual": 0.0,
+   "k": 4.0,
+   "lithium_rounded": 999,
+   "next": 999.0389877065918,
+   "rating": 1000.0
+  },
+  {
+   "actual": 0.5,
+   "k": 32.0,
+   "lithium_rounded": 1008,
+   "next": 1008.3119016527346,
+   "rating": 1000.0
+  },
+  {
+   "actual": 0.5,
+   "k": 8.0,
+   "lithium_rounded": 1002,
+   "next": 1002.0779754131837,
+   "rating": 1000.0
+  },
+  {
+   "actual": 0.5,
+   "k": 4.0,
+   "lithium_rounded": 1001,
+   "next": 1001.0389877065918,
+   "rating": 1000.0
+  },
+  {
+   "actual": 1.0,
+   "k": 32.0,
+   "lithium_rounded": 1024,
+   "next": 1024.3119016527346,
+   "rating": 1000.0
+  },
+  {
+   "actual": 1.0,
+   "k": 8.0,
+   "lithium_rounded": 1006,
+   "next": 1006.0779754131837,
+   "rating": 1000.0
+  },
+  {
+   "actual": 1.0,
+   "k": 4.0,
+   "lithium_rounded": 1003,
+   "next": 1003.0389877065918,
+   "rating": 1000.0
+  },
+  {
+   "actual": 0.0,
+   "k": 32.0,
+   "lithium_rounded": 1088,
+   "next": 1088.4820799936924,
+   "rating": 1100.0
+  },
+  {
+   "actual": 0.0,
+   "k": 8.0,
+   "lithium_rounded": 1097,
+   "next": 1097.120519998423,
+   "rating": 1100.0
+  },
+  {
+   "actual": 0.0,
+   "k": 4.0,
+   "lithium_rounded": 1099,
+   "next": 1098.5602599992114,
+   "rating": 1100.0
+  },
+  {
+   "actual": 0.5,
+   "k": 32.0,
+   "lithium_rounded": 1104,
+   "next": 1104.4820799936924,
+   "rating": 1100.0
+  },
+  {
+   "actual": 0.5,
+   "k": 8.0,
+   "lithium_rounded": 1101,
+   "next": 1101.120519998423,
+   "rating": 1100.0
+  },
+  {
+   "actual": 0.5,
+   "k": 4.0,
+   "lithium_rounded": 1101,
+   "next": 1100.5602599992114,
+   "rating": 1100.0
+  },
+  {
+   "actual": 1.0,
+   "k": 32.0,
+   "lithium_rounded": 1120,
+   "next": 1120.4820799936924,
+   "rating": 1100.0
+  },
+  {
+   "actual": 1.0,
+   "k": 8.0,
+   "lithium_rounded": 1105,
+   "next": 1105.120519998423,
+   "rating": 1100.0
+  },
+  {
+   "actual": 1.0,
+   "k": 4.0,
+   "lithium_rounded": 1103,
+   "next": 1102.5602599992114,
+   "rating": 1100.0
+  },
+  {
+   "actual": 0.0,
+   "k": 32.0,
+   "lithium_rounded": 1169,
+   "next": 1168.736306793522,
+   "rating": 1184.0
+  },
+  {
+   "actual": 0.0,
+   "k": 8.0,
+   "lithium_rounded": 1180,
+   "next": 1180.1840766983805,
+   "rating": 1184.0
+  },
+  {
+   "actual": 0.0,
+   "k": 4.0,
+   "lithium_rounded": 1182,
+   "next": 1182.0920383491903,
+   "rating": 1184.0
+  },
+  {
+   "actual": 0.5,
+   "k": 32.0,
+   "lithium_rounded": 1185,
+   "next": 1184.736306793522,
+   "rating": 1184.0
+  },
+  {
+   "actual": 0.5,
+   "k": 8.0,
+   "lithium_rounded": 1184,
+   "next": 1184.1840766983805,
+   "rating": 1184.0
+  },
+  {
+   "actual": 0.5,
+   "k": 4.0,
+   "lithium_rounded": 1184,
+   "next": 1184.0920383491903,
+   "rating": 1184.0
+  },
+  {
+   "actual": 1.0,
+   "k": 32.0,
+   "lithium_rounded": 1201,
+   "next": 1200.736306793522,
+   "rating": 1184.0
+  },
+  {
+   "actual": 1.0,
+   "k": 8.0,
+   "lithium_rounded": 1188,
+   "next": 1188.1840766983805,
+   "rating": 1184.0
+  },
+  {
+   "actual": 1.0,
+   "k": 4.0,
+   "lithium_rounded": 1186,
+   "next": 1186.0920383491903,
+   "rating": 1184.0
+  },
+  {
+   "actual": 0.0,
+   "k": 32.0,
+   "lithium_rounded": 1184,
+   "next": 1184.0,
+   "rating": 1200.0
+  },
+  {
+   "actual": 0.0,
+   "k": 8.0,
+   "lithium_rounded": 1196,
+   "next": 1196.0,
+   "rating": 1200.0
+  },
+  {
+   "actual": 0.0,
+   "k": 4.0,
+   "lithium_rounded": 1198,
+   "next": 1198.0,
+   "rating": 1200.0
+  },
+  {
+   "actual": 0.5,
+   "k": 32.0,
+   "lithium_rounded": 1200,
+   "next": 1200.0,
+   "rating": 1200.0
+  },
+  {
+   "actual": 0.5,
+   "k": 8.0,
+   "lithium_rounded": 1200,
+   "next": 1200.0,
+   "rating": 1200.0
+  },
+  {
+   "actual": 0.5,
+   "k": 4.0,
+   "lithium_rounded": 1200,
+   "next": 1200.0,
+   "rating": 1200.0
+  },
+  {
+   "actual": 1.0,
+   "k": 32.0,
+   "lithium_rounded": 1216,
+   "next": 1216.0,
+   "rating": 1200.0
+  },
+  {
+   "actual": 1.0,
+   "k": 8.0,
+   "lithium_rounded": 1204,
+   "next": 1204.0,
+   "rating": 1200.0
+  },
+  {
+   "actual": 1.0,
+   "k": 4.0,
+   "lithium_rounded": 1202,
+   "next": 1202.0,
+   "rating": 1200.0
+  },
+  {
+   "actual": 0.0,
+   "k": 32.0,
+   "lithium_rounded": 1232,
+   "next": 1232.1906294159687,
+   "rating": 1250.5
+  },
+  {
+   "actual": 0.0,
+   "k": 8.0,
+   "lithium_rounded": 1246,
+   "next": 1245.9226573539922,
+   "rating": 1250.5
+  },
+  {
+   "actual": 0.0,
+   "k": 4.0,
+   "lithium_rounded": 1248,
+   "next": 1248.2113286769961,
+   "rating": 1250.5
+  },
+  {
+   "actual": 0.5,
+   "k": 32.0,
+   "lithium_rounded": 1248,
+   "next": 1248.1906294159687,
+   "rating": 1250.5
+  },
+  {
+   "actual": 0.5,
+   "k": 8.0,
+   "lithium_rounded": 1250,
+   "next": 1249.9226573539922,
+   "rating": 1250.5
+  },
+  {
+   "actual": 0.5,
+   "k": 4.0,
+   "lithium_rounded": 1250,
+   "next": 1250.2113286769961,
+   "rating": 1250.5
+  },
+  {
+   "actual": 1.0,
+   "k": 32.0,
+   "lithium_rounded": 1264,
+   "next": 1264.1906294159687,
+   "rating": 1250.5
+  },
+  {
+   "actual": 1.0,
+   "k": 8.0,
+   "lithium_rounded": 1254,
+   "next": 1253.9226573539922,
+   "rating": 1250.5
+  },
+  {
+   "actual": 1.0,
+   "k": 4.0,
+   "lithium_rounded": 1252,
+   "next": 1252.2113286769961,
+   "rating": 1250.5
+  },
+  {
+   "actual": 0.0,
+   "k": 32.0,
+   "lithium_rounded": 1376,
+   "next": 1375.6880983472654,
+   "rating": 1400.0
+  },
+  {
+   "actual": 0.0,
+   "k": 8.0,
+   "lithium_rounded": 1394,
+   "next": 1393.9220245868164,
+   "rating": 1400.0
+  },
+  {
+   "actual": 0.0,
+   "k": 4.0,
+   "lithium_rounded": 1397,
+   "next": 1396.9610122934082,
+   "rating": 1400.0
+  },
+  {
+   "actual": 0.5,
+   "k": 32.0,
+   "lithium_rounded": 1392,
+   "next": 1391.6880983472654,
+   "rating": 1400.0
+  },
+  {
+   "actual": 0.5,
+   "k": 8.0,
+   "lithium_rounded": 1398,
+   "next": 1397.9220245868164,
+   "rating": 1400.0
+  },
+  {
+   "actual": 0.5,
+   "k": 4.0,
+   "lithium_rounded": 1399,
+   "next": 1398.9610122934082,
+   "rating": 1400.0
+  },
+  {
+   "actual": 1.0,
+   "k": 32.0,
+   "lithium_rounded": 1408,
+   "next": 1407.6880983472654,
+   "rating": 1400.0
+  },
+  {
+   "actual": 1.0,
+   "k": 8.0,
+   "lithium_rounded": 1402,
+   "next": 1401.9220245868164,
+   "rating": 1400.0
+  },
+  {
+   "actual": 1.0,
+   "k": 4.0,
+   "lithium_rounded": 1401,
+   "next": 1400.9610122934082,
+   "rating": 1400.0
+  },
+  {
+   "actual": 0.0,
+   "k": 128.0,
+   "lithium_rounded": 788,
+   "next": 788.3636363636364,
+   "rating": 800.0
+  },
+  {
+   "actual": 0.0,
+   "k": 128.0,
+   "lithium_rounded": 1136,
+   "next": 1136.0,
+   "rating": 1200.0
+  },
+  {
+   "actual": 0.0,
+   "k": 128.0,
+   "lithium_rounded": 1484,
+   "next": 1483.6363636363637,
+   "rating": 1600.0
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+# Channel-id hints: a minor, optional feature. Each line is a lower-case fragment of a notification channel id that
+# developers commonly use for marketing, and how much it lowers the cold-start prior (at most 0.10 each, 0.20 in total,
+# at most 40 lines). Channel ids are developer identifiers, not words shown to anyone. Ranking never needs this file: the
+# structure alone holds a flood, and the tests run the same flood with this file empty. A copy of this file in a raw
+# folder for a language replaces the list for that language.
+promo
+promotion
+promotions
+deal
+deals
+offer
+offers
+sale
+sales
+discount
+coupon
+marketing
+newsletter
+campaign
+advert
+recommend
+recommended
+suggestion
+suggestions
+discover
+reward
+rewards

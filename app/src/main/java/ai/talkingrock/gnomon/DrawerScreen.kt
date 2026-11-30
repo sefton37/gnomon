@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,12 +38,14 @@ import androidx.compose.ui.unit.sp
 import androidx.core.text.BidiFormatter
 
 /** The app drawer: every launchable app except Gnomon, sorted, with a search field that matches label substrings. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DrawerScreen(
     apps: List<AppEntry>,
     ownPackage: String,
     onLaunch: (AppEntry) -> Unit,
     onOpenEra: () -> Unit,
+    onOpenLearned: () -> Unit,
     onClose: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
@@ -54,9 +58,14 @@ fun DrawerScreen(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            // The title and the buttons are two lines: three buttons do not fit beside a title in a language that expands.
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 PixelText(strings.count(R.plurals.drawer_apps_title, shown.size, shown.size), 3.dp, Color(Theme.SUN))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    PixelButton(
+                        strings.text(R.string.button_learned), "drawer_learned_button", onOpenLearned, quiet = true,
+                        description = strings.text(R.string.learned_description),
+                    )
                     PixelButton(strings.text(R.string.button_era), "drawer_era_button", onOpenEra, quiet = true)
                     PixelButton(strings.text(R.string.button_close), "btn_close_drawer", onClose, quiet = true)
                 }

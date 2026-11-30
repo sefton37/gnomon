@@ -11,7 +11,7 @@ The phone should stop pulling at you. Success is shorter visits and less reachin
 What Gnomon could do (P1 unless marked as a later phase):
 
 - Rank by consequence: a person is waiting, something has a clock, or it is noise. (P1 ranks by people and messages first, then calls and reminders; a fuller consequence model is later.)
-- Keep the held-back count as an auditable promise, with the list one tap away. (Later: the list behind the count.)
+- Keep the held-back count as an auditable promise, with the list one tap away. (P2: the list behind the count, each item with the reason it is held back.)
 - Give a moment-aware line, such as the gate on a travel day or the meeting before a meeting. (Later.)
 - Keep an always-through list of people and senders that bypass ranking. (Later.)
 - Batch delivery into windows, with only real exceptions interrupting. (Later.)
@@ -20,7 +20,7 @@ What Gnomon could do (P1 unless marked as a later phase):
 What Gnomon should not or cannot do:
 
 - See inside other apps. It reads notification text only; accessibility tricks risk Play policy and feel invasive.
-- Assume a snippet does not matter. The goal is for ranking to fail open: when in doubt, show it. (Later. P1 is simpler: it caps the list at five and leaves low-importance, ongoing and media notifications out of both the list and the held-back count; they stay in the notification shade.)
+- Assume a snippet does not matter. P1 said ranking should fail open: when in doubt, show it. P2's cold-start stance is the opposite for unknown, non-person, default-importance notifications: they are held back, counted, listed one tap away (held back, with the list), and surface after the user opens them or taps Always show. Reason: the first week on P1 showed fail-open surfaces promotions; held back is truthful because the list and the count are real. Coordinator default; the owner may overturn. Ongoing, media, progress and group-summary notifications stay out of both the list and the count; they stay in the notification shade.
 - Run large on-device models. Battery and heat make that a poor trade.
 - Optimise for opens or engagement.
 - Decide for the user. It reports; the user chooses.
@@ -72,46 +72,47 @@ From top to bottom:
 1. **LED clock and date.** 24 hour, sun coloured, over clear sky.
 2. **GNOMON pane.** One calm line from a fixed template: a greeting for the hour, then how many things need you and how many are held back, or a timed all-clear when nothing needs you ("Nothing needs you as of 8:31."). Without notification access it says that Gnomon cannot see notifications yet and needs access. No model writes it.
 3. **SETUP pane.** Shown only while a step is missing: the stock Home app prompt (via `ROLE_HOME`) and a link to Notification access. Derived from live role and listener state every time the screen resumes; nothing is stored.
-4. **NEEDS YOU pane.** At most five notifications. Each row shows the app name, the title and text, and an OPEN button that fires the notification's own target. Gnomon never dismisses or edits a notification.
-5. **HELD BACK pane.** The count of eligible notifications that did not make the list. Gnomon acts on nothing in P1, so it says "held back" and never claims to have dealt with anything; they all remain in the notification shade. Without notification access the pane says the count is unknown until access is granted, and the needs-you pane says Gnomon cannot see notifications yet.
+4. **NEEDS YOU pane.** At most five notifications. Each row shows the app name, the title and text, one line saying why it is there, and three buttons: OPEN, which fires the notification's own target, NOT IMPORTANT, which teaches Gnomon to hold this kind back, and (for a person) INNER CIRCLE, which always shows that person. Gnomon never dismisses or edits a notification.
+5. **HELD BACK pane.** The count of notifications that did not make the list, and a SHOW LIST button that opens them, each with the reason it is held and an ALWAYS SHOW button. Low-importance notifications are counted. Gnomon acts on nothing in another app, so it says "held back" and never claims to have dealt with anything; they all remain in the notification shade. Without notification access the pane says the count is unknown until access is granted, and the needs-you pane says Gnomon cannot see notifications yet.
 6. **Prompt bar.** Opens the app drawer: every launchable app except Gnomon, sorted ignoring case, with a search field that matches label substrings.
 
-Ranking, in words: ongoing, media, progress, group-summary, quiet-category and low-importance notifications are never eligible. Of the rest, messages (the messaging style) score highest, then calls and reminders, then email and events, then everything else. A reply-capable notification scores higher, and score decays with age. Ties break by notification key so the order is stable.
+Ranking, in words (the full account is `docs/ranking.md`): ongoing, media, progress, group-summary and system-category notifications are never listed or counted. Every other notification starts from a prior built from structure only (a conversation the system flags, a call, an alarm or a reminder surfaces; an unknown app, a promotion-like category or a low-importance channel does not) and learns from what you do with Not important, Always show, Inner circle, opens and swipes, per app, channel and person, on the phone only. A reply-capable notification sorts higher, and the order decays with age. Ties break by notification key so the order is stable. Ranking reads no title or text.
 
 ## The agency ladder
 
 How much Gnomon may do for you, adapted to what Play policy and good manners allow. Each rung is a separate decision, opt-in, and reversible.
 
 - **Rung 1: Watch.** Read notifications through a `NotificationListenerService` and tell you what needs you. Nothing on the phone changes. This is P1.
-- **Rung 2: Sort.** Group, rank and quiet the list using a deterministic ranking (by consequence, with an always-through list of people and senders that bypass it), and later optionally a model you connect yourself. Still no change to your notifications.
+- **Rung 2: Sort.** Group, rank and quiet the list using a ranking that learns on the phone (by consequence, with an always-through list of people and senders that bypass it, called Inner circle and Always show), and later optionally a model you connect yourself. Still no change to your notifications. P2 is the first part of this rung.
 - **Rung 3: Draft.** Prepare a reply and show it to you. Nothing is sent until you tap send, in the app that owns the conversation.
 - **Rung 4: Act on a notification.** Use the notification's own actions, including a reply through `RemoteInput`, but only after an explicit tap on that specific action. Gnomon never acts without a tap, and it never uses an `AccessibilityService` to drive other apps.
 
 ## Phase path
 
 - **P1 (this phase).** Repository docs, the Compose launcher shell, the Field Terminal home, a deterministic needs-you list, unit tests, mutation checks and an emulator end to end. No INTERNET permission.
-- **P2.** Connect a brain: an optional, opt-in connection to any OpenAI-compatible endpoint or a Claude API key you supply. This is the first phase that needs the network, so it is the first to add the INTERNET permission, a prominent disclosure and an updated Data safety form. It stays off until you turn it on.
+- **P2 (learned ranking).** Learned ranking on the phone: structural cold-start priors, an Elo learner ported from an earlier project, reasons on every row, an Inner circle, a held-back list and "What Gnomon learned". It stores ratings and counts only, encrypted and left out of backup, and adds no permission. The connect-a-brain phase below moves to a later number.
+- **Later: connect a brain.** an optional, opt-in connection to any OpenAI-compatible endpoint or a Claude API key you supply. This is the first phase that needs the network, so it is the first to add the INTERNET permission, a prominent disclosure and an updated Data safety form. It stays off until you turn it on.
 - **P3.** Drafts (Rung 3) and a model-written Gnomon line, still showing you everything before anything is sent.
 - **P4.** Acting on a notification (Rung 4) with per-action confirmation.
 
-Out of scope for P1: any model, connect-a-brain, the assistant role, a Play listing or upload, Play signing keys, widgets, wallpaper changes, persistence of any kind.
+Out of scope for P1: any model, connect-a-brain, the assistant role, a Play listing or upload, Play signing keys, widgets, wallpaper changes, persistence of any kind. (P2 adds the one learned file described below; the rest stays out of scope.)
 
 ## Play Store policy notes
 
 - **Target API.** Play requires new apps to target API level 36. Gnomon compiles and targets API level 36 and supports Android 10 (API 29) and later, the first release with `RoleManager` and `ROLE_HOME`.
 - **Home role.** Gnomon asks for `ROLE_HOME` through the stock system prompt (`RoleManager.createRequestRoleIntent`). It does not hide, disable or replace any other app or setting.
 - **App list.** The drawer uses a `<queries>` entry for the launcher intent. It does not request `QUERY_ALL_PACKAGES`, which Play restricts.
-- **Notifications.** Reading notifications uses a `NotificationListenerService`, enabled by the user on the system Notification access screen. The app explains why before sending you there. P1 reads text in memory only and stores, logs and sends nothing.
+- **Notifications.** Reading notifications uses a `NotificationListenerService`, enabled by the user on the system Notification access screen. The app explains why before sending you there. Text is read in memory only and is never stored, logged or sent. P2 stores one more thing, the learner's ratings and counts (no text), in an encrypted file that is excluded from backup and never leaves the phone.
 - **No accessibility service.** Play limits `AccessibilityService` to accessibility use. Gnomon does not declare one and never will for automation.
 - **Sensitive data.** No SMS, call log or contacts permissions. No device admin. No component disabling.
-- **Data safety.** P1 collects and shares nothing. The release manifest declares no permissions at all, and the build checks that.
+- **Data safety.** Gnomon collects and shares nothing; the learned file stays on the phone. The release manifest declares no permissions at all, and the build checks that.
 - **Signing.** Release signing is left to Play App Signing; no key is in this repository.
 
 ## Setup and leaving
 
 Setup: open Gnomon, tap SET HOME and accept the stock Home app prompt, then tap ALLOW and turn on Notification access.
 
-Leaving: Settings, Apps, Default apps, Home app, and pick another launcher. The stock launcher returns at once. To withdraw the notification grant: Settings, Notifications, Notification access. Uninstalling removes Gnomon completely; it keeps no data to clean up.
+Leaving: Settings, Apps, Default apps, Home app, and pick another launcher. The stock launcher returns at once. To withdraw the notification grant: Settings, Notifications, Notification access. Uninstalling removes Gnomon completely, including the era setting and the learned file; it keeps no data to clean up. Reset learning in the app drawer deletes the learned file without uninstalling.
 
 A launcher must never trap you. Back does nothing on the home screen except close the drawer, and Gnomon never blocks a way out of itself.
 
@@ -123,7 +124,7 @@ Decisions taken for P1 (the owner may overturn them):
 2. `minSdk` 29, `compileSdk` and `targetSdk` 36.
 3. App list through a launcher `<queries>` entry, not `QUERY_ALL_PACKAGES`. The drawer excludes Gnomon itself.
 4. Needs-you holds at most five items; held back is eligible minus needs-you.
-5. P1 stores, logs and sends nothing. Setup state comes from the live role and listener state.
+5. P1 stores, logs and sends nothing but the era. P2 adds the encrypted learned file (amendment 653-4). Setup state comes from the live role and listener state.
 6. Release signing is left to Play App Signing.
 
 Open questions:

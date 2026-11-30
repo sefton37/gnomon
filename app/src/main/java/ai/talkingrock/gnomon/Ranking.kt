@@ -1,6 +1,9 @@
 package ai.talkingrock.gnomon
 
-/** What the ranking needs to know about one notification. Holds no intents and nothing that can act. */
+/**
+ * What the ranking needs to know about one notification. Holds no intents and nothing that can act. The title and text
+ * are kept only so the screen can show the notification; the ranking never reads them (see [Features]).
+ */
 data class NotifInfo(
     val key: String,
     val packageName: String,
@@ -16,41 +19,53 @@ data class NotifInfo(
     /** NotificationManager importance of the channel, 0 to 5; 3 is the default level. */
     val importance: Int = 3,
     val canReply: Boolean = false,
+    /** The notification channel's id, an identifier the app chose. */
+    val channelId: String? = null,
+    /** The system's own flag that this is a conversation (below API 31 the listener falls back to MessagingStyle). */
+    val conversation: Boolean = false,
+    val ambient: Boolean = false,
+    /** The person's own verdict on the channel as the system records it: -1 negative, 0 none, 1 positive. */
+    val sentiment: Int = 0,
+    /** A normalised sender key from [PersonKey], in memory only; null for a plain notification. */
+    val sender: String? = null,
+    /** True when the Person carries a saved-contact URI. A feature of the notification, not a permission. */
+    val contactLinked: Boolean = false,
 )
 
-data class Ranked(val needsYou: List<NotifInfo>, val heldBackCount: Int)
+/**
+ * The ranking result. [heldBackCount] is always the size of [held]: the number the pane shows is the list the person
+ * can open. [why] explains each needs-you item and [heldWhy] each held one, by key.
+ */
+data class Ranked(
+    val needsYou: List<NotifInfo>,
+    val heldBackCount: Int,
+    val held: List<NotifInfo> = emptyList(),
+    val why: Map<String, Reason> = emptyMap(),
+    val heldWhy: Map<String, Reason> = emptyMap(),
+)
 
 const val MAX_NEEDS_YOU = 5
-private const val MIN_IMPORTANCE = 3
-
-private val QUIET_CATEGORIES = setOf("transport", "progress", "service", "sys", "status", "recommendation", "promo")
-
-/** Ongoing, media, progress, group summaries, quiet categories and low importance never need you. */
-private fun eligible(n: NotifInfo): Boolean =
-    !n.ongoing && !n.media && !n.progress && !n.groupSummary &&
-        n.importance >= MIN_IMPORTANCE && n.category !in QUIET_CATEGORIES
-
-private fun score(n: NotifInfo, nowMs: Long): Double {
-    var s = when {
-        n.messaging || n.category == "msg" -> 100.0
-        n.category == "call" || n.category == "reminder" || n.category == "alarm" -> 95.0
-        n.category == "email" || n.category == "event" -> 60.0
-        else -> 40.0
-    }
-    if (n.canReply) s += 10.0
-    val ageHours = ((nowMs - n.postTimeMs).coerceAtLeast(0L)) / 3_600_000.0
-    s -= minOf(30.0, ageHours * 3.0)
-    return s
-}
 
 /**
- * Deterministic needs-you ranking. Eligible notifications are scored (people and messages, calls and reminders first,
- * reply-capable and recent higher), the top [MAX_NEEDS_YOU] need you, and the rest of the eligible ones are held back.
- * Ties break by key so the order is stable.
+ * Deterministic needs-you ranking over what the [learner] knows. Structural notifications (ongoing, media, progress,
+ * group summaries, system categories) are neither listed nor counted. Every other one is either surfaced, because it was
+ * pinned, belongs to the inner circle or scores at or above the bar, or held back with a reason. The top
+ * [MAX_NEEDS_YOU] surfaced items need you, ordered by pin, score, reply capability and recency; the others wait in the
+ * held list with the reason that there is no room. Ties break by key so the order is stable.
  */
-fun rankNotifications(items: List<NotifInfo>, nowMs: Long): Ranked {
-    val ranked = items.filter(::eligible)
-        .sortedWith(compareByDescending<NotifInfo> { score(it, nowMs) }.thenBy { it.key })
-    val top = ranked.take(MAX_NEEDS_YOU)
-    return Ranked(top, ranked.size - top.size)
+fun rankNotifications(items: List<NotifInfo>, nowMs: Long, learner: Learner = Learner.cold()): Ranked {
+    val decisions = learner.decideAll(items, nowMs)
+    val surfaced = decisions.filter { it.surface }
+        .sortedWith(compareByDescending<Decision> { it.tier }.thenByDescending { it.order }.thenBy { it.item.key })
+    val top = surfaced.take(MAX_NEEDS_YOU)
+    val overflow = surfaced.drop(MAX_NEEDS_YOU).map { it.copy(reason = Reason(ReasonCode.HELD_OVER_LIMIT)) }
+    val held = (decisions.filterNot { it.surface } + overflow)
+        .sortedWith(compareByDescending<Decision> { it.order }.thenBy { it.item.key })
+    return Ranked(
+        needsYou = top.map { it.item },
+        heldBackCount = held.size,
+        held = held.map { it.item },
+        why = top.associate { it.item.key to it.reason },
+        heldWhy = held.associate { it.item.key to it.reason },
+    )
 }
