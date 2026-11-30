@@ -11,17 +11,31 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+
+/** The smallest a tap target may be, in each direction. Only the hit area grows; the drawn look stays as it was. */
+private val MIN_TARGET = 48.dp
+
+/** A label the pixel font cannot draw is set in the system font at this many font units per pixel-font row. */
+private const val FALLBACK_EM_PER_ROW = 1.2f
 
 /**
  * Outlines a surface in the current era's border style: one line, two lines with a gap, or one thick line.
@@ -42,6 +56,11 @@ fun Modifier.eraBorder(color: Color): Modifier {
  * Pixel text drawn from [PixelFont] cell by cell. How a lit cell is painted is the era's font treatment: LED squares
  * (with [led] each lit cell is a small square with a gap around it; otherwise cells touch), round dots, touching
  * cells, or cells doubled wide. [cell] is the size of one font cell.
+ *
+ * A label with any character the font lacks ([PixelFont.canDraw] is false) is drawn whole in the system font, in the
+ * same colour and at a matching size; it is never skipped and never half pixels. [description] is what a screen reader
+ * says (default: the text itself, which is natural case in the resources); null marks the text as decorative, for
+ * a label inside a button that already carries the description.
  */
 @Composable
 fun PixelText(
@@ -51,13 +70,18 @@ fun PixelText(
     modifier: Modifier = Modifier,
     shadow: Color? = null,
     led: Boolean = false,
+    description: String? = text,
 ) {
+    if (!PixelFont.canDraw(text)) {
+        SystemLabel(text, cell, color, modifier, shadow, description)
+        return
+    }
     val font = Theme.current.chrome.font
     val cols = PixelFont.widthCells(text)
     Canvas(
         modifier
             .size(cell * cols, cell * PixelFont.GLYPH_H)
-            .semantics { contentDescription = text },
+            .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),
     ) {
         val c = cell.toPx()
         val lit = if (led) c * 0.84f else c
@@ -99,6 +123,20 @@ fun PixelText(
     }
 }
 
+/** The system-font form of a pixel label: the text measures itself, so a long translation wraps instead of clipping. */
+@Composable
+private fun SystemLabel(text: String, cell: Dp, color: Color, modifier: Modifier, shadow: Color?, description: String?) {
+    val density = LocalDensity.current
+    val size = with(density) { (cell * PixelFont.GLYPH_H * FALLBACK_EM_PER_ROW).toSp() }
+    val drop = with(density) { (cell * 0.6f).toPx() }
+    val style = TextStyle(
+        color = color,
+        fontSize = size,
+        shadow = if (shadow != null) Shadow(shadow, Offset(drop, drop), 0f) else null,
+    )
+    BasicText(text, modifier.clearAndSetSemantics { if (description != null) contentDescription = description }, style)
+}
+
 /**
  * A pane with a pixel-font title, in the current era's chrome: a tab inset on the border (the Field Terminal), the
  * same tab in inverse colours, or a bar across the top.
@@ -109,6 +147,7 @@ fun Pane(
     modifier: Modifier = Modifier,
     accent: Color = Color(Theme.RULE),
     titleColor: Color = Color(Theme.SUN),
+    titleDescription: String = title,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val chrome = Theme.current.chrome
@@ -116,7 +155,7 @@ fun Pane(
     if (chrome.title == TitleStyle.FULL_BAR) {
         Column(modifier.fillMaxWidth().background(ground).eraBorder(accent)) {
             Box(Modifier.fillMaxWidth().background(titleColor).padding(horizontal = 8.dp, vertical = 3.dp)) {
-                PixelText(title, 2.dp, Color(Theme.BG))
+                PixelText(title, 2.dp, Color(Theme.BG), description = titleDescription)
             }
             Column(Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 6.dp), content = content)
         }
@@ -133,33 +172,48 @@ fun Pane(
                 .padding(start = 10.dp, end = 10.dp, top = 14.dp + thick * 2, bottom = 10.dp),
             content = content,
         )
+        // The tab sits 8 dp in from the start edge, as padding rather than an offset so a long label in a language that
+        // expands wraps inside the pane instead of running past its end edge.
         Box(
             Modifier
-                .offset(x = 8.dp, y = (-7).dp)
+                .padding(start = 8.dp, end = 8.dp)
+                .offset(y = (-7).dp)
                 .background(if (inverse) titleColor else Color(Theme.BG))
                 .eraBorder(accent)
                 // A thicker border than the Field Terminal's 2 dp takes room from the label, so the tab grows with it.
                 .padding(horizontal = 5.dp + thick, vertical = 3.dp + thick),
-        ) { PixelText(title, 2.dp, if (inverse) Color(Theme.BG) else titleColor) }
+        ) { PixelText(title, 2.dp, if (inverse) Color(Theme.BG) else titleColor, description = titleDescription) }
     }
 }
 
 /**
  * A small pixel button. The Field Terminal casts a hard shadow; the other eras draw a flat inverse block or a block
  * with its own outline. Reachable by tag for tests and by description for readers.
+ *
+ * The tap target is at least 48 dp by 48 dp: the clickable box grows, the drawn button stays its own size and sits in
+ * its middle. The button exposes the Button role, and its spoken [description] (default: the label) comes from the
+ * clickable box, so the label inside it is not announced a second time.
  */
 @Composable
-fun PixelButton(label: String, tag: String, onClick: () -> Unit, quiet: Boolean = false) {
+fun PixelButton(label: String, tag: String, onClick: () -> Unit, quiet: Boolean = false, description: String = label) {
     val chrome = Theme.current.chrome
     val fill = if (quiet) Color(Theme.OVER) else Color(Theme.SUN)
     val ink = if (quiet) Color(Theme.FG) else Color(Theme.BG)
-    val base = Modifier.testTag(tag).clickable(onClick = onClick)
-    val styled = when (chrome.button) {
-        ButtonStyle.HARD_SHADOW -> base.drawBehind {
+    val look = when (chrome.button) {
+        ButtonStyle.HARD_SHADOW -> Modifier.drawBehind {
             drawRect(Color(Theme.SHADOW), Offset(2.dp.toPx(), 2.dp.toPx()), size)
         }.background(fill)
-        ButtonStyle.FLAT_INVERSE -> base.background(fill).border(1.dp, Color(Theme.RULE))
-        ButtonStyle.OUTLINED -> base.background(fill).border(3.dp, Color(Theme.RULE))
+        ButtonStyle.FLAT_INVERSE -> Modifier.background(fill).border(1.dp, Color(Theme.RULE))
+        ButtonStyle.OUTLINED -> Modifier.background(fill).border(3.dp, Color(Theme.RULE))
     }
-    Box(styled.padding(horizontal = 8.dp, vertical = 7.dp)) { PixelText(label, 2.dp, ink) }
+    Box(
+        Modifier
+            .testTag(tag)
+            .sizeIn(minWidth = MIN_TARGET, minHeight = MIN_TARGET)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(look.padding(horizontal = 8.dp, vertical = 7.dp)) { PixelText(label, 2.dp, ink, description = null) }
+    }
 }

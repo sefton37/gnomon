@@ -1,0 +1,14 @@
+# String literals that may stay in the UI code. One per line: <file>|<literal>. An entry covers that file and that
+# literal only. Test tags are not listed: tools/i18n_check.py never counts a literal inside testTag(...).
+#
+# The prompt chevron and the selected-row marker are symbols drawn in the pixel font, not words. They are decorative
+# (their description is null), so a screen reader skips them.
+HomeScreen.kt|>
+DrawerScreen.kt|>
+EraScreen.kt|>
+# A separator inside a list key: it identifies a row, nobody reads it.
+DrawerScreen.kt|/
+# The widest clock text, used only to size the clock cell. It is measured, never drawn.
+HomeScreen.kt|00:00
+# The machine-facing 24 hour pattern, formatted with Locale.ROOT. The drawn clock goes through TimeText.
+LedClock.kt|%02d:%02d

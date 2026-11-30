@@ -30,10 +30,70 @@ PKG = "ai.talkingrock.gnomon"
 LISTENER = PKG + "/" + PKG + ".GnomonListenerService"
 HOME_ROLE = "android.app.role.HOME"
 DEBUG_APK = os.path.join(ROOT, "app/build/outputs/apk/debug/app-debug.apk")
-WORDS = ["nothing", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
-         "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
-SHOTS = [("01-onboarding.png", "home"), ("02-home-granted.png", "home"), ("03-needs-you.png", "home"),
+RES = os.path.join(ROOT, "app", "src", "main", "res")
+SHOTS =[("01-onboarding.png", "home"), ("02-home-granted.png", "home"), ("03-needs-you.png", "home"),
          ("04-drawer.png", "drawer"), ("05-drawer-search.png", "drawer")]
+
+
+# ---------------------------------------------------------------- the app's own copy
+# The expected wording is read from the resource files the app ships, never written here a second time, so the e2e
+# checks that the screen shows what the resources say, in whatever language folder it is asked to read.
+
+def _unescape(raw):
+    t = raw.strip()
+    if len(t) >= 2 and t[0] == '"' and t[-1] == '"':
+        t = t[1:-1]
+    return re.sub(r"\\u([0-9a-fA-F]{4})|\\(.)", lambda m: chr(int(m.group(1), 16)) if m.group(1) else
+                  {"n": "\n", "t": "\t"}.get(m.group(2), m.group(2)), t)
+
+
+def load_values(folder="values"):
+    """(strings, plurals) of one res/<folder>/strings.xml, escapes undone."""
+    root = ET.parse(os.path.join(RES, folder, "strings.xml")).getroot()
+    strings, plurals = {}, {}
+    for e in root:
+        if e.tag == "string":
+            strings[e.get("name")] = _unescape("".join(e.itertext()))
+        elif e.tag == "plurals":
+            plurals[e.get("name")] = {i.get("quantity"): _unescape("".join(i.itertext())) for i in e.iter("item")}
+    return strings, plurals
+
+
+STR, PLU = load_values()
+
+
+def fmt(text, *args):
+    """Android's numbered placeholders (%1$s, %2$d) and plain %d, filled from args."""
+    plain = iter(args)
+    return re.sub(r"%%|%(\d+)\$[sd]|%d", lambda m: "%" if m.group(0) == "%%" else
+                  str(args[int(m.group(1)) - 1]) if m.group(1) else str(next(plain)), text)
+
+
+def S(name, *args):
+    """The default-language string [name] with its arguments filled in."""
+    return fmt(STR[name], *args)
+
+
+def P(name, quantity, *args):
+    """The default-language plural [name] for [quantity]; English has the forms one and other."""
+    forms = PLU[name]
+    return fmt(forms.get("one" if quantity == 1 else "other", forms["other"]), *args)
+
+
+def greeting_for(hour):
+    return S("greeting_morning" if 5 <= hour <= 11 else "greeting_afternoon" if 12 <= hour <= 17 else "greeting_evening")
+
+
+def device_is_24h():
+    """The phone's own 12/24 hour setting; unset means the locale's default, which is 12 hour for the English emulator."""
+    return adb("shell", "settings", "get", "system", "time_12_24", check=False).strip() == "24"
+
+
+def spoken_time(hour, minute, is24):
+    """What the clock's description reads in English: 20:05 in 24 hour mode, 8:05 PM in 12 hour mode."""
+    if is24:
+        return "%d:%02d" % (hour, minute)
+    return "%d:%02d %s" % (hour % 12 or 12, minute, "AM" if hour < 12 else "PM")
 
 
 # ---------------------------------------------------------------- adb helpers
@@ -226,10 +286,22 @@ def desc_of(nodes, prefix):
 
 
 def expected_line(hour, needs, held):
-    greeting = "Good morning" if 5 <= hour <= 11 else "Good afternoon" if 12 <= hour <= 17 else "Good evening"
-    need = "One thing needs you" if needs == 1 else WORDS[needs].capitalize() + " things need you"
-    tail = "; %s held back" % WORDS[held] if held > 0 else ""
-    return "%s. %s%s." % (greeting, need, tail)
+    """The calm line for a state with access and at least one need, from the plural resources."""
+    hello = greeting_for(hour)
+    if held > 0:
+        return P("line_needs_you_held", needs, hello, needs, held)
+    return P("line_needs_you", needs, hello, needs)
+
+
+def pane_text(nodes, tag):
+    """The natural-case description of the pane with test tag [tag]: the description node inside its bounds.
+    Returns "" when the pane or its title is missing."""
+    pane = next((n for n in nodes if n["rid"] == tag), None)
+    if pane is None:
+        return ""
+    inner = [n for n in nodes if n is not pane and n["desc"] and inside(pane, n)]
+    inner.sort(key=lambda n: (n["y1"], n["x1"]))
+    return inner[0]["desc"] if inner else ""
 
 
 def status_icons_light(path):
@@ -255,6 +327,7 @@ def drive():
 
     adb("uninstall", PKG, check=False)
     original_home = holders()
+    is24 = device_is_24h()
     adb("install", "-r", DEBUG_APK)
     adb("shell", "cmd", "notification", "disallow_listener", LISTENER, check=False)
     # Posts from an earlier run belong to the shell package; stopping it cancels them, so every run starts clean.
@@ -265,11 +338,11 @@ def drive():
     nodes = wait_for(rid("setup_pane"))
     seen += [n["text"] + n["desc"] for n in nodes or []]
     obs["onboarding_shows_both_steps"] = bool(nodes) and any(n["rid"] == "btn_set_home" for n in nodes) \
-        and any(n["rid"] == "btn_allow_notifications" for n in nodes) and desc_of(nodes, "SETUP") == "SETUP 2"
+        and any(n["rid"] == "btn_allow_notifications" for n in nodes) and pane_text(nodes, "setup_pane") == P("setup_title", 2, 2)
     # Without notification access nothing may claim that nothing needs you or that nothing is waiting.
     alltext = " ".join(n["text"] + " " + n["desc"] for n in nodes or []).lower()
     line0 = next((n["text"] for n in nodes or [] if n["rid"] == "gnomon_line"), "")
-    obs["onboarding_claims_nothing"] = bool(nodes) and "can't see your notifications yet" in line0 and "access" in line0 \
+    obs["onboarding_claims_nothing"] = bool(nodes) and line0 in {S("line_no_access", greeting_for(h)) for h in device_hours()} \
         and not any(w in alltext for w in ("nothing needs", "nothing else", "none held back", "waiting", "all clear"))
     shot(0)
     obs["status_icons_light"] = status_icons_light(os.path.join(OUT, SHOTS[0][0]))
@@ -306,12 +379,12 @@ def drive():
     nodes = wait_for(rid("gnomon_line")) or []
     obs["setup_gone_after_grants"] = bool(nodes) and not any(n["rid"] == "setup_pane" for n in nodes)
     now = adb("shell", "date", "+%H:%M").strip()
-    obs["led_clock_matches_device"] = bool(nodes) and desc_of_rid(nodes, "led_clock") in clock_window(now)
+    obs["led_clock_matches_device"] = bool(nodes) and desc_of_rid(nodes, "led_clock") in clock_window(now, is24)
     seen += [n["text"] + n["desc"] for n in nodes]
     before = need_rows(nodes)
     line1 = next((n["text"] for n in nodes if n["rid"] == "gnomon_line"), "")
     # With access and an empty list the line is a timed answer; the emulator image may hold a notification of its own.
-    obs["empty_list_gives_timed_answer"] = bool(before) or re.match(r"Good \w+\. Nothing needs you as of \d{1,2}:\d\d\.$", line1) is not None
+    obs["empty_list_gives_timed_answer"] = bool(before) or line1 in {S("line_all_clear", greeting_for(h), spoken_time(hh, mm, is24)) for h in device_hours() for hh, mm in minute_pair(now)}
     obs["no_conversation_before_posting"] = len(before) < 5 and not any("Ada" in r for r in before)
     shot(1)
 
@@ -320,13 +393,12 @@ def drive():
         sh("cmd notification post -t 'Plain %d' gnplain%d 'Plain body %d'" % (i, i, i))
     sh("cmd notification post -S messaging --conversation 'Ada' --message 'Ada:Lunch at noon?' gnmsg 'Lunch at noon?'")
     sh("cmd notification post -S media -t 'MEDIA-SENTINEL' gnmedia 'Artist'")
-    nodes = wait_for(lambda ns: len(need_rows(ns)) >= 5 and "NEEDS YOU 5" in [n["desc"] for n in ns], 30) or []
+    nodes = wait_for(lambda ns: len(need_rows(ns)) >= 5 and pane_text(ns, "needs_pane") == P("needs_you_title", 5, 5), 30) or []
     rows = need_rows(nodes)
     obs["needs_you_has_five_rows"] = len(rows) == 5
     obs["conversation_ranked_first"] = bool(rows) and "Ada" in rows[0] and "Lunch at noon?" in rows[0]
     seen += [n["text"] + n["desc"] for n in nodes]
-    held = desc_of(nodes, "HELD BACK")
-    m = re.match(r"HELD BACK (\d+)$", held)
+    m = re.match(plural_regex("held_back_title"), pane_text(nodes, "held_back_pane"))
     held_n = int(m.group(1)) if m else -1
     # Seven eligible notifications were posted; an emulator image may hold more of its own, so at least two are held back.
     obs["held_back_counts_the_rest"] = held_n >= 2
@@ -387,11 +459,27 @@ def desc_of_rid(nodes, name):
     return next((n["desc"] for n in nodes if n["rid"] == name), "")
 
 
-def clock_window(hhmm):
-    """The device minute just read, or the one before it (the clock redraws every 15 seconds)."""
+def minute_pair(hhmm):
+    """The device minute just read and the one before it, as (hour, minute): the clock redraws every 15 seconds."""
     h, m = map(int, hhmm.split(":"))
     prev = (h * 60 + m - 1) % 1440
-    return {hhmm, "%02d:%02d" % (prev // 60, prev % 60)}
+    return [(h, m), (prev // 60, prev % 60)]
+
+
+def clock_window(hhmm, is24):
+    """What the clock's description may read: the device minute just read, or the one before it."""
+    return {spoken_time(h, m, is24) for h, m in minute_pair(hhmm)}
+
+
+def device_hours():
+    """The hour the device shows and the one before it, in case the hour turned during the run."""
+    h = int(adb("shell", "date", "+%H").strip())
+    return (h, (h - 1) % 24)
+
+
+def plural_regex(name):
+    """A regex for the 'other' form of plural [name] with the count captured: 'Held back 3' gives (\\d+) for the 3."""
+    return "^" + re.escape(PLU[name]["other"]).replace(re.escape("%d"), r"(\d+)") + "$"
 
 
 # ---------------------------------------------------------------- the judge

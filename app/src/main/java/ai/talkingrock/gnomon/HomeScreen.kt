@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -19,29 +20,28 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.text.BidiFormatter
 import java.time.LocalDateTime
-import java.time.format.TextStyle as DateTextStyle
-import java.util.Locale
 
 private fun body(color: Int, size: Float = 13f) =
     TextStyle(color = Color(color), fontSize = size.sp, fontFamily = FontFamily.Monospace, lineHeight = (size * 1.4f).sp)
-
-private fun dateLine(now: LocalDateTime): String {
-    val day = now.dayOfWeek.getDisplayName(DateTextStyle.SHORT, Locale.ENGLISH)
-    val month = now.month.getDisplayName(DateTextStyle.SHORT, Locale.ENGLISH)
-    return "$day ${now.dayOfMonth} $month".uppercase()
-}
 
 /** The app name for a package, from the launcher query's visibility; the package's last segment when it is not visible. */
 private fun appLabel(pm: PackageManager, pkg: String): String = try {
@@ -55,15 +55,25 @@ fun HomeScreen(
     now: LocalDateTime,
     setup: SetupState,
     items: List<NotifInfo>,
+    is24Hour: Boolean,
     onSetHome: () -> Unit,
     onNotificationAccess: () -> Unit,
     onOpenDrawer: () -> Unit,
     onOpenNotification: (String) -> Unit,
 ) {
     val pm = LocalContext.current.packageManager
+    val strings = rememberStrings()
+    val locale = currentLocale()
+    // App names and notification text have a direction of their own, so they are wrapped before they meet our text.
+    val bidi = remember(locale) { BidiFormatter.getInstance(locale) }
     val ranked = remember(items, now.minute, now.hour) { rankNotifications(items, System.currentTimeMillis()) }
+    val access = setup.listenerEnabled
+    val clock = TimeText.clock(now.hour, now.minute, is24Hour, locale)
     Box(Modifier.fillMaxSize()) {
-        SkyCanvas(now.hour * 60 + now.minute)
+        // The sky is a scene and the clock is read left to right in every language, so neither mirrors.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            SkyCanvas(now.hour * 60 + now.minute)
+        }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val ledCell = maxWidth * 0.46f / PixelFont.widthCells("00:00")
             Column(
@@ -75,50 +85,71 @@ fun HomeScreen(
                     .padding(top = 8.dp, bottom = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(9.dp),
             ) {
-                Column {
-                    PixelText(
-                        LedClock.format(now.hour, now.minute), ledCell, Color(Theme.SUN),
-                        shadow = Color(Theme.SHADOW), led = true, modifier = Modifier.testTag("led_clock"),
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    PixelText(dateLine(now), 2.dp, Color(Theme.FG).copy(alpha = 0.85f))
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Box(Modifier.fillMaxWidth()) {
+                        Column {
+                            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(ledCell * 2)) {
+                                PixelText(
+                                    clock.digits, ledCell, Color(Theme.SUN),
+                                    shadow = Color(Theme.SHADOW), led = true,
+                                    modifier = Modifier.testTag("led_clock"), description = clock.spoken,
+                                )
+                                clock.period?.let { PixelText(it, 3.dp, Color(Theme.SUN), description = null) }
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            PixelText(TimeText.dateLine(now.toLocalDate(), locale), 2.dp, Color(Theme.FG).copy(alpha = 0.85f))
+                        }
+                    }
                 }
                 // Clear sky between the clock and the panes: the sun or moon and the dither show here.
-                Spacer(Modifier.height(ledCell * 3))
+                // Two clock cells tall: the 48 dp tap targets below take more room than the old 28 dp buttons did.
+                Spacer(Modifier.height(ledCell * 2))
                 Column(
                     Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(9.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
-                    Pane("GNOMON", accent = Color(Theme.EMBER), titleColor = Color(Theme.EMBER), modifier = Modifier.fillMaxWidth()) {
+                    Pane(
+                        strings.text(R.string.pane_gnomon),
+                        accent = Color(Theme.EMBER), titleColor = Color(Theme.EMBER), modifier = Modifier.fillMaxWidth(),
+                    ) {
                         BasicText(
-                            gnomonLine(now.hour, now.minute, ranked.needsYou.size, ranked.heldBackCount, setup.listenerEnabled),
+                            gnomonLine(strings, now.hour, now.minute, ranked.needsYou.size, ranked.heldBackCount, access, is24Hour, locale),
                             style = body(Theme.FG), modifier = Modifier.testTag("gnomon_line"),
                         )
                     }
                     if (!setup.complete) {
-                        Pane("SETUP " + setup.missing.size, modifier = Modifier.fillMaxWidth().testTag("setup_pane")) {
+                        Pane(Copy.setupTitle(strings, setup.missing.size), modifier = Modifier.fillMaxWidth().testTag("setup_pane")) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (SetupStep.HOME in setup.missing) {
-                                    SetupRow("Make Gnomon your home app.", "SET HOME", "btn_set_home", onSetHome)
+                                    SetupRow(strings.text(R.string.setup_home), strings.text(R.string.button_set_home), "btn_set_home", onSetHome)
                                 }
                                 if (SetupStep.LISTENER in setup.missing) {
-                                    SetupRow("Let Gnomon read notifications, on this phone only.", "ALLOW", "btn_allow_notifications", onNotificationAccess)
+                                    SetupRow(strings.text(R.string.setup_listener), strings.text(R.string.button_allow), "btn_allow_notifications", onNotificationAccess)
                                 }
                             }
                         }
                     }
-                    Pane(if (setup.listenerEnabled) "NEEDS YOU " + ranked.needsYou.size else "NEEDS YOU -", modifier = Modifier.fillMaxWidth().testTag("needs_pane")) {
+                    Pane(
+                        Copy.needsYouTitle(strings, access, ranked.needsYou.size),
+                        modifier = Modifier.fillMaxWidth().testTag("needs_pane"),
+                        titleDescription = Copy.needsYouDescription(strings, access, ranked.needsYou.size),
+                    ) {
                         if (ranked.needsYou.isEmpty()) {
-                            BasicText(Copy.needsYouEmpty(setup.listenerEnabled), style = body(Theme.DIM))
+                            BasicText(Copy.needsYouEmpty(strings, access), style = body(Theme.DIM))
                         } else {
-                            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                                for (n in ranked.needsYou) NeedRow(appLabel(pm, n.packageName), n, onOpenNotification)
+                            // No gap between rows: each row's 48 dp button box already leaves room above and below.
+                            Column {
+                                for (n in ranked.needsYou) NeedRow(strings, bidi.unicodeWrap(appLabel(pm, n.packageName)), n, bidi, onOpenNotification)
                             }
                         }
                     }
-                    Pane(Copy.heldBackTitle(setup.listenerEnabled, ranked.heldBackCount), modifier = Modifier.fillMaxWidth().testTag("held_back_pane")) {
+                    Pane(
+                        Copy.heldBackTitle(strings, access, ranked.heldBackCount),
+                        modifier = Modifier.fillMaxWidth().testTag("held_back_pane"),
+                        titleDescription = Copy.heldBackDescription(strings, access, ranked.heldBackCount),
+                    ) {
                         BasicText(
-                            Copy.heldBackBody(setup.listenerEnabled, ranked.heldBackCount),
+                            Copy.heldBackBody(strings, access, ranked.heldBackCount),
                             style = body(Theme.DIM, 12f),
                         )
                     }
@@ -126,17 +157,19 @@ fun HomeScreen(
                 Row(
                     Modifier
                         .fillMaxWidth()
+                        .heightIn(min = 48.dp)
                         .background(Color(Theme.PANEL))
                         .eraBorder(Color(Theme.SUN))
-                        .clickable(onClick = onOpenDrawer)
                         .testTag("prompt_bar")
+                        .clickable(role = Role.Button, onClick = onOpenDrawer)
+                        .semantics { contentDescription = strings.text(R.string.prompt_description) }
                         .padding(horizontal = 9.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    PixelText(">", 2.dp, Color(Theme.SAGE))
-                    PixelText("APPS", 2.dp, Color(Theme.FG))
-                    BasicText("search or browse", style = body(Theme.DIM, 12f))
+                    PixelText(">", 2.dp, Color(Theme.SAGE), description = null)
+                    PixelText(strings.text(R.string.prompt_apps), 2.dp, Color(Theme.FG), description = null)
+                    BasicText(strings.text(R.string.prompt_hint), style = body(Theme.DIM, 12f))
                 }
             }
         }
@@ -152,7 +185,13 @@ private fun SetupRow(text: String, label: String, tag: String, onClick: () -> Un
 }
 
 @Composable
-private fun NeedRow(app: String, n: NotifInfo, onOpen: (String) -> Unit) {
+private fun NeedRow(strings: Strings, app: String, n: NotifInfo, bidi: BidiFormatter, onOpen: (String) -> Unit) {
+    // Only text that exists is wrapped, so a blank part stays blank and the headline falls back correctly.
+    val headline = Copy.headline(
+        strings,
+        if (n.title.isBlank()) "" else bidi.unicodeWrap(n.title),
+        if (n.text.isBlank()) "" else bidi.unicodeWrap(n.text),
+    )
     Row(
         Modifier.fillMaxWidth().testTag("need_row"),
         verticalAlignment = Alignment.CenterVertically,
@@ -160,9 +199,11 @@ private fun NeedRow(app: String, n: NotifInfo, onOpen: (String) -> Unit) {
     ) {
         Column(Modifier.weight(1f)) {
             BasicText(app, style = body(Theme.DIM, 10f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val headline = listOf(n.title, n.text).filter { it.isNotBlank() }.joinToString(": ")
-            BasicText(headline.ifBlank { "New notification" }, style = body(Theme.FG, 12.5f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            BasicText(headline, style = body(Theme.FG, 12.5f), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        PixelButton("OPEN", "btn_open", { onOpen(n.key) }, quiet = true)
+        PixelButton(
+            strings.text(R.string.open_label), "btn_open", { onOpen(n.key) }, quiet = true,
+            description = strings.text(R.string.open_notification, app, headline),
+        )
     }
 }

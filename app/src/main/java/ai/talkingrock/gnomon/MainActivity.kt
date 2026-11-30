@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
+import android.text.format.DateFormat
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -42,6 +43,17 @@ class MainActivity : ComponentActivity() {
 
     private fun listenerEnabled(): Boolean =
         NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
+
+    /**
+     * The phone's 12 or 24 hour setting. When the setting is unset the platform asks the locale, and for a language
+     * the app has no resources for it can fail with a null locale (seen on the emulator with a per-app language that
+     * the app does not list); the clock then falls back to 12 hour instead of taking the home screen down.
+     */
+    private fun clockIs24Hour(): Boolean = try {
+        DateFormat.is24HourFormat(this)
+    } catch (_: RuntimeException) {
+        false
+    }
 
     private fun homeHeld(): Boolean {
         val rm = getSystemService(RoleManager::class.java)
@@ -88,9 +100,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { refresh++ }
             var now by remember { mutableStateOf(LocalDateTime.now()) }
-            LaunchedEffect(Unit) {
+            // The phone's own 12 or 24 hour setting, read again with every clock tick and every return to the app.
+            var is24Hour by remember { mutableStateOf(clockIs24Hour()) }
+            LaunchedEffect(refresh) {
                 while (true) {
                     now = LocalDateTime.now()
+                    is24Hour = clockIs24Hour()
                     delay(15_000)
                 }
             }
@@ -103,6 +118,7 @@ class MainActivity : ComponentActivity() {
                     now = now,
                     setup = setup,
                     items = NotificationHub.items,
+                    is24Hour = is24Hour,
                     onSetHome = {
                         val rm = getSystemService(RoleManager::class.java)
                         if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME)) {

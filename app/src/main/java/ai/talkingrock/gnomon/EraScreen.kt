@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,6 +26,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntOffset
@@ -46,28 +50,29 @@ fun EraScreen(
     onPick: (Era) -> Unit,
     onClose: () -> Unit,
 ) {
+    val strings = rememberStrings()
     Box(Modifier.fillMaxSize().background(Color(Theme.BG)).testTag("era_screen")) {
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                PixelText("ERA", 3.dp, Color(Theme.SUN))
-                PixelButton("CLOSE", "btn_close_era", onClose, quiet = true)
+                PixelText(PickerText.title(strings), 3.dp, Color(Theme.SUN))
+                PixelButton(PickerText.close(strings), "btn_close_era", onClose, quiet = true)
             }
-            PixelText(current.label, 2.dp, Color(Theme.FG), Modifier.testTag("era_current"))
+            PixelText(PickerText.label(strings, current), 2.dp, Color(Theme.FG), Modifier.testTag("era_current"))
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                for (era in Eras.all) EraOption(era, era.id == current.id, minuteOfDay, onPick)
+                for (era in Eras.all) EraOption(strings, era, era.id == current.id, minuteOfDay, onPick)
             }
         }
     }
 }
 
 @Composable
-private fun EraOption(era: Era, selected: Boolean, minuteOfDay: Int, onPick: (Era) -> Unit) {
+private fun EraOption(strings: Strings, era: Era, selected: Boolean, minuteOfDay: Int, onPick: (Era) -> Unit) {
     val thumb = remember(era.id, era.frameKey(minuteOfDay)) {
         val pixels = era.sky(THUMB_COLS, THUMB_ROWS, era.frameKey(minuteOfDay))
         Bitmap.createBitmap(pixels, THUMB_COLS, THUMB_ROWS, Bitmap.Config.ARGB_8888).asImageBitmap()
@@ -75,8 +80,10 @@ private fun EraOption(era: Era, selected: Boolean, minuteOfDay: Int, onPick: (Er
     Row(
         Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .testTag("era_option_" + era.id)
-            .clickable { onPick(era) }
+            .clickable(role = Role.Button) { onPick(era) }
+            .semantics { this.selected = selected }
             .background(Color(Theme.PANEL))
             .eraBorder(Color(if (selected) Theme.SUN else Theme.RULE))
             .padding(10.dp),
@@ -94,9 +101,9 @@ private fun EraOption(era: Era, selected: Boolean, minuteOfDay: Int, onPick: (Er
             )
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            PixelText(era.label, 2.dp, Color(if (selected) Theme.SUN else Theme.FG))
-            BasicText(era.years + ", " + era.depth, style = TextStyle(color = Color(Theme.DIM), fontSize = 12.sp, fontFamily = FontFamily.Monospace))
+            PixelText(PickerText.label(strings, era), 2.dp, Color(if (selected) Theme.SUN else Theme.FG))
+            BasicText(PickerText.yearsAndDepth(strings, era), style = TextStyle(color = Color(Theme.DIM), fontSize = 12.sp, fontFamily = FontFamily.Monospace))
         }
-        if (selected) PixelText(">", 3.dp, Color(Theme.SAGE))
+        if (selected) PixelText(">", 3.dp, Color(Theme.SAGE), description = null)
     }
 }

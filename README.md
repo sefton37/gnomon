@@ -55,6 +55,7 @@ JDK 21 and the Android SDK (platform 36, build-tools 36) are required. Each make
     make e2e-eras          # emulator run: pick each era through the drawer, relaunch, check the home screen
     make eras-shots-check  # judge the era screenshots of the last e2e-eras run
     make eras-perf         # cold-start time in each era on the emulator
+    make i18n-check        # no hard-coded UI text; see docs/i18n.md for the language, clock and layout rules
 
 Online and offline: a fresh clone has an empty Gradle cache, so the first build needs network access and `make` runs Gradle online. Once the cache holds this project's dependencies, `make` runs Gradle with `--offline` automatically, so a machine without network still builds. Override either way: `GNOMON_ONLINE=1 make test-count` forces online (needed after a dependency change), `GNOMON_OFFLINE=1 make test-count` forces offline. The repository holds no offline switch in `gradle.properties`.
 

@@ -1,4 +1,158 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">Gnomon</string>
+<!--
+  All user-facing text lives here. Every string carries a note for translators: what the screen shows and what it must
+  never imply. Gnomon acts on nothing in this phase, so no string may say or suggest that anything was dealt with, and
+  the copy shown without notification access must never claim a quiet it cannot know.
+  Labels drawn in the pixel font are folded to capitals by the font; write them in normal case.
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <!-- The app name and the name of the home pane. The brand, not translated. -->
+    <string name="app_name" translatable="false">Gnomon</string>
+    <string name="pane_gnomon" translatable="false">Gnomon</string>
+
+    <!-- Greeting at the start of the one calm line, by time of day: 05:00 to 11:59, 12:00 to 17:59, otherwise. A language without a separate afternoon greeting may repeat a string. -->
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+
+    <!-- The calm line when Gnomon CANNOT see notifications. %1$s is the greeting. Must say plainly that Gnomon cannot see them. Must never claim that nothing needs the person, that nothing is waiting, or any count. -->
+    <string name="line_no_access">%1$s. Gnomon can\'t see your notifications yet. It needs notification access.</string>
+
+    <!-- The calm line when Gnomon CAN see notifications and none need the person. %1$s is the greeting, %2$s the local time of the check, as the phone formats it. Must state a definite time. Must not say anything was dealt with. -->
+    <string name="line_all_clear">%1$s. Nothing needs you as of <xliff:g id="time" example="8:31">%2$s</xliff:g>.</string>
+
+    <!-- As above, with notifications held back from the list. %3$d is how many were held back (the form follows this count). They are only held back from the list; they stay in the notification shade. -->
+    <plurals name="line_all_clear_held">
+        <item quantity="one">%1$s. Nothing needs you as of <xliff:g id="time" example="8:31">%2$s</xliff:g>; %3$d held back.</item>
+        <item quantity="other">%1$s. Nothing needs you as of <xliff:g id="time" example="8:31">%2$s</xliff:g>; %3$d held back.</item>
+    </plurals>
+
+    <!-- The calm line when some notifications need the person. %1$s is the greeting, %2$d how many need them (the form follows this count). Must not suggest that anything was acted on. -->
+    <plurals name="line_needs_you">
+        <item quantity="one">%1$s. %2$d thing needs you.</item>
+        <item quantity="other">%1$s. %2$d things need you.</item>
+    </plurals>
+
+    <!-- As above, with notifications held back. %3$d is how many were held back from the list. -->
+    <plurals name="line_needs_you_held">
+        <item quantity="one">%1$s. %2$d thing needs you; %3$d held back.</item>
+        <item quantity="other">%1$s. %2$d things need you; %3$d held back.</item>
+    </plurals>
+
+    <!-- Empty needs-you list when Gnomon CAN see notifications. A real answer: nothing is waiting for the person right now. -->
+    <string name="needs_you_empty">Nothing needs you right now.</string>
+
+    <!-- Empty needs-you list when Gnomon CANNOT see notifications. Must say that it cannot see them and point to granting access. Must never claim the list is empty because nothing happened. -->
+    <string name="needs_you_empty_no_access">Gnomon can\'t see notifications yet. Allow access to fill this list.</string>
+
+    <!-- Title of the needs-you pane, with how many notifications need the person. Drawn in the pixel font. -->
+    <plurals name="needs_you_title">
+        <item quantity="one">Needs you %d</item>
+        <item quantity="other">Needs you %d</item>
+    </plurals>
+
+    <!-- Title of the needs-you pane when Gnomon cannot see notifications: the dash stands for unknown, not zero. -->
+    <string name="needs_you_title_no_access">Needs you -</string>
+
+    <!-- Spoken description of the needs-you title without notification access. Must say the count is unknown. -->
+    <string name="needs_you_unknown_description">Needs you: unknown until notification access is on</string>
+
+    <!-- Title of the held-back pane, with how many notifications were held back from the needs-you list. -->
+    <plurals name="held_back_title">
+        <item quantity="one">Held back %d</item>
+        <item quantity="other">Held back %d</item>
+    </plurals>
+
+    <!-- Title of the held-back pane when Gnomon cannot see notifications: the dash stands for unknown, not zero. -->
+    <string name="held_back_title_no_access">Held back -</string>
+
+    <!-- Spoken description of the held-back title without notification access. Must say the count is unknown. -->
+    <string name="held_back_unknown_description">Held back: unknown until notification access is on</string>
+
+    <!-- Body of the held-back pane when some were held back. %d is the count. Held back means left out of the short list; they stay in the notification shade and Gnomon did nothing to them. -->
+    <plurals name="held_back_body">
+        <item quantity="one">%d more held back from this list. They stay in your notification shade.</item>
+        <item quantity="other">%d more held back from this list. They stay in your notification shade.</item>
+    </plurals>
+
+    <!-- Body of the held-back pane when Gnomon can see notifications and none were held back. -->
+    <string name="held_back_body_none">None held back.</string>
+
+    <!-- Body of the held-back pane when Gnomon cannot see notifications. Must say the number is unknown. -->
+    <string name="held_back_body_no_access">Unknown until Gnomon has notification access.</string>
+
+    <!-- Title of the setup pane, with how many setup steps are still open. -->
+    <plurals name="setup_title">
+        <item quantity="one">Setup %d</item>
+        <item quantity="other">Setup %d</item>
+    </plurals>
+
+    <!-- Setup step: make Gnomon the phone\'s home app. Followed by the Set home button. -->
+    <string name="setup_home">Make Gnomon your home app.</string>
+
+    <!-- Setup step: allow Gnomon to read notifications. States that nothing leaves the phone. Followed by the Allow button. -->
+    <string name="setup_listener">Let Gnomon read notifications, on this phone only.</string>
+
+    <!-- Button: opens Android\'s own prompt to make Gnomon the home app. Short, it is drawn in the pixel font. -->
+    <string name="button_set_home">Set home</string>
+
+    <!-- Button: opens Android\'s notification access screen. Short, it is drawn in the pixel font. -->
+    <string name="button_allow">Allow</string>
+
+    <!-- Button label on one notification row: opens that notification in its own app. Short. -->
+    <string name="open_label">Open</string>
+
+    <!-- Spoken description of the open button on a notification row. %1$s is the app name, %2$s the notification\'s headline. Different for every row. -->
+    <string name="open_notification">Open <xliff:g id="app" example="Messages">%1$s</xliff:g>: <xliff:g id="headline" example="Ada: Lunch at noon?">%2$s</xliff:g></string>
+
+    <!-- Headline shown when a notification has no title and no text. -->
+    <string name="notification_untitled">New notification</string>
+
+    <!-- A notification headline made of its title and its text. %1$s is the title, %2$s the text. -->
+    <string name="notification_headline"><xliff:g id="title" example="Ada">%1$s</xliff:g>: <xliff:g id="text" example="Lunch at noon?">%2$s</xliff:g></string>
+
+    <!-- The bar at the bottom of the home screen that opens the app drawer. The first word is drawn in the pixel font. -->
+    <string name="prompt_apps">Apps</string>
+    <string name="prompt_hint">search or browse</string>
+
+    <!-- Spoken description of the whole bar that opens the app drawer. -->
+    <string name="prompt_description">Apps: search or browse</string>
+
+    <!-- Title of the app drawer, with how many apps are listed. -->
+    <plurals name="drawer_apps_title">
+        <item quantity="one">Apps %d</item>
+        <item quantity="other">Apps %d</item>
+    </plurals>
+
+    <!-- Button on the app drawer that opens the era picker. An era is the look of the home screen. Short, pixel font. -->
+    <string name="button_era">Era</string>
+
+    <!-- Button that closes the drawer or the era picker. Short, pixel font. -->
+    <string name="button_close">Close</string>
+
+    <!-- Title of the era picker. -->
+    <string name="era_title">Era</string>
+
+    <!-- Names of the four eras, the look of the home screen. Each is a decade and a colour depth. They carry no other meaning. -->
+    <string name="era_phosphor70_label">70s PHOSPHOR</string>
+    <string name="era_home4_label">80s 4-BIT</string>
+    <string name="era_console8_label">80s 8-BIT</string>
+    <string name="era_field16_label">90s 16-BIT</string>
+
+    <!-- The decade of each era. Not translated: a year. -->
+    <string name="era_phosphor70_years" translatable="false">1970s</string>
+    <string name="era_home4_years" translatable="false">1980s</string>
+    <string name="era_console8_years" translatable="false">1980s</string>
+    <string name="era_field16_years" translatable="false">1990s</string>
+
+    <!-- How many bits and colours each era draws with. Facts about the picture, nothing else. -->
+    <string name="era_phosphor70_depth">1-bit, 2 colours</string>
+    <string name="era_home4_depth">4-bit, 16 colours</string>
+    <string name="era_console8_depth">8-bit, 32 colours</string>
+    <string name="era_field16_depth">16-bit, 20 colours</string>
+
+    <!-- One line under an era name in the picker. %1$s is the decade, %2$s the bits and colours. -->
+    <string name="era_years_depth"><xliff:g id="years" example="1980s">%1$s</xliff:g>, <xliff:g id="depth" example="4-bit, 16 colours">%2$s</xliff:g></string>
+
 </resources>

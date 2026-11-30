@@ -21,6 +21,25 @@ android {
             isMinifyEnabled = false
             isDebuggable = false
         }
+        // The pseudolocales en-XA (accented, expanded, bracketed) and ar-XB (mirrored) exist in debug builds only, so
+        // a hard-coded string, a clipped label or a layout that does not mirror shows up on a test phone.
+        debug {
+            isPseudoLocalesEnabled = true
+        }
+    }
+
+    // The per-app language list (Android 13 and later) is generated from the resource folders: at G0 that is
+    // English only, and each language joins it when its values folder lands. Gnomon stores no language itself.
+    androidResources {
+        generateLocaleConfig = true
+    }
+
+    // Language, direction and layout mistakes fail the lint run instead of warning.
+    lint {
+        error += setOf("MissingTranslation", "StringFormatMatches", "StringFormatInvalid", "RtlHardcoded", "RtlEnabled")
+        // The manifest names a library receiver only to remove it (tools:node="remove"). Lint cannot see that class from
+        // the app's own classpath and calls it missing. The report keeps listing it; it no longer fails the run.
+        informational += "MissingClass"
     }
 
     compileOptions {
@@ -52,4 +71,6 @@ dependencies {
     implementation(libs.core.ktx)
 
     testImplementation(libs.junit)
+    // Test only: the plain JVM has no android.icu, which the word segmenter and the date line use.
+    testImplementation(libs.robolectric)
 }

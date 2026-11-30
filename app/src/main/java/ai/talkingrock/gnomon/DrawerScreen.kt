@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicText
@@ -26,10 +28,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.text.BidiFormatter
 
 /** The app drawer: every launchable app except Gnomon, sorted, with a search field that matches label substrings. */
 @Composable
@@ -41,6 +45,9 @@ fun DrawerScreen(
     onClose: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
+    val strings = rememberStrings()
+    // App names have a direction of their own: an Arabic name in an English list, or the reverse, keeps its order.
+    val bidi = BidiFormatter.getInstance(currentLocale())
     val shown = remember(apps, query) { drawerApps(apps, ownPackage, query) }
     Box(Modifier.fillMaxSize().background(Color(Theme.BG).copy(alpha = 0.985f)).testTag("drawer")) {
         Column(
@@ -48,18 +55,23 @@ fun DrawerScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                PixelText("APPS " + shown.size, 3.dp, Color(Theme.SUN))
+                PixelText(strings.count(R.plurals.drawer_apps_title, shown.size, shown.size), 3.dp, Color(Theme.SUN))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    PixelButton("ERA", "drawer_era_button", onOpenEra, quiet = true)
-                    PixelButton("CLOSE", "btn_close_drawer", onClose, quiet = true)
+                    PixelButton(strings.text(R.string.button_era), "drawer_era_button", onOpenEra, quiet = true)
+                    PixelButton(strings.text(R.string.button_close), "btn_close_drawer", onClose, quiet = true)
                 }
             }
             Row(
-                Modifier.fillMaxWidth().background(Color(Theme.PANEL)).eraBorder(Color(Theme.SUN)).padding(horizontal = 9.dp, vertical = 10.dp),
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .background(Color(Theme.PANEL))
+                    .eraBorder(Color(Theme.SUN))
+                    .padding(horizontal = 9.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                PixelText(">", 2.dp, Color(Theme.SAGE))
+                PixelText(">", 2.dp, Color(Theme.SAGE), description = null)
                 BasicTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -71,10 +83,17 @@ fun DrawerScreen(
             }
             LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 items(shown, key = { it.packageName + "/" + it.activityClass }) { app ->
+                    // The row is at least 48 dp tall and the whole row is the tap target; the label sits in its middle.
                     BasicText(
-                        app.label,
+                        bidi.unicodeWrap(app.label),
                         style = TextStyle(color = Color(Theme.FG), fontSize = 16.sp),
-                        modifier = Modifier.fillMaxWidth().testTag("app_row").clickable { onLaunch(app) }.padding(vertical = 11.dp, horizontal = 4.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("app_row")
+                            .clickable(role = Role.Button) { onLaunch(app) }
+                            .wrapContentHeight(Alignment.CenterVertically)
+                            .padding(horizontal = 4.dp),
                     )
                 }
             }

@@ -24,7 +24,8 @@ GRADLE      := ./gradlew $(GNOMON_GRADLE_FLAGS)
 export DEBUG_APK RELEASE_APK BUILD_TOOLS SDK GNOMON_GRADLE_FLAGS
 
 .PHONY: build-debug build-release build-bundle test-run test-count test-names apk-facts manifest-permissions-raw \
-        mutants e2e e2e-selftest shots-check install-phone era-mutants e2e-eras eras-shots-check eras-perf
+        mutants e2e e2e-selftest shots-check install-phone era-mutants e2e-eras eras-shots-check eras-perf \
+        i18n-check lint-i18n i18n-mutants e2e-i18n i18n-shots-check
 
 build-debug:
 	@$(GRADLE) assembleDebug
@@ -98,3 +99,26 @@ eras-shots-check:
 # Cold-start time in each era on the emulator (median of three).
 eras-perf: build-debug
 	@$(PYTHON) e2e/run_eras.py perf
+
+# Global foundations (spec 659). No hard-coded user-facing literal in the UI code: scan, then prove the scan itself
+# finds a planted literal and rejects three bad inputs.
+i18n-check:
+	@$(PYTHON) tools/i18n_check.py run
+	@$(PYTHON) tools/i18n_check.py selftest
+
+# Lint with the five language and direction checks set to error in app/build.gradle.kts.
+lint-i18n:
+	@$(GRADLE) lintDebug
+
+# Seven deliberate breakages of the global foundations in scratch copies; the unit tests must fail for every one.
+i18n-mutants:
+	@$(PYTHON) tools/i18n_mutants.py
+
+# Emulator end to end for the pseudolocales, native digits, the 12 and 24 hour setting, 48 dp targets and large text.
+e2e-i18n: build-debug
+	@$(PYTHON) e2e/run_i18n.py run
+
+# Judge the screenshots of the last e2e-i18n run in pixels, then prove the judge rejects six bad inputs.
+i18n-shots-check:
+	@$(PYTHON) tools/i18n_shots.py run
+	@$(PYTHON) tools/i18n_shots.py selftest

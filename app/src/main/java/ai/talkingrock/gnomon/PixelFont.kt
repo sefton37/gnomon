@@ -1,5 +1,8 @@
 package ai.talkingrock.gnomon
 
+/** How one label is drawn: cell by cell from [PixelFont], or whole in the system font. */
+enum class LabelMode { PIXELS, SYSTEM }
+
 /**
  * A 5 by 7 pixel font drawn for this project (MIT, same licence as the repository). No third-party font is bundled.
  * Each glyph is seven rows of five cells; '#' is a lit cell. Lower case folds to upper case.
@@ -63,10 +66,61 @@ object PixelFont {
         g('%', "##..#", "##..#", "...#.", "..#..", ".#...", "#..##", "#..##")
         g('_', ".....", ".....", ".....", ".....", ".....", ".....", "#####")
         g('>', "#....", ".#...", "..#..", "...#.", "..#..", ".#...", "#....")
+
+        // The clock is the one pixel surface that must never fall back to the system font, so the three native digit
+        // systems that CLDR makes the default for large phone populations are drawn here: Arabic-Indic (U+0660),
+        // extended Arabic-Indic (U+06F0, Persian and Urdu) and Devanagari (U+0966). Every other system draws Latin.
+        // The shapes are stylised to the 5 by 7 grid; each is meant to be read, not typeset.
+        fun digits(zero: Char, vararg shapes: List<String>) = shapes.forEachIndexed { i, rows -> put(zero + i, rows) }
+        val arabicIndic = listOf(
+            listOf(".....", ".....", "..#..", ".###.", "..#..", ".....", "....."),
+            listOf("..#..", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."),
+            listOf("...#.", "..#..", ".#...", ".#...", ".#...", "..#..", "...#."),
+            listOf("#.#.#", "#.#.#", "#.#.#", "#.#.#", "#.#.#", "#.#.#", ".###."),
+            listOf(".###.", "#...#", "#....", ".#...", "#....", "#...#", ".###."),
+            listOf(".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."),
+            listOf("..##.", "....#", "....#", "...#.", "..#..", ".#...", "#...."),
+            listOf("#...#", "#...#", "#...#", "#...#", ".#.#.", "..#..", "..#.."),
+            listOf("..#..", ".#.#.", "#...#", "#...#", "#...#", "#...#", "#...#"),
+            listOf("..##.", ".#..#", ".#..#", ".####", "....#", "....#", "...#."),
+        )
+        digits('٠', *arabicIndic.toTypedArray())
+        // Persian shares the shapes of zero to three and seven to nine; four, five and six differ.
+        val persian = arabicIndic.toMutableList().also {
+            it[4] = listOf("#...#", "#...#", "#...#", "#...#", ".####", "....#", "....#")
+            it[5] = listOf(".#.#.", "#####", "#####", "#####", ".###.", "..#..", ".....")
+            it[6] = listOf(".##..", "#..#.", "#..#.", ".###.", "...#.", "...#.", "..#..")
+        }
+        digits('۰', *persian.toTypedArray())
+        digits(
+            '०',
+            listOf(".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."),
+            listOf(".##..", "#..#.", "#..#.", ".##..", "..#..", "..#..", "..#.."),
+            listOf("..#..", ".#.#.", "#...#", "...#.", "..#..", ".#...", "#####"),
+            listOf("####.", "....#", "...#.", "..##.", "....#", "#...#", ".###."),
+            listOf("#...#", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."),
+            listOf("####.", "#...#", "#....", "####.", "#...#", "#...#", ".###."),
+            listOf(".###.", "#....", "#....", "####.", "#...#", "#...#", ".###."),
+            listOf("#...#", "#...#", ".#.#.", "..#..", ".#.#.", "#...#", "#...#"),
+            listOf(".###.", "#...#", ".###.", "#...#", "#...#", "#...#", ".###."),
+            listOf(".###.", "#...#", "#...#", ".####", "....#", "....#", "...#."),
+        )
     }
 
     /** The seven rows of [c], or null when the font has no such glyph. */
     fun glyph(c: Char): List<String>? = glyphs[c.uppercaseChar()]
+
+    /** The characters of [text] this font cannot draw, in order of appearance. */
+    fun missing(text: String): List<Char> = text.filter { glyph(it) == null }.toList()
+
+    /** True only when every character of [text] has a glyph: partial coverage is not coverage. */
+    fun canDraw(text: String): Boolean = text.all { glyph(it) != null }
+
+    /**
+     * How a whole label is drawn. The decision is per label: one character the font lacks sends the entire label to the
+     * system font, so a single word is never half pixels and half system text, and nothing is ever skipped.
+     */
+    fun mode(text: String): LabelMode = if (canDraw(text)) LabelMode.PIXELS else LabelMode.SYSTEM
 
     /** Cells wide for [text] at one cell per pixel, with a one cell gap between glyphs. */
     fun widthCells(text: String): Int = if (text.isEmpty()) 0 else text.length * (GLYPH_W + 1) - 1

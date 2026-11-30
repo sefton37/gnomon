@@ -3,6 +3,7 @@ agp         = "8.9.2"
 kotlin      = "2.1.20"
 compose-bom = "2025.05.00"
 junit       = "4.13.2"
+robolectric = "4.12.2"
 
 [libraries]
 compose-bom        = { group = "androidx.compose", name = "compose-bom", version.ref = "compose-bom" }
@@ -11,6 +12,7 @@ compose-foundation = { group = "androidx.compose.foundation", name = "foundation
 compose-activity   = { group = "androidx.activity", name = "activity-compose", version = "1.10.1" }
 core-ktx           = { group = "androidx.core", name = "core-ktx", version = "1.16.0" }
 junit              = { group = "junit", name = "junit", version.ref = "junit" }
+robolectric        = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

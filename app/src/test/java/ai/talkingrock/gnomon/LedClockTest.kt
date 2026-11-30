@@ -2,6 +2,7 @@ package ai.talkingrock.gnomon
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.util.Locale
 
 class LedClockTest {
     @Test
@@ -13,8 +14,9 @@ class LedClockTest {
 
     @Test
     fun gnomonLineIsFixedTemplate() {
-        assertEquals("Good morning. Nothing needs you as of 6:05.", gnomonLine(6, 5, 0, 0, true))
-        assertEquals("Good evening. Two things need you; fourteen held back.", gnomonLine(19, 0, 2, 14, true))
-        assertEquals("Good afternoon. One thing needs you.", gnomonLine(13, 30, 1, 0, true))
+        val s = ResValues.english()
+        assertEquals("Good morning. Nothing needs you as of 6:05.", gnomonLine(s, 6, 5, 0, 0, true, true, Locale.US))
+        assertEquals("Good evening. 2 things need you; 14 held back.", gnomonLine(s, 19, 0, 2, 14, true, true, Locale.US))
+        assertEquals("Good afternoon. 1 thing needs you.", gnomonLine(s, 13, 30, 1, 0, true, true, Locale.US))
     }
 }

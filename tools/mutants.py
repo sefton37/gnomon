@@ -29,7 +29,7 @@ MUTANTS = [
     ("drawer lists Gnomon itself", D + "AppList.kt",
      ".filter { it.packageName != ownPackage }", ".filter { true }"),
     ("clock hour loses its zero padding", D + "LedClock.kt",
-     '"%02d:%02d".format(hour, minute)', '"%d:%02d".format(hour, minute)'),
+     '"%02d:%02d".format(Locale.ROOT, hour, minute)', '"%d:%02d".format(Locale.ROOT, hour, minute)'),
 ]
 
 

@@ -28,12 +28,13 @@ ROOT = base.ROOT
 OUT = os.path.join(ROOT, "e2e", "out", "eras")
 PKG = base.PKG
 LISTENER = base.LISTENER
-ERAS = [("phosphor70", "70s PHOSPHOR"), ("home4", "80s 4-BIT"), ("console8", "80s 8-BIT"), ("field16", "90s 16-BIT")]
+# Era names and the no-access copy come from the resource files the app ships; the picker rows are read from the screen.
+ERAS = [(era, base.S("era_%s_label" % era)) for era in ("phosphor70", "home4", "console8", "field16")]
 DEFAULT_ERA = "field16"
 COLD_BUDGET_MS = 1500
 COLD_DELTA_MS = 250
-NO_ACCESS_NEEDS = "Gnomon can't see notifications yet. Allow access to fill this list."
-NO_ACCESS_HELD = "Unknown until Gnomon has notification access."
+NO_ACCESS_NEEDS = base.S("needs_you_empty_no_access")
+NO_ACCESS_HELD = base.S("held_back_body_no_access")
 WANTED = ["picked_shows_its_name", "picked_row_present", "no_access_copy_exact", "home_pieces_present",
           "clock_reads_as_time", "drawer_lists_apps", "persists_across_relaunch", "needs_you_rows_show",
           "gnomon_line_is_the_template", "words_identical_noaccess", "words_identical_access", "no_handled_word"]
@@ -119,7 +120,7 @@ def home_words(nodes):
 
 
 def greeting(hour):
-    return "Good morning" if 5 <= hour <= 11 else "Good afternoon" if 12 <= hour <= 17 else "Good evening"
+    return base.greeting_for(hour)
 
 
 def device_hours():
@@ -163,11 +164,10 @@ def drive():
         line = next((n["text"] for n in home if n["rid"] == "gnomon_line"), "")
         o["no_access_copy_exact"] = any(n["text"] == NO_ACCESS_NEEDS for n in home) \
             and any(n["text"] == NO_ACCESS_HELD for n in home) \
-            and any(line == "%s. Gnomon can't see your notifications yet. It needs notification access." % greeting(h)
-                    for h in device_hours())
+            and any(line == base.S("line_no_access", greeting(h)) for h in device_hours())
         o["home_pieces_present"] = all(any(n["rid"] == r for n in home) for r in
                                        ("led_clock", "gnomon_line", "prompt_bar", "needs_pane", "held_back_pane", "setup_pane"))
-        o["clock_reads_as_time"] = re.fullmatch(r"\d\d:\d\d", desc_of(home, "led_clock") or "") is not None
+        o["clock_reads_as_time"] = re.fullmatch(r"\d{1,2}:\d\d( [AP]M)?", desc_of(home, "led_clock") or "") is not None
         words["noaccess"][era] = home_words(home)
         keep(era + "-home-noaccess.png", era, "home_noaccess")
         tap_id("prompt_bar")
@@ -205,9 +205,11 @@ def drive():
         time.sleep(1.0)
         home = dump_app()
         o["needs_you_rows_show"] = sum(1 for n in home if n["rid"] == "need_row") == 5 \
-            and any(n["desc"] == "NEEDS YOU 5" for n in home)
+            and any(n["desc"] == base.P("needs_you_title", 5, 5) for n in home)
         line = next((n["text"] for n in home if n["rid"] == "gnomon_line"), "")
-        o["gnomon_line_is_the_template"] = any(line.startswith(greeting(h) + ". Five things need you") for h in device_hours())
+        # The line may end with the held-back clause, so the check is the start of the five-things sentence.
+        o["gnomon_line_is_the_template"] = any(
+            line.startswith(base.P("line_needs_you", 5, greeting(h), 5).rstrip(".")) for h in device_hours())
         words["access"][era] = home_words(home)
         keep(era + "-home.png", era, "home")
 
