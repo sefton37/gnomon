@@ -22,6 +22,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -44,6 +47,10 @@ class MainActivity : ComponentActivity() {
     private var eraOpen by mutableStateOf(false)
     private var learnedOpen by mutableStateOf(false)
     private lateinit var eraStore: EraStore
+    private lateinit var layoutStore: LayoutStore
+    private lateinit var appIcons: AppIcons
+    private var homeRequests by mutableIntStateOf(0)
+    private var layout by mutableStateOf(HomeLayout())
 
     /** Re-reads the access state whenever the person changes the notification access setting while Gnomon is in front. */
     private val accessObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
@@ -97,11 +104,20 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Keeps the new layout in memory and writes it to the phone's private settings. */
+    private fun applyLayout(next: HomeLayout) {
+        layout = next
+        layoutStore.save(next)
+    }
+
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The era is read once, before anything is drawn, so the first frame is already in the chosen era.
         eraStore = EraStore.forContext(this)
+        layoutStore = LayoutStore.forContext(this)
+        layout = layoutStore.load()
+        appIcons = AppIcons(this)
         // The learner's encrypted file is opened here as well as in the listener, whichever starts first.
         NotificationHub.attach(applicationContext)
         Theme.current = eraStore.load()
@@ -122,31 +138,72 @@ class MainActivity : ComponentActivity() {
                     delay(15_000)
                 }
             }
-            val apps = remember(refresh) { loadApps() }
+            val apps = remember(refresh) { appIcons.refresh(); loadApps() }
+            // Pins follow the installed apps: a removed app leaves the page, an updated one stays. A list without
+            // Gnomon's own entry is a failed query and changes nothing.
+            LaunchedEffect(apps) {
+                val next = layout.reconcile(apps, packageName)
+                if (next != layout) applyLayout(next)
+            }
+            val pager = rememberHomePagerState()
+            val scope = rememberCoroutineScope()
+            // The Home button always returns to the home page.
+            LaunchedEffect(homeRequests) { if (homeRequests > 0) pager.scrollToPage(HOME_PAGE) }
             // Access is the setting AND the system having the listener bound. The bound flag is read here, outside
             // remember, so a revoke while Gnomon is in front recomposes the line at once instead of on the next resume.
             val bound = NotificationHub.connected
             val setup = remember(refresh, bound) { SetupState(homeHeld = homeHeld(), listenerEnabled = listenerEnabled(), connected = bound) }
             // A home app is the bottom of the stack and should never close on Back. Back only closes the drawer.
-            BackHandler(enabled = true) { if (learnedOpen) learnedOpen = false else if (eraOpen) eraOpen = false else drawerOpen = false }
+            BackHandler(enabled = true) {
+                if (learnedOpen) learnedOpen = false
+                else if (eraOpen) eraOpen = false
+                else if (drawerOpen) drawerOpen = false
+                else if (pager.currentPage != HOME_PAGE) scope.launch { pager.animateScrollToPage(HOME_PAGE) }
+            }
             Box(Modifier.fillMaxSize().background(Color(Theme.BG)).semantics { testTagsAsResourceId = true }) {
-                HomeScreen(
-                    now = now,
-                    setup = setup,
-                    items = NotificationHub.items,
-                    is24Hour = is24Hour,
-                    onSetHome = {
-                        val rm = getSystemService(RoleManager::class.java)
-                        if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME)) {
-                            roleLauncher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_HOME))
-                        }
-                    },
-                    onNotificationAccess = { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
-                    onOpenDrawer = { drawerOpen = true },
-                    onOpenNotification = { NotificationHub.open(it) },
-                )
+                CompositionLocalProvider(LocalAppIcons provides appIcons) {
+                    HomePager(
+                        state = pager,
+                        home = {
+                            HomeScreen(
+                                now = now,
+                                setup = setup,
+                                items = NotificationHub.items,
+                                is24Hour = is24Hour,
+                                onSetHome = {
+                                    val rm = getSystemService(RoleManager::class.java)
+                                    if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME)) {
+                                        roleLauncher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_HOME))
+                                    }
+                        },
+                        onNotificationAccess = { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
+                        onOpenDrawer = { drawerOpen = true },
+                        onOpenNotification = { NotificationHub.open(it) },
+                        onOpenPinned = { scope.launch { pager.animateScrollToPage(PINNED_PAGE) } },
+                    )
+                        },
+                        pinned = {
+                            PinnedPage(
+                                apps = apps,
+                                layout = layout,
+                                onLayoutChange = ::applyLayout,
+                                onLaunch = ::launch,
+                                onOpenDrawer = { drawerOpen = true },
+                                onOpenHome = { scope.launch { pager.animateScrollToPage(HOME_PAGE) } },
+                            )
+                        },
+                    )
+                }
                 if (drawerOpen) {
-                    DrawerScreen(apps = apps, ownPackage = packageName, onLaunch = ::launch, onOpenEra = { eraOpen = true }, onOpenLearned = { learnedOpen = true }, onClose = { drawerOpen = false })
+                    CompositionLocalProvider(LocalAppIcons provides appIcons) {
+                        DrawerScreen(
+                            apps = apps, ownPackage = packageName, onLaunch = ::launch, onOpenEra = { eraOpen = true },
+                            onOpenLearned = { learnedOpen = true }, onClose = { drawerOpen = false },
+                            pinnedKeys = layout.keys.toSet(), pinnedFull = layout.isFull,
+                            onPin = { applyLayout(layout.pin(it.componentKey())) },
+                            onUnpin = { applyLayout(layout.unpin(it.componentKey())) },
+                        )
+                    }
                 }
                 if (eraOpen) {
                     EraScreen(
@@ -192,6 +249,7 @@ class MainActivity : ComponentActivity() {
             drawerOpen = false
             eraOpen = false
             learnedOpen = false
+            homeRequests++
         }
     }
 }

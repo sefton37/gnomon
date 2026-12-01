@@ -26,7 +26,8 @@ export DEBUG_APK RELEASE_APK BUILD_TOOLS SDK GNOMON_GRADLE_FLAGS
 .PHONY: build-debug build-release build-bundle test-run test-count test-names apk-facts manifest-permissions-raw \
         mutants e2e e2e-selftest shots-check install-phone era-mutants e2e-eras eras-shots-check eras-perf \
         i18n-check lint-i18n i18n-mutants e2e-i18n i18n-shots-check \
-        rank-score rank-corpus-check elo-golden-check rank-mutants e2e-rank
+        rank-score rank-corpus-check elo-golden-check rank-mutants e2e-rank \
+        pinned-mutants e2e-pinned e2e-pinned-a11y pinned-shots-check pinned-perf
 
 build-debug:
 	@$(GRADLE) assembleDebug
@@ -148,3 +149,26 @@ rank-mutants:
 # Emulator end to end for the learned ranking: seven scenarios on the real listener.
 e2e-rank: build-debug
 	@$(PYTHON) e2e/run_rank.py run
+
+# Home pages (spec 662). Eight deliberate breakages of the layout, the codec and the icon cache in scratch copies; the
+# unit tests must fail for every one.
+pinned-mutants:
+	@$(PYTHON) tools/pinned_mutants.py
+
+# Emulator end to end for the home pages: drawer icons, the swipe between pages, pin, arrange, folders, persistence.
+e2e-pinned: build-debug
+	@$(PYTHON) e2e/run_pinned.py run
+
+# Emulator end to end for access and direction: 48 dp targets, roles, long press, the non-swipe route, the mirrored
+# language, the expanded pseudolanguage and large text.
+e2e-pinned-a11y: build-debug
+	@$(PYTHON) e2e/run_pinned.py a11y
+
+# Judge the screenshots of the last e2e-pinned run in pixels, then prove the judge rejects six bad inputs.
+pinned-shots-check:
+	@$(PYTHON) tools/pinned_shots.py run
+	@$(PYTHON) tools/pinned_shots.py selftest
+
+# Cold start with an empty layout and with 24 pins and two folders, in two eras (median of three).
+pinned-perf: build-debug
+	@$(PYTHON) e2e/run_pinned.py perf

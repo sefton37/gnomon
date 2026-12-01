@@ -10,7 +10,8 @@ interface EraSettings {
 }
 
 /**
- * The one stored setting in Gnomon: which era the home screen is drawn in. The value is the era's stable id and
+ * The era store: which era the home screen is drawn in. Other settings (the home layout) pass through the same
+ * [EraSettings] interface under their own keys. The value is the era's stable id and
  * nothing else. A missing, corrupt or retired value resolves to the default era and never throws.
  */
 class EraStore(private val settings: EraSettings) {
@@ -31,7 +32,10 @@ class EraStore(private val settings: EraSettings) {
         const val KEY = "era"
         private const val FILE = "gnomon_era"
 
-        fun forContext(context: Context): EraStore = EraStore(PrefsSettings(context.applicationContext))
+        fun forContext(context: Context): EraStore = EraStore(settingsFor(context))
+
+        /** The one settings file, for the other stores that ride the same interface (the home layout). */
+        fun settingsFor(context: Context): EraSettings = PrefsSettings(context.applicationContext)
     }
 
     /** The device-backed settings: a private SharedPreferences file with one string key, written with apply(). */

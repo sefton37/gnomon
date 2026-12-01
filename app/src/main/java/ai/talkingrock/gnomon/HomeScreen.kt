@@ -67,6 +67,7 @@ fun HomeScreen(
     onNotificationAccess: () -> Unit,
     onOpenDrawer: () -> Unit,
     onOpenNotification: (String) -> Unit,
+    onOpenPinned: () -> Unit = {},
 ) {
     val pm = LocalContext.current.packageManager
     val strings = rememberStrings()
@@ -176,26 +177,37 @@ fun HomeScreen(
                         }
                     }
                 }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .background(Color(Theme.PANEL))
-                        .eraBorder(Color(Theme.SUN))
-                        .testTag("prompt_bar")
-                        .clickable(role = Role.Button, onClick = onOpenDrawer)
-                        .semantics { contentDescription = strings.text(R.string.prompt_description) }
-                        .padding(horizontal = 9.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    PixelText(">", 2.dp, Color(Theme.SAGE), description = null)
-                    PixelText(strings.text(R.string.prompt_apps), 2.dp, Color(Theme.FG), description = null)
-                    BasicText(strings.text(R.string.prompt_hint), style = body(Theme.DIM, 12f))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    PromptBar(strings, onOpenDrawer, Modifier.weight(1f))
+                    PixelButton(
+                        strings.text(R.string.button_pinned), "btn_open_pinned", onOpenPinned, quiet = true,
+                        description = strings.text(R.string.pinned_open_description),
+                    )
                 }
             }
         }
         if (heldOpen) HeldBackScreen(ranked, access) { heldOpen = false }
+    }
+}
+
+/** The bar at the bottom of the home and pinned pages that opens the app drawer. */
+@Composable
+internal fun PromptBar(strings: Strings, onOpenDrawer: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .heightIn(min = 48.dp)
+            .background(Color(Theme.PANEL))
+            .eraBorder(Color(Theme.SUN))
+            .testTag("prompt_bar")
+            .clickable(role = Role.Button, onClick = onOpenDrawer)
+            .semantics { contentDescription = strings.text(R.string.prompt_description) }
+            .padding(horizontal = 9.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        PixelText(">", 2.dp, Color(Theme.SAGE), description = null)
+        PixelText(strings.text(R.string.prompt_apps), 2.dp, Color(Theme.FG), description = null)
+        BasicText(strings.text(R.string.prompt_hint), style = body(Theme.DIM, 12f))
     }
 }
 

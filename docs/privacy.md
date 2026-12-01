@@ -4,16 +4,16 @@ Status: draft. This is the privacy text for the first two phases (P1 and P2, lea
 
 ## The short version
 
-Gnomon reads your notifications on your device to decide which ones need you. It does not send them or share them, and it stores none of their text. Two things are stored on the phone: your era (the look of the home screen), and what Gnomon learned from your taps, as ratings and counts. That second file is encrypted, excluded from backup, never leaves the phone and can be wiped with Reset learning. The release app has no INTERNET permission, so it cannot send anything off the phone even if it wanted to.
+Gnomon reads your notifications on your device to decide which ones need you. It does not send them or share them, and it stores none of their text. Three things are stored on the phone: your era (the look of the home screen), your home layout (the pinned apps and folders you arranged), and what Gnomon learned from your taps, as ratings and counts. That second file is encrypted, excluded from backup, never leaves the phone and can be wiped with Reset learning. The release app has no INTERNET permission, so it cannot send anything off the phone even if it wanted to.
 
 ## What Gnomon reads
 
 - **Notifications.** Only after you turn on Notification access for Gnomon. Gnomon reads the app, the channel, the category, the importance and a few flags of each active notification, on your device, to rank them. Ranking never reads the title or the text; they are shown on your screen so you can see what each item is. Gnomon does not dismiss, change or reply to them.
-- **Your app list.** To fill the app drawer, using Android's launcher query. Gnomon does not request permission to see every installed package.
+- **Your app list and icons.** To fill the app drawer and show each app's own icon, using Android's launcher query and the launcher API. Neither needs a permission, and Gnomon does not request permission to see every installed package. Icons are read on the phone and held in memory only.
 
 ## What Gnomon keeps
 
-Notification text is never stored: it lives in memory while the app is running and is gone when it stops. Gnomon keeps no history of your notifications and writes no logs. Gnomon stores two things. The first is your era, the look you picked for the home screen (for example "90s 16-BIT"), in a private settings file on the phone that is not backed up. The second is what Gnomon learned from your taps: ratings and counts, keyed by the app, the notification channel and a salted hash of the sender (the salt is random and belongs to this install). It holds no title, no body, no message text and no name. The file sits in the app's no-backup folder, so it is excluded from backup, and it is encrypted with a key held in the Android Keystore. It never leaves the phone. "What Gnomon learned" in the app drawer lists what it holds, with an undo for each line, and Reset learning deletes the file. Whether Gnomon is your home app, and whether Notification access is on, are read from Android each time and are not remembered by Gnomon.
+Notification text is never stored: it lives in memory while the app is running and is gone when it stops. Gnomon keeps no history of your notifications and writes no logs. Gnomon stores three things. The first is your era, the look you picked for the home screen (for example "90s 16-BIT"), in a private settings file on the phone that is not backed up. The second is your home layout: the package names of the apps you pinned, the order you put them in and the folder names you typed. It is kept in the same private settings file, so it is not backed up (a new phone starts with an empty pinned page), it never leaves the phone, and it holds no notification text. The stored settings (your era and your home layout) are all in that one file, and uninstalling Gnomon removes it. The third is what Gnomon learned from your taps: ratings and counts, keyed by the app, the notification channel and a salted hash of the sender (the salt is random and belongs to this install). It holds no title, no body, no message text and no name. The file sits in the app's no-backup folder, so it is excluded from backup, and it is encrypted with a key held in the Android Keystore. It never leaves the phone. "What Gnomon learned" in the app drawer lists what it holds, with an undo for each line, and Reset learning deletes the file. Whether Gnomon is your home app, and whether Notification access is on, are read from Android each time and are not remembered by Gnomon.
 
 ## Your language and clock settings
 
@@ -32,7 +32,7 @@ If a later phase adds an optional connection to a model you choose, it will be o
 - **Notification access:** Settings, Notifications, Notification access, then switch Gnomon off.
 - **Home app:** Settings, Apps, Default apps, Home app, then choose another launcher.
 - **What Gnomon learned:** open the app drawer, choose Learned, then Reset learning.
-- **Everything:** uninstall Gnomon. Uninstalling removes the era setting and the learned file, and there is nothing left behind.
+- **Everything:** uninstall Gnomon. Uninstalling removes the era setting, the home layout and the learned file, and there is nothing left behind.
 
 ## Questions
 

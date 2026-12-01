@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   All user-facing text lives here. Every string carries a note for translators: what the screen shows and what it must
-  never imply. Gnomon acts on nothing in another app, so no string may say or suggest that Gnomon acted on anything, and
+  never imply. Gnomon acts on nothing in another app, so no string may say or imply that Gnomon acted on anything, and
   the copy shown without notification access must never claim a quiet it cannot know.
   Labels drawn in the pixel font are folded to capitals by the font; write them in normal case.
 -->
@@ -28,7 +28,7 @@
         <item quantity="other">%1$s. Nothing needs you as of <xliff:g id="time" example="8:31">%2$s</xliff:g>; %3$d held back.</item>
     </plurals>
 
-    <!-- The calm line when some notifications need the person. %1$s is the greeting, %2$d how many need them (the form follows this count). Must not suggest that anything was acted on. -->
+    <!-- The calm line when some notifications need the person. %1$s is the greeting, %2$d how many need them (the form follows this count). Must not imply that anything was acted on. -->
     <plurals name="line_needs_you">
         <item quantity="one">%1$s. %2$d thing needs you.</item>
         <item quantity="other">%1$s. %2$d things need you.</item>
@@ -308,5 +308,83 @@
 
     <!-- Reason on a held-back row: nothing in its structure says it needs the person yet. Points at the two ways to change that. -->
     <string name="reason_held_unknown">Not enough to tell yet. Open it or choose Always show.</string>
+
+    <!-- Title of the pinned page: the few apps the person chose, in their own order. Drawn in the pixel font. -->
+    <string name="pinned_title">Pinned</string>
+
+    <!-- Shown on the pinned page when nothing is pinned yet. States what the page is and how to add an app. Must not promise anything about the person\'s notifications or habits. -->
+    <string name="pinned_empty">Nothing is pinned. Press and hold an app in the drawer to pin it.</string>
+
+    <!-- Shown when the person tries to pin an app and the page already holds 24 entries. Says the page is full, nothing else. -->
+    <string name="pinned_full">The pinned page is full. Unpin an app to make room.</string>
+
+    <!-- Button on the home screen that shows the pinned page. Short, pixel font. -->
+    <string name="button_pinned">Pinned</string>
+
+    <!-- Spoken description of the button that shows the pinned page. -->
+    <string name="pinned_open_description">Show pinned apps</string>
+
+    <!-- Button on the pinned page that goes back to the home screen. Short, pixel font. -->
+    <string name="button_home">Home</string>
+
+    <!-- Spoken description of the button that returns to the home screen. -->
+    <string name="home_open_description">Back to home</string>
+
+    <!-- Button in the drawer menu that adds the app to the pinned page. Short, pixel font. -->
+    <string name="button_pin_app">Pin</string>
+
+    <!-- Button in the drawer menu that takes the app off the pinned page. The app stays installed and stays in the drawer. -->
+    <string name="button_unpin_app">Unpin</string>
+
+    <!-- Spoken description of the pin button in the drawer menu. %1$s is the app name. -->
+    <string name="pin_description">Pin <xliff:g id="app" example="Calendar">%1$s</xliff:g> to the pinned page</string>
+
+    <!-- Spoken description of the unpin button in the drawer menu. %1$s is the app name. -->
+    <string name="unpin_description">Unpin <xliff:g id="app" example="Calendar">%1$s</xliff:g> from the pinned page</string>
+
+    <!-- Title of the small menu in the drawer for one app. %1$s is the app name. -->
+    <string name="pin_menu_title"><xliff:g id="app" example="Calendar">%1$s</xliff:g></string>
+
+    <!-- Spoken description of a folder on the pinned page, the folder name then how many apps it holds. %1$s is the folder name, %2$d how many apps it holds (the form follows this count). -->
+    <plurals name="folder_description">
+        <item quantity="one"><xliff:g id="folder" example="Games">%1$s</xliff:g>, %2$d app</item>
+        <item quantity="other"><xliff:g id="folder" example="Games">%1$s</xliff:g>, %2$d apps</item>
+    </plurals>
+
+    <!-- The name shown for a folder the person has not named. -->
+    <string name="folder_default_name">Folder</string>
+
+    <!-- Spoken description of the text field where the person types a folder name. -->
+    <string name="folder_name_description">Folder name</string>
+
+    <!-- Button that closes the open folder. Short, pixel font. -->
+    <string name="button_close_folder">Close</string>
+
+    <!-- Title of the arrange sheet that opens on a long press. %1$s is the name of the app or folder being arranged. -->
+    <string name="arrange_title">Arrange <xliff:g id="name" example="Calendar">%1$s</xliff:g></string>
+
+    <!-- Arrange button: move this entry one place toward the start of the page. -->
+    <string name="arrange_move_earlier">Move earlier</string>
+
+    <!-- Arrange button: move this entry one place toward the end of the page. -->
+    <string name="arrange_move_later">Move later</string>
+
+    <!-- Arrange button: take this app off the pinned page. The app stays installed. -->
+    <string name="arrange_unpin">Unpin</string>
+
+    <!-- Arrange button: type a new name for this folder. -->
+    <string name="arrange_rename_folder">Rename folder</string>
+
+    <!-- Arrange button: take this app out of its folder; it gets its own place after the folder. -->
+    <string name="arrange_remove_from_folder">Remove from folder</string>
+
+    <!-- Arrange button: put this app in an existing folder. %1$s is the folder name. -->
+    <string name="arrange_add_to_folder">Add to <xliff:g id="folder" example="Games">%1$s</xliff:g></string>
+
+    <!-- Arrange button: make a new folder of this app and its neighbour. %1$s is the neighbour app name. -->
+    <string name="arrange_new_folder">New folder with <xliff:g id="app" example="Calendar">%1$s</xliff:g></string>
+
+    <!-- Button that closes the arrange sheet without changing anything. Short, pixel font. -->
+    <string name="arrange_close">Done</string>
 
 </resources>
