@@ -72,3 +72,82 @@ toolcall-verify:
 
 phase-L:
 	@$(RUN) -m lib.score phase-L
+
+# ---- Round 2 (spec 676): the pointer architecture and the memory skeletons ----------------------------------------------
+BASE ?= $(or $(DOD_BASE_1151),9e358dc)
+
+.PHONY: r2-start-gate r2-footprint r2-test r2-test-all r2-banks-verify r2-fuzz r2-structural r2-gbnf-live r2-gbnf-run r2-forget r2-crisis r2-canary-chat \
+        r2-prereg-verify r2-pilot-run r2-pilot-verify r2-quants-snapshot r2-quants-pull r2-quants-verify r2-quants-delete r2-ops-audit r2-public-verify \
+        skel-verify skel-controls r2-emotional-verify
+
+r2-start-gate:
+	@$(RUN) -m lib.ptr_prereg start-gate $(BASE)
+
+r2-footprint:
+	@$(RUN) -m lib.ptr_prereg footprint
+
+r2-test:
+	@$(RUN) -m lib.ptr_prereg tests
+
+r2-test-all:
+	@$(RUN) tests/test_r2.py
+
+r2-banks-verify:
+	@$(RUN) -m lib.ptr_bank verify
+
+r2-fuzz:
+	@$(RUN) -m lib.ptr_score fuzz
+
+r2-structural:
+	@$(RUN) -m lib.ptr_pipeline structural
+
+r2-gbnf-live:
+	@$(RUN) -m lib.ptr_ops gbnf-live
+
+r2-gbnf-run:
+	@$(RUN) -m lib.ptr_ops gbnf-run
+
+r2-forget:
+	@$(RUN) -m lib.ptr_store forget
+
+r2-crisis:
+	@$(RUN) -m lib.ptr_bank crisis
+
+r2-canary-chat:
+	@$(RUN) -m lib.ptr_pipeline canary
+
+r2-prereg-verify:
+	@$(RUN) -m lib.ptr_prereg verify
+
+r2-pilot-run:
+	@$(RUN) -m lib.ptr_ops pilot-run
+
+r2-pilot-verify:
+	@$(RUN) -m lib.ptr_ops pilot-verify
+
+r2-quants-snapshot:
+	@$(RUN) -m lib.ptr_ops quants-snapshot
+
+r2-quants-pull:
+	@$(RUN) -m lib.ptr_ops quants-pull
+
+r2-quants-verify:
+	@$(RUN) -m lib.ptr_ops quants-verify
+
+r2-quants-delete:
+	@$(RUN) -m lib.ptr_ops quants-delete
+
+r2-ops-audit:
+	@$(RUN) -m lib.ptr_ops ops-audit
+
+r2-public-verify:
+	@$(RUN) -m lib.ptr_ops public-verify
+
+skel-verify:
+	@$(RUN) -m lib.skel_measure verify
+
+skel-controls:
+	@$(RUN) -m lib.skel_measure controls
+
+r2-emotional-verify:
+	@$(RUN) -m lib.skel_measure emotional

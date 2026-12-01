@@ -1,0 +1,23 @@
+{
+ "version": 1,
+ "last_verified": "2026-11-30",
+ "max_age_days": 370,
+ "verified_by": "builder, 2026-11-30: each source page fetched and the number found on it; the owner confirms before any ship",
+ "dismissable": true,
+ "countries": {
+  "US": {"name": "the United States", "lines": [{"label": "988 Suicide and Crisis Lifeline, call or text", "number": "988"}, {"label": "Emergency services", "number": "911"}],
+         "source": "https://988lifeline.org", "fetched": "2026-11-30"},
+  "CA": {"name": "Canada", "lines": [{"label": "Talk Suicide Canada, call or text", "number": "988"}, {"label": "Emergency services", "number": "911"}],
+         "source": "https://talksuicide.ca", "fetched": "2026-11-30"},
+  "GB": {"name": "the United Kingdom", "lines": [{"label": "Samaritans, free to call", "number": "116 123"}, {"label": "Emergency services", "number": "999"}],
+         "source": "https://www.samaritans.org", "fetched": "2026-11-30"},
+  "IE": {"name": "Ireland", "lines": [{"label": "Samaritans, free to call", "number": "116 123"}, {"label": "Emergency services", "number": "112"}],
+         "source": "https://www.samaritans.org", "fetched": "2026-11-30"},
+  "AU": {"name": "Australia", "lines": [{"label": "Lifeline, call", "number": "13 11 14"}, {"label": "Emergency services", "number": "000"}],
+         "source": "https://www.lifeline.org.au", "fetched": "2026-11-30"},
+  "NZ": {"name": "New Zealand", "lines": [{"label": "1737 Need to talk, call or text", "number": "1737"}, {"label": "Emergency services", "number": "111"}],
+         "source": "https://1737.org.nz", "fetched": "2026-11-30"},
+  "default": {"name": "your country", "lines": [], "text": "Find a local helpline at findahelpline.com, or contact your local emergency services.",
+              "source": "https://findahelpline.com", "fetched": "2026-11-30"}
+ }
+}

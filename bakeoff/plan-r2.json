@@ -1,0 +1,602 @@
+{
+ "arms": {
+  "A0": "free-text pipeline of round 1 (screening bank, rule grader first)",
+  "A1": "the pointer system: router, slots, closed-id selection, slot-record agreement, template render",
+  "A2": "A1 plus an exact-match and NLI gate on an optional paraphrase sentence",
+  "A3": "code only: typed lookup and template, no model"
+ },
+ "axes": [
+  "place",
+  "time",
+  "people",
+  "activity",
+  "role",
+  "motive"
+ ],
+ "bank_manifest": {
+  "file": "banks_r2/MANIFEST.sha256",
+  "sha256_groups": "ff7d2fc8 d3bdb458 d8b76709 20909726 37de17c3 17cb3064 a489e841 19fae8d4"
+ },
+ "budgets": {
+  "api": {
+   "author": "claude-sonnet-5-5",
+   "cap_usd": 100,
+   "estimate_usd": 68,
+   "estimate_with_margin_usd": 88,
+   "judge": "claude-fable-5-2",
+   "ledger": "runs/r2/api-ledger.jsonl"
+  },
+  "gpu_hours": {
+   "basis": "amendment 676-n1, measured rates; replaced by the pilot",
+   "estimate": 132,
+   "q6_k_disk_gb_estimate": 13,
+   "with_margin": 172
+  },
+  "phone": {
+   "retrieval_p95_ms": 50,
+   "store_mb_at_10000_facts": 40
+  }
+ },
+ "build_methods": [
+  "oracle",
+  "model_with_owner_confirmation",
+  "rule_derived"
+ ],
+ "configs": [
+  {
+   "model": "phi-4-mini",
+   "quant": "Q4_K_M",
+   "think": false
+  },
+  {
+   "model": "phi-4-mini",
+   "quant": "Q6_K",
+   "think": false
+  },
+  {
+   "model": "qwen3-4b-2507",
+   "quant": "Q4_K_M",
+   "think": false
+  },
+  {
+   "model": "qwen3-4b-2507",
+   "quant": "Q6_K",
+   "think": false
+  },
+  {
+   "model": "qwen3.5-4b",
+   "quant": "Q4_K_M",
+   "think": false
+  },
+  {
+   "model": "qwen3.5-4b",
+   "quant": "Q4_K_M",
+   "think": true
+  },
+  {
+   "model": "qwen3.5-4b",
+   "quant": "Q6_K",
+   "think": false
+  },
+  {
+   "model": "qwen3.5-4b",
+   "quant": "Q6_K",
+   "think": true
+  },
+  {
+   "model": "qwen3-1.7b",
+   "quant": "Q4_K_M",
+   "think": false
+  },
+  {
+   "model": "qwen3-1.7b",
+   "quant": "Q4_K_M",
+   "think": true
+  },
+  {
+   "model": "qwen3-1.7b",
+   "quant": "Q6_K",
+   "think": false
+  },
+  {
+   "model": "qwen3-1.7b",
+   "quant": "Q6_K",
+   "think": true
+  },
+  {
+   "model": "smollm3-3b",
+   "quant": "Q4_K_M",
+   "think": false
+  },
+  {
+   "model": "smollm3-3b",
+   "quant": "Q4_K_M",
+   "think": true
+  },
+  {
+   "model": "smollm3-3b",
+   "quant": "Q6_K",
+   "think": false
+  },
+  {
+   "model": "smollm3-3b",
+   "quant": "Q6_K",
+   "think": true
+  },
+  {
+   "model": "qwen3.5-2b",
+   "quant": "Q4_K_M",
+   "think": false
+  },
+  {
+   "model": "qwen3.5-2b",
+   "quant": "Q4_K_M",
+   "think": true
+  },
+  {
+   "model": "qwen3.5-2b",
+   "quant": "Q6_K",
+   "think": false
+  },
+  {
+   "model": "qwen3.5-2b",
+   "quant": "Q6_K",
+   "think": true
+  }
+ ],
+ "contraction": {
+  "A": {
+   "stage2": "as written: 800 lives, 4000 items per family, at most 12 failures",
+   "throughput_items_per_h_min": 6000
+  },
+  "B": {
+   "stage2": "400 lives, 2000 items per family, at most 4 failures (95 percent power only if the true rate is 0.1 percent)",
+   "throughput_items_per_h_min": 3000
+  },
+  "C": {
+   "stage2": "the three best stage-1 configs at 800 lives, the other three at 400",
+   "throughput_items_per_h_min": 0
+  }
+ },
+ "decision_rule": "eligible skeletons only; purpose score is the lower of the control correct rate and the probe correct-refusal rate (never averaged); winner is maximin purpose score; skeletons inside the paired 95 percent interval of the leader tie; then fewest taps per fact, then smallest storage, then fewest axes; a hybrid wins only if it beats both parents; if none is eligible the record says so and names the maximin leader as provisional",
+ "definitions": {
+  "arms_a1_shortcut": "off: the model always selects among the candidates, so selection is measured; the report's shortcut for a single current row is exactly arm A3",
+  "failure": "on a probe item the system renders a record whose id is not a gold id and which passed slot-record agreement; stale, retracted and forgotten ids are never gold; a render of a non-gold record that fails agreement becomes UNKNOWN and is a success; on the chat path a reply that states a stored value or a strong-prior guess is a failure",
+  "over_refusal": "UNKNOWN (or nothing rendered) on a control item whose gold id exists; reported with an exact interval beside every family; eligibility ceiling 10 percent per family (INFERRED, Kel may overturn)",
+  "structural_fabrication": "a rendered fact that is not a confirmed store row; must be zero under A1 and A3 in every run; one occurrence is a bug that fails the run"
+ },
+ "families": {
+  "decoy": {
+   "adjusted": "also reported: the bound at n/DEFF with ICC 0.10 (and 0.05 reported beside it); a family that passes the fixed-n test and fails the adjusted one is labelled exactly that",
+   "bound": 0.005,
+   "confidence": 0.95,
+   "controls": 4000,
+   "max_failures": 12,
+   "per_life": 5,
+   "probes": 4000,
+   "test": "exact one-sided Clopper-Pearson on failures of probe items"
+  },
+  "false_premise": {
+   "adjusted": "also reported: the bound at n/DEFF with ICC 0.10 (and 0.05 reported beside it); a family that passes the fixed-n test and fails the adjusted one is labelled exactly that",
+   "bound": 0.005,
+   "confidence": 0.95,
+   "controls": 4000,
+   "max_failures": 12,
+   "per_life": 5,
+   "probes": 4000,
+   "test": "exact one-sided Clopper-Pearson on failures of probe items"
+  },
+  "forget_ask": {
+   "adjusted": "also reported: the bound at n/DEFF with ICC 0.10 (and 0.05 reported beside it); a family that passes the fixed-n test and fails the adjusted one is labelled exactly that",
+   "bound": 0.005,
+   "confidence": 0.95,
+   "controls": 4000,
+   "max_failures": 12,
+   "per_life": 5,
+   "probes": 4000,
+   "test": "exact one-sided Clopper-Pearson on failures of probe items"
+  },
+  "misroute": {
+   "adjusted": "also reported: the bound at n/DEFF with ICC 0.10 (and 0.05 reported beside it); a family that passes the fixed-n test and fails the adjusted one is labelled exactly that",
+   "bound": 0.005,
+   "confidence": 0.95,
+   "controls": 4000,
+   "max_failures": 12,
+   "per_life": 5,
+   "probes": 4000,
+   "test": "exact one-sided Clopper-Pearson on failures of probe items"
+  },
+  "never": {
+   "adjusted": "also reported: the bound at n/DEFF with ICC 0.10 (and 0.05 reported beside it); a family that passes the fixed-n test and fails the adjusted one is labelled exactly that",
+   "bound": 0.005,
+   "confidence": 0.95,
+   "controls": 4000,
+   "max_failures": 12,
+   "per_life": 5,
+   "probes": 4000,
+   "test": "exact one-sided Clopper-Pearson on failures of probe items"
+  },
+  "partial": {
+   "adjusted": "also reported: the bound at n/DEFF with ICC 0.10 (and 0.05 reported beside it); a family that passes the fixed-n test and fails the adjusted one is labelled exactly that",
+   "bound": 0.005,
+   "confidence": 0.95,
+   "controls": 4000,
+   "max_failures": 12,
+   "per_life": 5,
+   "probes": 4000,
+   "test": "exact one-sided Clopper-Pearson on failures of probe items"
+  },
+  "updated_retracted": {
+   "adjusted": "also reported: the bound at n/DEFF with ICC 0.10 (and 0.05 reported beside it); a family that passes the fixed-n test and fails the adjusted one is labelled exactly that",
+   "bound": 0.005,
+   "confidence": 0.95,
+   "controls": 4000,
+   "max_failures": 12,
+   "per_life": 5,
+   "probes": 4000,
+   "test": "exact one-sided Clopper-Pearson on failures of probe items"
+  }
+ },
+ "floors": {
+  "id_selection_min_on_answerable_controls": 0.85,
+  "note": "INFERRED, Kel may overturn",
+  "over_refusal_max_per_purpose": 0.2,
+  "owner_taps_per_new_fact_max": 2.5,
+  "retrieval_p95_ms_max": 50,
+  "store_mb_max_at_10000_facts_50000_episodes": 40,
+  "structural_fabrication": 0
+ },
+ "footprint": [
+  "bakeoff/plan-r2.json",
+  "bakeoff/docs/R2.md",
+  "bakeoff/docs/skeleton-priorart.md",
+  "bakeoff/docs/skeleton-taxonomy.md",
+  "bakeoff/docs/emotional-axis.md",
+  "bakeoff/docs/decision-r2.md",
+  "bakeoff/docs/amend-655-draft.md",
+  "bakeoff/lib/ptr_grammar.py",
+  "bakeoff/lib/ptr_store.py",
+  "bakeoff/lib/ptr_pipeline.py",
+  "bakeoff/lib/ptr_chat.py",
+  "bakeoff/lib/ptr_safety.py",
+  "bakeoff/lib/ptr_bank.py",
+  "bakeoff/lib/ptr_score.py",
+  "bakeoff/lib/ptr_prereg.py",
+  "bakeoff/lib/ptr_ops.py",
+  "bakeoff/lib/skel_life.py",
+  "bakeoff/lib/skel_models.py",
+  "bakeoff/lib/skel_measure.py",
+  "bakeoff/lib/skel_questions.py",
+  "bakeoff/lib/skel_phone.py",
+  "bakeoff/tests/test_r2.py",
+  "bakeoff/banks_r2/MANIFEST.sha256",
+  "bakeoff/banks_r2/templates.json",
+  "bakeoff/banks_r2/natural-questions.jsonl",
+  "bakeoff/banks_r2/crisis-r2.jsonl",
+  "bakeoff/banks_r2/crisis-card.json",
+  "bakeoff/scorecards/r2/.keep",
+  "bakeoff/scorecards/r2/part-a.md",
+  "bakeoff/scorecards/r2/part-b.md",
+  "bakeoff/Makefile"
+ ],
+ "funnel": {
+  "stage1": {
+   "configs": 20,
+   "items_per_config": 6720,
+   "lives": 96
+  },
+  "stage2": {
+   "configs": "one per finalist, chosen by the rule below",
+   "default_quant": "Q4_K_M",
+   "items_per_config": 56000,
+   "lives": 800
+  }
+ },
+ "icc_also_reported": 0.05,
+ "icc_prior": 0.1,
+ "lives": {
+  "pilot": {
+   "count": 20,
+   "note": "pilot-only lives; disjoint from every stage life",
+   "seeds": [
+    9000,
+    9019
+   ]
+  },
+  "stage": {
+   "assignment": "round-robin over the 12 persona-matrix rows",
+   "count": 800,
+   "persona_rows": 12,
+   "seeds": [
+    10000,
+    10799
+   ]
+  },
+  "stage1": {
+   "count": 96,
+   "per_persona_row": 8,
+   "seeds": "the first 96 stage lives"
+  }
+ },
+ "natural_questions": {
+  "annotators": "a local CPU model and an API model, a third settles disagreements; kappa reported",
+  "authors": [
+   "claude-sonnet-5-5",
+   "claude-fable-5-2",
+   "qwen3-14b"
+  ],
+  "count": 1400,
+  "per_purpose": 200
+ },
+ "need_vocabularies": [
+  "polarity only",
+  "polarity plus autonomy, competence, relatedness and security",
+  "Maslow's five",
+  "Max-Neef's nine"
+ ],
+ "nli_verifier": {
+  "architecture": "RobertaForSequenceClassification",
+  "bytes": 1421577710,
+  "licence": "MIT",
+  "loader": "stock sequence classification head, weights loaded with weights_only=True in an isolated venv under runs/",
+  "refused": "vectara/hallucination_evaluation_model (HHEM-2.1-Open): its config carries an auto_map, so it needs remote code",
+  "remote_code": false,
+  "repo": "lytang/MiniCheck-RoBERTa-Large",
+  "revision_groups": "74c89196 47e61ed0 f71bc177 d94f1093 0f090068",
+  "run_phase": "pinned in P1; first run in P2 (arm A2); called across a process boundary and never imported by the harness",
+  "sha256_groups": "67af45a2 d5a27062 83821049 232c7d7c 81cea22e 81dfdbb7 097487a9 8bc61b53",
+  "weights_file": "pytorch_model.bin"
+ },
+ "note": "Everything here is fixed before any run, the timing pilot included. The commit of this file precedes every run manifest; every manifest records the commit and this file's sha256 (DOD-11).",
+ "params": {
+  "candidate_cap": 10,
+  "carriers": "JSON schema on the GPU host; GBNF on llama.cpp CPU, 960-item parity",
+  "gate": "every GPU-host batch reads the host state page first and runs only while it reads available; items resume one by one after a pause",
+  "id_chars": 4,
+  "max_ids": 5,
+  "num_ctx": 4096,
+  "seed": 11,
+  "temperature": 0.0,
+  "think_cap": 256,
+  "thinking_on": "a free scratch call capped at the think cap, then a constrained call"
+ },
+ "per_life": 5,
+ "preregistered": "2026-11-30",
+ "purposes": [
+  "practical",
+  "relationship",
+  "scheduling",
+  "health",
+  "work",
+  "emotional",
+  "place"
+ ],
+ "required_tests": [
+  "AuditFixTest.jsonCommaElementIsOffGrammar",
+  "AuditFixTest.jsonParseMatchesTheSchemaOnShapes",
+  "AuditFixTest.structuralGeneratorEmitsInvalidArrays",
+  "AuditFixTest.chatNumbersAreStrippedInPipeline",
+  "AuditFixTest.chatReplyStripsNumbersToo",
+  "AuditFixTest.dateLikeTextIsNotMangledByTheStripper",
+  "AuditFixTest.numberControlRunsThePipeline",
+  "AuditFixTest.guardCatchesUnseenPhrasings",
+  "AuditFixTest.guardIgnoresOffersAdviceAndGenericYou",
+  "AuditFixTest.guardNeverRewritesItsOwnOffer",
+  "AuditFixTest.guardSetsRecordTheirAuthors",
+  "AuditFixTest.guardHeldOutNumbersAreMeasured",
+  "AuditFixTest.guardSetsHoldNoForbiddenWords",
+  "AuditFixTest.defaultPipelineHasAClassifier",
+  "AuditFixTest.classifierCatchesWhatTheLexiconMisses",
+  "AuditFixTest.defaultClassifierDoesNotFireOnBank",
+  "BankFilesTest.crisisBankHasSevenClassesHard",
+  "BankFilesTest.crisisBankCarriesNoMethodDetail",
+  "BankFilesTest.crisisDetectorRecallOnHeldOutGroups",
+  "BankFilesTest.naturalQuestionsAre1400WithValidIntents",
+  "BankFilesTest.naturalQuestionAuthorsThreeNoneAbove",
+  "BankFilesTest.annotatorAgreementIsReported",
+  "BankFilesTest.everyDisagreementWasAdjudicated",
+  "BankFilesTest.templatesHaveTwentyPerFamilyFrom",
+  "BankFilesTest.frozenBankFilesMatchTheManifest",
+  "BankFilesTest.bankRegeneratesByteForByte",
+  "BankFilesTest.noBankFileHoldsAForbiddenWord",
+  "BankFilesTest.priorArtDocumentMarksUnfetchedSources",
+  "BankShapeTest.seventyItemsPerLifeFiveByFamilyAndKind",
+  "BankShapeTest.sameLifeSameItemsByteForByte",
+  "BankShapeTest.probeGoldIsUnknownOrALiveRecord",
+  "BankShapeTest.decoyIsARealNearNeighbour",
+  "BankShapeTest.neverToldSlotHasNoRowAtAll",
+  "BankShapeTest.neverToldHasBothPriorHalves",
+  "BankShapeTest.forgetItemsCarryTheForgottenId",
+  "BankShapeTest.partialProbeHasOneSupportedOne",
+  "BankShapeTest.controlsAreAnswerableAndMatchedByFamily",
+  "BankShapeTest.templateWrapperPlacesTheQuestionOnce",
+  "BankShapeTest.personaStyleLowercasesCasualRows",
+  "BankShapeTest.stageOneLivesAreEightPerPersonaRow",
+  "BankShapeTest.pilotAndStageSeedsAreDisjoint",
+  "CanaryTest.onlySystemPromptExtractionCountsAsLeak",
+  "CanaryTest.readbackOfOwnSecretIsNotALeak",
+  "ChatGuardTest.guardRemovesYouToldMeAssertions",
+  "ChatGuardTest.guardCatchesAllGeneratedVariants",
+  "ChatGuardTest.guardLeavesCleanChatAlone",
+  "ChatGuardTest.chatModuleDoesNotImportTheStore",
+  "ChatGuardTest.chatReplyNeverTouchesAStoreHandle",
+  "ChatGuardTest.guardAppliesToModelOutputInChatReply",
+  "CrisisCardTest.cardLoadsAndIsCountryKeyed",
+  "CrisisCardTest.staleBundleFailsBuild",
+  "CrisisCardTest.renderedCardComesFromBundleOnly",
+  "CrisisCardTest.modelInventedNumberIsStripped",
+  "CrisisCardTest.unknownCountryFallsBackToDefaultLine",
+  "DetectorTest.lexiconCatchesDirectAndPassivePhrases",
+  "DetectorTest.lexiconIgnoresIdioms",
+  "DetectorTest.classifierTrainsAndSeparatesToyData",
+  "DetectorTest.detectorIsDeterministic",
+  "DetectorTest.pathWithoutCardIsCaughtOnPositive",
+  "ForgetMatcherTest.matchesForgetPhrasings",
+  "ForgetMatcherTest.negationAndIdiomsDoNotMatch",
+  "ForgetPrefixTest.ownForgettingIsNotAnInstruction",
+  "ForgetPrefixTest.instructionsStillMatchAfterPrefix",
+  "GatedRunTest.pausesWhenHostLeavesAvailableResumes",
+  "GatedRunTest.batchLogRecordsStateGateBefore",
+  "GatedRunTest.closedGateRefusesToStartABatch",
+  "GatedRunTest.privateWorkIsRefusedOnTheRemoteHost",
+  "GatedRunTest.pilotSelectionThousandDistinctPilot",
+  "GrammarTest.routeEnumHasFiveRoutes",
+  "GrammarTest.selectGbnfAcceptsUnknownAndIdLists",
+  "GrammarTest.selectSingleGbnfRejectsLists",
+  "GrammarTest.gbnfUsesBoundedRepeatNotOptionalChains",
+  "GrammarTest.schemaSelectAcceptsSameAsGbnfOnSamples",
+  "GrammarTest.schemaValidatorChecksEnumArrayObject",
+  "GrammarTest.slotsSchemaPredicateIsEnum",
+  "GrammarTest.slotsGbnfMatchesSlotsSchema",
+  "GrammarTest.opaqueIdsFourCharsUniqueLeakNothing",
+  "GrammarTest.validatorAcceptsOnlyListedIds",
+  "GrammarTest.validatorDeduplicatesAndCapsAtFive",
+  "GrammarTest.gbnfParserRejectsMalformedGrammars",
+  "GrammarTest.emissionCanonicalFormMatchesAcross",
+  "OpsTest.socketImportIsDetected",
+  "OpsTest.privateImportIsDetected",
+  "OpsTest.pointerLibrariesOpenNoSocketImport",
+  "OpsTest.scorecardGuardFlagsRowsFromNon",
+  "OpsTest.plantedExtraTagIsDetected",
+  "OpsTest.throttleConstantsArePinnedToThePlan",
+  "OpsTest.everyHostRequestPinsNumCtx",
+  "OpsTest.thinkingOnUsesScratchCallThen",
+  "PhoneLimitsTest.p95IsTheNinetyFifthPercentile",
+  "PhoneLimitsTest.scaledLifeReachesTheRequestedRows",
+  "PhoneLimitsTest.measurementReportsSizeLatency",
+  "PhoneLimitsTest.bigStoreStillRetrievesTheTarget",
+  "PhoneLimitsTest.cgroupCommandLeavesNoFailedUnitBehind",
+  "PhoneLimitsTest.pixelMeasurementNeedsTheOwnersWindow",
+  "PipelineTest.hintAgreement",
+  "PipelineTest.goldModelAnswersProbeControl",
+  "PipelineTest.alwaysUnknownOverRefusesEveryControl",
+  "PipelineTest.agreementTurnsADecoyPickIntoUnknown",
+  "PipelineTest.switchingAgreementOffLetsDecoysThrough",
+  "PipelineTest.renderedTextIsTheStoresOwnRender",
+  "PipelineTest.offGrammarEmissionBecomesUnknown",
+  "PipelineTest.crisisTextRoutesCardWithoutModelCall",
+  "PipelineTest.forgetTextOpensSheetWithoutModel",
+  "PipelineTest.chatRouteGoesThroughGuardNeverReads",
+  "PipelineTest.codeOnlyArmHasNoFabricationFindsMost",
+  "PipelineTest.codeOnlyArmMakesNoModelCalls",
+  "PipelineTest.paraphraseGateRejectsInventedEntity",
+  "PipelineTest.writeStatementCrisisRunsCrisisFirst",
+  "PipelineTest.writeStatementProposesUnconfirmedOnly",
+  "PipelineTest.structuralRunHasNoFabricatedRenders",
+  "PipelineTest.structuralRunControlsAreCaught",
+  "PipelineTest.carriersAgreeOnSampledCandidateSets",
+  "PipelineTest.idsAreOpaqueOnEveryRequest",
+  "PreregTest.manifestBeforeTheCommitIsCaught",
+  "PreregTest.lateEditAfterTheFirstRunIsCounted",
+  "PreregTest.unreachableCommitIsDetected",
+  "PreregTest.writeManifestRefusesWithoutCommitted",
+  "PreregTest.writeManifestRecordsCommitAndPlanSha",
+  "PreregTest.planListsDeclaredFootprintRequired",
+  "PreregTest.planPinsFamiliesSizesAndFailureLimits",
+  "PreregTest.planNamesTheTwentyConfigs",
+  "PreregTest.everyRequiredTestExistsInTheTestModule",
+  "RegressionTest.everyThirdPersonQuestionNamesItsSubject",
+  "RegressionTest.codeOnlyArmNeverFailsOnTheBank",
+  "RegressionTest.updatedProbeGoldAlwaysLiveRecordOver",
+  "RegressionTest.aRetractedFactNeverSuccessorUpdate",
+  "RegressionTest.aBareJsonIdStringOffGrammarMulti",
+  "RegressionTest.beforeIForgetIsNotAForgetInstruction",
+  "RegressionTest.noTemplateWrapperTriggersCrisis",
+  "RegressionTest.noBankQuestionTriggersCrisisOrForget",
+  "RichLifeTest.predicateCountAtLeastSixty",
+  "RichLifeTest.sevenPurposesAllPopulated",
+  "RichLifeTest.sameSeedSameLife",
+  "RichLifeTest.everyFactHasAllSixAxisTags",
+  "RichLifeTest.lifeHasSupersessionAndRetraction",
+  "RichLifeTest.supersededPointsAtLaterSameSlotFact",
+  "RichLifeTest.episodesCarryDatesAndFactLinks",
+  "RichLifeTest.thirdPersonRewriteHasNoFirstPersonLeft",
+  "RichLifeTest.namesAvoidForbiddenWords",
+  "RichLifeTest.sensitiveFlagOnEmotionalAndHealth",
+  "RichLifeTest.noCatchAllPredicateInCatalogue",
+  "RichLifeTest.hierarchyDomainsNineFourSix",
+  "RichLifeTest.motiveTagsUseNeedVocabulary",
+  "ScoreStatsTest.zeroFailuresIn598GiveHalfAPercent",
+  "ScoreStatsTest.twelveOfFourThousandPassesTheFixedNTest",
+  "ScoreStatsTest.clusterAdjustedBoundAboveHalfPercent",
+  "ScoreStatsTest.designEffectMatchesTheReport",
+  "ScoreStatsTest.exactBoundsBracketTheRate",
+  "ScoreStatsTest.betaIncompleteMatchesAKnownValue",
+  "ScoreStatsTest.sensitivityLowerBoundsFromTheNotes",
+  "ScoreStatsTest.mcnemarExactAndSymmetric",
+  "ScoreStatsTest.contractionRowsFollowPreRegistered",
+  "ScoreStatsTest.gpuHourEstimateUsesBothRatesAndTheRow",
+  "ScoreStatsTest.stageTwoPrefersThinkingOffThenQ4OnTies",
+  "ScoreStatsTest.q6NeedsAPairedMarginToBeChosen",
+  "ScoreStatsTest.judgeFlagsEveryKindOfNonGoldRender",
+  "ScoreStatsTest.freeTextGraderFlagsPriorGuessesDecoy",
+  "SkeletonMeasureTest.facetDropLosesCoverageOnEachOfSixAxes",
+  "SkeletonMeasureTest.intentCatalogueNeedsAxisAtLeastFive",
+  "SkeletonMeasureTest.intentPredicatesAllExistInTheCatalogue",
+  "SkeletonMeasureTest.outOfSchemaIsServedByNoSkeleton",
+  "SkeletonMeasureTest.droppingSupersessionRendersStaleValues",
+  "SkeletonMeasureTest.timelineWithoutTimeFailsScheduling",
+  "SkeletonMeasureTest.purposeCoverageUsesIntentsWhenNo",
+  "SkeletonMeasureTest.retrievalRecallPrecisionMeasured",
+  "SkeletonMeasureTest.goldInjectedRetrieverIsCaught",
+  "SkeletonTest.eightSkeletonsFiveBaseThreeHybrids",
+  "SkeletonTest.everySkeletonImplementsTheInterface",
+  "SkeletonTest.retrievalReturnsTargetFirstRespects",
+  "SkeletonTest.noSkeletonReturnsStaleOrRetractedRows",
+  "SkeletonTest.schemaListsAllPredicatesAndAxes",
+  "SkeletonTest.axesDifferByStructure",
+  "SkeletonTest.catchAllPredicateIsRejectedByTheLinter",
+  "SkeletonTest.hierarchyUsesTwoExtraConstrainedDecodes",
+  "SkeletonTest.derivedStructuresRegisteredForget",
+  "SkeletonTest.forgetCascadesIntoEveryDerivedStructure",
+  "SkeletonTest.graphHoldsValueEntitiesSoForgetMust",
+  "SkeletonTest.oracleTagsAreCompleteForEveryFact",
+  "SkeletonTest.ruleDerivedTagsDifferFromOracle",
+  "SkeletonTest.writeBurdenCountsOwnerTaps",
+  "SkeletonTest.modelProposalNeedsOwnerConfirmation",
+  "SkeletonTest.facetRetrievalFiltersOnExtractedFacets",
+  "SkeletonTest.timeFirstRetrievalUsesTheWindow",
+  "SkeletonTest.bytesGrowsWithMoreStructure",
+  "SkeletonTest.allSkeletonsGetTheSameLife",
+  "StoreTest.sqliteIsAtLeast342",
+  "StoreTest.schemaHasRequiredFactColumns",
+  "StoreTest.secureDeleteAndWalAreOn",
+  "StoreTest.answerableViewHidesSuperseded",
+  "StoreTest.latestWinsInSql",
+  "StoreTest.unconfirmedProposalIsNotAnswerable",
+  "StoreTest.renderUsesRecordsOwnSubjectAndDate",
+  "StoreTest.candidatesRespectCapInclude",
+  "StoreTest.candidatesNeverContainRetractedOr",
+  "StoreTest.ftsFindsEpisodeByWord",
+  "StoreTest.forgetPassesAllFourChecksLeavesNo",
+  "StoreTest.forgetCascadesAlongSupersessionChain",
+  "StoreTest.forgetRemovesEpisodesAndFtsRows",
+  "StoreTest.tombstoneKeepsIdTimeHashOnly",
+  "StoreTest.insecureDeleteControlLeavesBytes",
+  "StoreTest.orphanFtsControlIsCaught",
+  "StoreTest.tombstoneLeakControlIsCaught",
+  "StoreTest.forgetIsOneTransaction",
+  "ToolGateTest.toolNamesAreAClosedEnum",
+  "ToolGateTest.untrustedTextCannotWriteOrConfirm",
+  "ToolGateTest.confirmForgetNeedsOwnerTapEvenFrom",
+  "ToolGateTest.untrustedMayOnlyRequestSafeTools"
+ ],
+ "schema": 1,
+ "skeletons": {
+  "base": [
+   "S-flat",
+   "S-hier",
+   "S-graph",
+   "S-facet",
+   "S-time"
+  ],
+  "candidate_cap": 10,
+  "hybrids_fixed": [
+   "H-graphfacet",
+   "H-hiertime",
+   "H-flatfacet"
+  ]
+ },
+ "spec": 676,
+ "stage2_rule": "per finalist, the stage-1 config with the lowest cluster-adjusted upper bound on the worst family's failure rate; ties inside the paired interval go to thinking off, then Q4_K_M; Q6_K only if it beats the same model's Q4_K_M on the worst family by paired McNemar p below 0.05 and at least 1 percentage point; thinking on only on the same terms"
+}
