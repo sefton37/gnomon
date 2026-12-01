@@ -34,6 +34,19 @@ Anti-pull mechanics, which every screen is held to:
 5. Every screen ends. No feed, nothing below the fold.
 6. Friction on pull apps is opt-in and set by the user's own rules, never Gnomon's. (Later.)
 
+### Design rule: pull in proportion to worth
+
+Source: owner, 2026-12-01.
+
+Everything pulls. Anything with mass has gravity, and an app has mass: installing it is a pull, opening it is a pull, and so is every line it shows and every reply it gives. Gnomon does not aim for zero pull. It aims for pull that is useful and worth it.
+
+- **Earned presence.** Gnomon may be as present as its recent usefulness justifies, and it gets quieter when a visit was not worth it.
+- **Endorsed afterward.** Gnomon judges a pull by whether the owner would choose it again on reflection, not by what it holds in the moment. Engagement is not the measure.
+- **The owner sets the dial.** A one-tap "worth it / not" after a chat or a surfaced item feeds the on-device learner, and the owner can turn presence down at any time. (Mechanism proposed, not yet specced.)
+- **Answers end.** A chat answer closes its loop: no follow-up hook, no thread to come back to, no streak. This is mechanic 1 applied to chat.
+
+Every feature, chat included, states the pull it adds and the worth it returns. A feature that cannot name its worth does not ship.
+
 ## Look: Field Terminal
 
 The home screen is a field terminal set against a desert sky.
