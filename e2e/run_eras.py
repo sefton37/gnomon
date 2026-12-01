@@ -132,6 +132,20 @@ def device_hours():
 # ---------------------------------------------------------------- the run
 
 def drive():
+    """The whole run with the home role held by Gnomon, and the earlier holder given back on every path. The role is a run
+    condition, not part of what is judged: with it held the setup pane shows only the missing listener step, and the five
+    need rows plus the held-back pane then fit the screen in all four eras. Without it the pane carries a second step and
+    the held-back pane scrolls out of view in the taller eras, so the word lists differ for layout reasons. An earlier
+    run used to leave the role held and this one passed by that accident."""
+    original = base.holders()
+    try:
+        return _drive_body()
+    finally:
+        if original and original != PKG:
+            base.adb("shell", "cmd", "role", "add-role-holder", "--user", "0", base.HOME_ROLE, original, check=False)
+
+
+def _drive_body():
     obs = {era: {} for era, _ in ERAS}
     shots = []
     words = {"noaccess": {}, "access": {}}
@@ -142,6 +156,7 @@ def drive():
 
     base.adb("uninstall", PKG, check=False)
     base.adb("install", "-r", base.DEBUG_APK)
+    base.adb("shell", "cmd", "role", "add-role-holder", "--user", "0", base.HOME_ROLE, PKG, check=False)
     base.adb("shell", "cmd", "notification", "disallow_listener", LISTENER, check=False)
     base.adb("shell", "am", "force-stop", "com.android.shell", check=False)
     base.launch()

@@ -28,6 +28,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +60,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -66,15 +68,22 @@ import androidx.core.text.BidiFormatter
 import kotlin.math.floor
 
 /**
- * The page that sits beside home. Pinned is on the start side of home, so a finger swipe toward the end shows it (right
- * in a left-to-right language; the pager mirrors by itself in a right-to-left one). Flip this one constant to put it
- * on the end side instead.
+ * The page that sits beside home. Pinned is page 1, after home (page 0): it is on the end side, so a finger swipe toward
+ * the start brings it up (left in a left-to-right language) and the opposite swipe returns to home. The pager mirrors
+ * by itself in a right-to-left language, so there the page is on the left and the reveal swipe is to the right, which
+ * is where Android launchers put the next page.
  */
-const val PINNED_ON_START = true
+const val HOME_PAGE = 0
+const val PINNED_PAGE = 1
 
-/** Index of the home page and of the pinned page in the pager. */
-val HOME_PAGE: Int = if (PINNED_ON_START) 1 else 0
-val PINNED_PAGE: Int = 1 - HOME_PAGE
+/** The direction a finger travels across the screen. */
+enum class FingerSide { LEFT, RIGHT }
+
+/** The way a finger moves to bring up the pinned page from home: toward the start of reading, so left in LTR. */
+fun revealSwipe(direction: LayoutDirection): FingerSide = if (direction == LayoutDirection.Rtl) FingerSide.RIGHT else FingerSide.LEFT
+
+/** The way a finger moves to return to home from the pinned page: the opposite of [revealSwipe]. */
+fun returnSwipe(direction: LayoutDirection): FingerSide = if (revealSwipe(direction) == FingerSide.LEFT) FingerSide.RIGHT else FingerSide.LEFT
 
 /** The size rules of the pinned grid, as pure functions of the window width so they are tested without a device. */
 object GridSize {
@@ -102,10 +111,17 @@ object GridSize {
 @Composable
 fun rememberHomePagerState(): PagerState = remember { PagerState(currentPage = HOME_PAGE) { 2 } }
 
-/** Home and the pinned page side by side. The pinned page is composed only while it is shown or being swiped to. */
+/**
+ * Home and the pinned page side by side. The pinned page is not composed at start, so home's first frame never waits for
+ * the layout or an icon. Once it has been shown it stays composed: with the pinned page after home, taking it out again
+ * left the accessibility tree empty for tens of seconds in the emulator, which would leave a TalkBack user with nothing
+ * to read after the Home button. An off-screen page in the pager adds nothing to that tree.
+ */
 @Composable
 fun HomePager(state: PagerState, home: @Composable () -> Unit, pinned: @Composable () -> Unit) {
-    HorizontalPager(state = state, modifier = Modifier.fillMaxSize()) { page ->
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(state.currentPage) { if (state.currentPage == PINNED_PAGE) shown = true }
+    HorizontalPager(state = state, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = if (shown) 1 else 0) { page ->
         if (page == HOME_PAGE) home() else pinned()
     }
 }
@@ -129,6 +145,7 @@ fun PinnedPage(
     onLaunch: (AppEntry) -> Unit,
     onOpenDrawer: () -> Unit,
     onOpenHome: () -> Unit,
+    minuteOfDay: Int,
 ) {
     val strings = rememberStrings()
     val bidi = BidiFormatter.getInstance(currentLocale())
@@ -184,7 +201,9 @@ fun PinnedPage(
         }
     }
 
-    Box(Modifier.fillMaxSize().background(Color(Theme.BG)).testTag("pinned_page")) {
+    Box(Modifier.fillMaxSize().testTag("pinned_page")) {
+        // The same ground as home, so a swipe lands on a fresh page of the same home.
+        HomeBackdrop(minuteOfDay)
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val columns = GridSize.columns(maxWidth.value)
             Column(
@@ -377,6 +396,8 @@ private fun PinnedCell(
             style = TextStyle(color = Color(Theme.FG), fontSize = 11.sp, fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+            // Over the sky the label needs the same panel ground the home panes have, or a moon or star can sit under it.
+            modifier = Modifier.background(Color(Theme.BG).copy(alpha = Theme.current.chrome.panelAlpha)).padding(horizontal = 3.dp),
         )
     }
 }

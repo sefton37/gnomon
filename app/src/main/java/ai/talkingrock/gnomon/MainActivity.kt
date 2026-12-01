@@ -147,7 +147,9 @@ class MainActivity : ComponentActivity() {
             }
             val pager = rememberHomePagerState()
             val scope = rememberCoroutineScope()
-            // The Home button always returns to the home page.
+            // The Home button always returns to the home page. The Back key and the page buttons jump (scrollToPage) rather
+            // than animate: after an animated jump the accessibility tree stayed empty for tens of seconds in the e2e, and a
+            // jump is also the calmer move for a person using TalkBack or a switch.
             LaunchedEffect(homeRequests) { if (homeRequests > 0) pager.scrollToPage(HOME_PAGE) }
             // Access is the setting AND the system having the listener bound. The bound flag is read here, outside
             // remember, so a revoke while Gnomon is in front recomposes the line at once instead of on the next resume.
@@ -158,7 +160,7 @@ class MainActivity : ComponentActivity() {
                 if (learnedOpen) learnedOpen = false
                 else if (eraOpen) eraOpen = false
                 else if (drawerOpen) drawerOpen = false
-                else if (pager.currentPage != HOME_PAGE) scope.launch { pager.animateScrollToPage(HOME_PAGE) }
+                else if (pager.currentPage != HOME_PAGE) scope.launch { pager.scrollToPage(HOME_PAGE) }
             }
             Box(Modifier.fillMaxSize().background(Color(Theme.BG)).semantics { testTagsAsResourceId = true }) {
                 CompositionLocalProvider(LocalAppIcons provides appIcons) {
@@ -179,7 +181,7 @@ class MainActivity : ComponentActivity() {
                         onNotificationAccess = { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
                         onOpenDrawer = { drawerOpen = true },
                         onOpenNotification = { NotificationHub.open(it) },
-                        onOpenPinned = { scope.launch { pager.animateScrollToPage(PINNED_PAGE) } },
+                        onOpenPinned = { scope.launch { pager.scrollToPage(PINNED_PAGE) } },
                     )
                         },
                         pinned = {
@@ -189,7 +191,8 @@ class MainActivity : ComponentActivity() {
                                 onLayoutChange = ::applyLayout,
                                 onLaunch = ::launch,
                                 onOpenDrawer = { drawerOpen = true },
-                                onOpenHome = { scope.launch { pager.animateScrollToPage(HOME_PAGE) } },
+                                onOpenHome = { scope.launch { pager.scrollToPage(HOME_PAGE) } },
+                                minuteOfDay = now.hour * 60 + now.minute,
                             )
                         },
                     )

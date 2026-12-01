@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Emulator end to end for the home pages (headless AVD, software rendering). Spec 662.
 
-    run_pinned.py run        six scenarios: drawer icons, the swipe between pages, pinning, arranging, folders, and
-                             persistence. Writes e2e/out/pinned/results.json and the screenshots the pixel judge reads.
+    run_pinned.py run        six scenarios: drawer icons, the swipe between pages (the pinned page is to the right of
+                             home: a left swipe brings it up, a right swipe goes back; its ground must match home's),
+                             pinning, arranging, folders, and persistence. Writes e2e/out/pinned/results.json and the screenshots the pixel judge reads.
     run_pinned.py a11y       five scenarios: 48 dp targets, roles and long press, the non-swipe route, the mirrored
                              language, the expanded pseudolanguage and large text.
     run_pinned.py perf       cold start with an empty layout and with 24 pins and two folders, in two eras.
@@ -30,6 +31,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import poster  # noqa: E402
 import run_e2e as base  # noqa: E402  (helpers only; its own run is guarded by __main__)
 import run_eras as eras  # noqa: E402
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+import pinned_shots  # noqa: E402  (the pixel judge, so the run and the judge share one definition of "same background")
 
 ROOT = base.ROOT
 OUT = os.path.join(ROOT, "e2e", "out", "pinned")
@@ -121,18 +125,26 @@ def swipe_x(frac_from, frac_to, w, h):
 
 
 def reveal_pinned(w, h, rtl=False):
-    """The finger swipe toward the end side. It starts at 30 percent of the width to stay clear of the back edge."""
+    """The finger swipe that brings up the pinned page, which sits after home: right to left in a left-to-right language,
+    left to right in a right-to-left one. It starts at 70 or 30 percent of the width to stay clear of the back edge."""
+    if rtl:
+        swipe_x(0.30, 0.90, w, h)
+    else:
+        swipe_x(0.70, 0.10, w, h)
+
+
+def back_to_home_swipe(w, h, rtl=False):
+    """The opposite finger swipe, back to home."""
     if rtl:
         swipe_x(0.70, 0.10, w, h)
     else:
         swipe_x(0.30, 0.90, w, h)
 
 
-def back_to_home_swipe(w, h, rtl=False):
-    if rtl:
-        swipe_x(0.10, 0.70, w, h)
-    else:
-        swipe_x(0.90, 0.30, w, h)
+def screencap():
+    from PIL import Image
+    import io
+    return Image.open(io.BytesIO(base.adb("exec-out", "screencap", "-p", binary=True))).convert("RGB")
 
 
 def on_home(nodes):
@@ -387,9 +399,26 @@ def scenario_swipe_between_pages(ctx):
     w, h = ctx["w"], ctx["h"]
     nodes = dump()
     obs["starts_on_home"] = on_home(nodes) and has("btn_open_pinned")(nodes)
-    reveal_pinned(w, h)
-    nodes = wait(on_pinned, 8) or []
-    obs["swipe_toward_the_end_shows_pinned_and_hides_the_clock"] = on_pinned(nodes)
+    # The pinned page is to the right of home: a finger moving left to right from home goes nowhere.
+    back_to_home_swipe(w, h)
+    time.sleep(1.2)
+    obs["swipe_right_from_home_does_not_open_pinned"] = on_home(dump())
+    # Home and the pinned page wear the same ground: judged in pixels on the margins no pane or cell reaches.
+    matched = False
+    for _ in range(2):  # a retry only for the sky's ten-minute step falling between the two shots
+        time.sleep(0.6)
+        home_img = screencap()
+        reveal_pinned(w, h)
+        nodes = wait(on_pinned, 8) or []
+        time.sleep(0.8)
+        pinned_img = screencap()
+        matched = on_pinned(nodes) and pinned_shots.backdrop_matches(home_img, pinned_img, ctx["dens"])
+        if matched:
+            break
+        back_to_home_swipe(w, h)
+        wait(on_home, 8)
+    obs["swipe_left_shows_pinned_and_hides_the_clock"] = on_pinned(nodes)
+    obs["pinned_background_matches_home"] = matched
     back_to_home_swipe(w, h)
     obs["reverse_swipe_returns_home"] = bool(wait(on_home, 8))
     go_pinned(w, h)
@@ -598,6 +627,8 @@ def era_shots(ctx):
         base.adb("shell", "rm", "-f", "/data/local/tmp/gn_prefs.xml")
         base.launch()
         wait(has("prompt_bar"))
+        time.sleep(0.8)
+        shot("%s-home.png" % era, ctx["shots"], "home", era, dump())
         nodes = open_drawer()
         time.sleep(1.0)
         nodes = dump()
@@ -790,8 +821,9 @@ def scenario_mirrored_language(ctx):
     obs["clock_stays_where_it_was"] = bool(a and b and (a["x1"], a["y1"], a["x2"], a["y2"]) == (b["x1"], b["y1"], b["x2"], b["y2"]))
     obs["clock_and_sky_pixels_equal_the_left_to_right_run"] = matched and \
         crop_equal(ltr_path, rtl_path, (a["x1"], a["y1"], a["x2"], a["y2"])) and crop_equal(ltr_path, rtl_path, (0, a["y2"] + 70, w, a["y2"] + 130))
-    # In a right-to-left language the reveal swipe is the mirror image: toward the end side, which is the left.
-    swipe_x(0.30, 0.90, w, h)
+    # In a right-to-left language the pager mirrors: the pinned page is the next page, on the left, so the reveal swipe is
+    # the finger moving left to right, the mirror image of the left-to-right one.
+    reveal_pinned(w, h, rtl=False)
     time.sleep(1.2)
     obs["the_unmirrored_swipe_does_not_reveal_it"] = on_home(dump())
     reveal_pinned(w, h, rtl=True)
@@ -800,7 +832,12 @@ def scenario_mirrored_language(ctx):
     cs = sorted(cells(nodes), key=lambda n: (n["y1"] // 100, -n["x1"]))
     obs["first_cell_is_at_the_right"] = len(cs) >= 2 and [plain(n["desc"]) for n in cs] == [plain(d) for d in ltr_order] and \
         cs[0]["cx"] > cs[1]["cx"] and cs[0]["cx"] > w / 2
+    time.sleep(0.8)
     shot("a11y-pinned-rtl.png", ctx["shots"], "pinned_rtl", None, nodes)
+    # The mirrored language draws the same ground on the pinned page as on its home.
+    from PIL import Image
+    obs["pinned_background_matches_home_in_the_mirrored_language"] = pinned_shots.backdrop_matches(
+        Image.open(rtl_path).convert("RGB"), Image.open(os.path.join(OUT, "a11y-pinned-rtl.png")).convert("RGB"), ctx["dens"])
     clear_app_locale()
     return obs
 

@@ -85,10 +85,7 @@ fun HomeScreen(
     val access = setup.hasAccess
     val clock = TimeText.clock(now.hour, now.minute, is24Hour, locale)
     Box(Modifier.fillMaxSize()) {
-        // The sky is a scene and the clock is read left to right in every language, so neither mirrors.
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            SkyCanvas(now.hour * 60 + now.minute)
-        }
+        HomeBackdrop(now.hour * 60 + now.minute)
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val ledCell = maxWidth * 0.46f / PixelFont.widthCells("00:00")
             Column(
@@ -187,6 +184,18 @@ fun HomeScreen(
             }
         }
         if (heldOpen) HeldBackScreen(ranked, access) { heldOpen = false }
+    }
+}
+
+/**
+ * The ground of the home screen in the current era: the sky with its wallpaper treatment, colour and texture. Home and
+ * the pinned page both draw it, so the pinned page reads as a second page of the same home. The sky is a scene and is
+ * read left to right in every language, so it does not mirror.
+ */
+@Composable
+internal fun HomeBackdrop(minuteOfDay: Int) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        SkyCanvas(minuteOfDay)
     }
 }
 
