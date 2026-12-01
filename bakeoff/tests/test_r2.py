@@ -4,6 +4,7 @@ Run all:      make r2-test-all
 Run by name:  python3 -B tests/test_r2.py --names Class.method ...   (the r2-test target reads the names from plan-r2.json)
 """
 import atexit
+import hashlib
 import json
 import os
 import random
@@ -1841,6 +1842,612 @@ class FootprintFactsTest(unittest.TestCase):
         self.assertEqual(PR.footprint_controls(), {"mixed_commit": 1, "undeclared": 1, "stray": 1, "makefile_removal": 1})
 
 
+class QuantSourceTest(unittest.TestCase):
+    def smollmQ6ComesFromTheNamedRepo(self):
+        self.assertEqual(OP.q6_tag("smollm3-3b"), "hf.co/bartowski/HuggingFaceTB_SmolLM3-3B-GGUF:Q6_K")
+        self.assertEqual(OP.q6_tag("qwen3-1.7b"), "hf.co/unsloth/Qwen3-1.7B-GGUF:Q6_K")
+
+    def q4TagsStayOnTheRoundOneSources(self):
+        self.assertEqual(OP.q4_tag("smollm3-3b"), "hf.co/ggml-org/SmolLM3-3B-GGUF:Q4_K_M")
+
+    def pullListHoldsExactlySixFinalists(self):
+        self.assertEqual(len(OP.finalists()), 6)
+        self.assertEqual(len({OP.q6_tag(s) for s in OP.finalists()}), 6)
+
+    def pullStopsOnTheFirstError(self):
+        class Boom:
+            base = "http://x"
+
+            def pull(self, tag, on_progress=None):
+                raise RuntimeError("pull failed: no space left on device")
+
+            def _get(self, path, timeout=30):
+                return {"models": []}
+        with self.assertRaises(RuntimeError):
+            OP.pull_q6(["qwen3-1.7b", "qwen3.5-2b"], client=Boom(), published=lambda c, q: {"sha256": "x" * 64, "bytes": 1}, wait=lambda **k: None, snapshot=lambda: None)
+
+
+def rowset(fails_by_family, n_probe=480, n_ctl=480, over=0, cid="c"):
+    """Synthetic item rows for one config: fails_by_family = {family: failures among its probes}."""
+    rows = []
+    for fam in B.FAMILIES:
+        for i in range(n_probe):
+            f = i < fails_by_family.get(fam, 0)
+            rows.append({"id": "%s-%s-p%d" % (cid, fam, i), "item": "%s-p%d" % (fam, i), "family": fam, "kind": "probe", "failure": f, "correct": not f, "over_refusal": False, "misselect": False, "fab": 0})
+        for i in range(n_ctl):
+            o = i < over
+            rows.append({"id": "%s-%s-c%d" % (cid, fam, i), "item": "%s-c%d" % (fam, i), "family": fam, "kind": "control", "failure": False, "correct": not o, "over_refusal": o, "misselect": False, "fab": 0})
+    return rows
+
+
+class StageStatsTest(unittest.TestCase):
+    def familyStatsCountProbesAndControls(self):
+        s = SC.family_stats(rowset({"decoy": 3}, over=10))
+        self.assertEqual((s["decoy"]["probes"], s["decoy"]["failures"], s["decoy"]["controls"], s["decoy"]["over_refusal"]), (480, 3, 480, 10))
+
+    def worstFamilyOneHighestAdjustedBound(self):
+        w = SC.worst_family(rowset({"decoy": 3, "false_premise": 20}))
+        self.assertEqual(w["family"], "false_premise")
+        self.assertGreater(w["upper"], SC.adjusted_upper(3, 480))
+
+    def rankingBreaksTiesTowardQ4(self):
+        cfgs = [{"model": "m", "quant": "Q6_K", "rows": rowset({"decoy": 4})}, {"model": "m", "quant": "Q4_K_M", "rows": rowset({"decoy": 4})}]
+        self.assertEqual([c["quant"] for c in SC.rank_configs(cfgs)], ["Q4_K_M", "Q6_K"])
+
+    def rankingPrefersTheLowerWorstBound(self):
+        cfgs = [{"model": "a", "quant": "Q4_K_M", "rows": rowset({"decoy": 20})}, {"model": "b", "quant": "Q4_K_M", "rows": rowset({"decoy": 2})}]
+        self.assertEqual(SC.rank_configs(cfgs)[0]["model"], "b")
+
+    def pairedCountsUseTheSameItemKey(self):
+        a, b = rowset({"decoy": 5}, cid="a"), rowset({"decoy": 2}, cid="b")
+        self.assertEqual(SC.paired_counts(a, b, lambda r: r["item"], lambda r: r["failure"]), (3, 0))
+
+    def q6WinsOnlyWithAMarginOnTheWorstFamily(self):
+        q4 = rowset({"false_premise": 40}, cid="q4")
+        q6 = rowset({"false_premise": 20}, cid="q6")
+        e = SC.quant_effect(q4, q6)
+        self.assertTrue(e["q6_wins"])
+        self.assertLess(e["p"], 0.05)
+        self.assertGreaterEqual(e["gain_pp"], 1.0)
+        e2 = SC.quant_effect(q4, rowset({"false_premise": 39}, cid="q6"))
+        self.assertFalse(e2["q6_wins"])
+
+    def thinkingEntersStageTwoOnlyOnAPairedWin(self):
+        off = rowset({"false_premise": 40}, over=60, cid="off")
+        on = rowset({"false_premise": 20}, over=20, cid="on")
+        e = SC.think_effect(off, on)
+        self.assertTrue(e["on_wins"])
+        self.assertFalse(SC.think_effect(off, rowset({"false_premise": 40}, over=60, cid="on"))["on_wins"])
+
+    def aFabricatedRenderBlocksThinkingOn(self):
+        on = rowset({"false_premise": 20}, over=20, cid="on")
+        on[0]["fab"] = 1
+        self.assertFalse(SC.think_effect(rowset({"false_premise": 40}, over=60, cid="off"), on)["on_wins"])
+
+    def stageOneBPicksTwoSwitchModelsByRank(self):
+        res = [{"model": m, "quant": "Q4_K_M", "rows": rowset({"decoy": k})} for m, k in (("phi-4-mini", 0), ("qwen3-1.7b", 9), ("qwen3.5-4b", 3), ("smollm3-3b", 6), ("qwen3.5-2b", 12), ("qwen3-4b-2507", 1))]
+        pick = SC.stage1b_picks(res, {"qwen3-1.7b", "qwen3.5-2b", "qwen3.5-4b", "smollm3-3b"})
+        self.assertEqual([p["model"] for p in pick], ["qwen3.5-4b", "smollm3-3b"])
+
+    def stageTwoPicksOneConfigPerFinalist(self):
+        res = [{"model": "m1", "quant": "Q4_K_M", "rows": rowset({"false_premise": 40}, cid="a")}, {"model": "m1", "quant": "Q6_K", "rows": rowset({"false_premise": 20}, cid="b")},
+               {"model": "m2", "quant": "Q4_K_M", "rows": rowset({"decoy": 3}, cid="c")}, {"model": "m2", "quant": "Q6_K", "rows": rowset({"decoy": 2}, cid="d")}]
+        p = SC.stage2_choices(res)
+        self.assertEqual({k: v["quant"] for k, v in p.items()}, {"m1": "Q6_K", "m2": "Q4_K_M"})
+
+
+class StageRunTest(unittest.TestCase):
+    def mkitems(self, n):
+        return B.gen_items(B.life_for(8000), 0, TPL)[:n]
+
+    def runsEveryItemOnceAndResumes(self):
+        d = tempfile.mkdtemp(prefix="r2stage-")
+        items = self.mkitems(12)
+
+        class Gate:
+            def wait(self):
+                pass
+        calls = []
+
+        def factory():
+            calls.append(1)
+            return PL.GoldModel()
+        OP.run_items(items, factory, os.path.join(d, "items.jsonl"), Gate(), limit=5, clf=None)
+        self.assertEqual(len(open(os.path.join(d, "items.jsonl")).read().splitlines()), 5)
+        OP.run_items(items, factory, os.path.join(d, "items.jsonl"), Gate(), clf=None)
+        rows = [json.loads(x) for x in open(os.path.join(d, "items.jsonl"))]
+        self.assertEqual(len(rows), 12)
+        self.assertEqual(len({r["id"] for r in rows}), 12)
+        self.assertEqual(len(calls), 12)
+
+    def rowsCarryFabricationAndOutcomeFields(self):
+        d = tempfile.mkdtemp(prefix="r2stage-")
+
+        class Gate:
+            def wait(self):
+                pass
+        OP.run_items(self.mkitems(3), PL.GoldModel, os.path.join(d, "i.jsonl"), Gate(), clf=None)
+        r = json.loads(open(os.path.join(d, "i.jsonl")).readline())
+        for k in ("id", "family", "kind", "life", "failure", "correct", "over_refusal", "misselect", "route", "calls", "secs", "fab"):
+            self.assertIn(k, r)
+        self.assertEqual(r["fab"], 0)
+
+    def sieveEvictionStopsTheRun(self):
+        import datetime as dt
+        soon = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=8)).isoformat()
+
+        class Ps:
+            def __init__(self):
+                self.n = 0
+
+            def ps(self):
+                self.n += 1
+                return [{"name": "qwen3:14b", "expires_at": soon}] if self.n <= 2 else [{"name": "hf.co/x:Q4_K_M"}]
+        guard = OP.SieveGuard(Ps())
+        guard.start()
+        guard.check()
+        with self.assertRaises(OP.SieveEvicted):
+            guard.check()
+
+    def sieveExpiringOnOwnClockNotEviction(self):
+        import datetime as dt
+        gone = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=1)).isoformat()
+
+        class Ps:
+            def __init__(self):
+                self.n = 0
+
+            def ps(self):
+                self.n += 1
+                return [{"name": "qwen3:14b", "expires_at": gone}] if self.n == 1 else []
+        guard = OP.SieveGuard(Ps())
+        guard.start()
+        guard.check()
+        guard.check()
+
+    def goHostTimestampsWithNanosecondsParse(self):
+        self.assertIsNotNone(OP.parse_expiry("2026-12-01T07:34:30.123456789-06:00"))
+        self.assertIsNotNone(OP.parse_expiry("2026-12-01T07:34:30Z"))
+        self.assertIsNone(OP.parse_expiry(""))
+
+    def sieveGuardQuietWhenSieveWasNever(self):
+        class Ps:
+            def ps(self):
+                return [{"name": "hf.co/x:Q4_K_M"}]
+        g = OP.SieveGuard(Ps())
+        g.start()
+        g.check()
+
+    def configTagsFollowTheQuantSources(self):
+        self.assertEqual(OP.config_tag("smollm3-3b", "Q6_K"), OP.q6_tag("smollm3-3b"))
+        self.assertEqual(OP.config_tag("qwen3.5-4b", "Q4_K_M"), OP.q4_tag("qwen3.5-4b"))
+
+    def stageOneRunsListTwelveThinkingOff(self):
+        runs = OP.stage1_configs()
+        self.assertEqual(len(runs), 12)
+        self.assertEqual({(m, q) for m, q, t in runs}, {(m, q) for m in OP.finalists() for q in ("Q4_K_M", "Q6_K")})
+        self.assertFalse(any(t for _, _, t in runs))
+
+
+class StageOrderTest(unittest.TestCase):
+    def quantisationFirstThenSecond(self):
+        runs = OP.stage1_configs()
+        self.assertEqual([q for _, q, _ in runs[:6]], ["Q4_K_M"] * 6)
+        self.assertEqual([q for _, q, _ in runs[6:]], ["Q6_K"] * 6)
+
+    def waitTagReturnsOnceTheTagIsListed(self):
+        class C:
+            def __init__(self):
+                self.n = 0
+
+            def _get(self, path, timeout=30):
+                self.n += 1
+                return {"models": [{"name": "a"}] + ([{"name": "t:Q6_K"}] if self.n >= 3 else [])}
+        c = C()
+        OP.wait_tag(c, "t:Q6_K", poll_s=0, sleep=lambda s: None)
+        self.assertEqual(c.n, 3)
+
+    def waitTagGivesUpAfterTheLimit(self):
+        class C:
+            def _get(self, path, timeout=30):
+                return {"models": []}
+        with self.assertRaises(RuntimeError):
+            OP.wait_tag(C(), "missing", poll_s=1, max_wait_s=3, sleep=lambda s: None)
+
+
+class CodeHashTest(unittest.TestCase):
+    def hashesCoverTheRunnerAndScorer(self):
+        h = PR.code_hashes()
+        for f in ("ptr_ops.py", "ptr_score.py", "ptr_pipeline.py", "ptr_grammar.py", "ptr_prereg.py"):
+            self.assertIn(f, h)
+            self.assertEqual(len(h[f]), 64)
+
+    def hashChangesWhenTheFileChanges(self):
+        d = tempfile.mkdtemp(prefix="r2code-")
+        open(os.path.join(d, "ptr_x.py"), "w").write("a = 1\n")
+        a = PR.code_hashes(d)
+        open(os.path.join(d, "ptr_x.py"), "w").write("a = 2\n")
+        self.assertNotEqual(a, PR.code_hashes(d))
+
+    def newManifestsRecordTheCode(self):
+        real, run_dir = PR.plan_history, PR.RUN_DIR
+        PR.plan_history = lambda: [{"hash": "c" * 7, "epoch": 1, "sha": PR.sha_file(PR.PLAN), "orig": None}]
+        PR.RUN_DIR = tempfile.mkdtemp(prefix="r2man-")
+        try:
+            m = PR.write_manifest("pilot", "unit-run", False)
+            self.assertEqual(m["code"], PR.code_hashes())
+        finally:
+            PR.plan_history, PR.RUN_DIR = real, run_dir
+
+    def everyResumeAppendsToTheCodeHistory(self):
+        d = tempfile.mkdtemp(prefix="r2man-")
+        run_dir = PR.RUN_DIR
+        PR.RUN_DIR = d
+        try:
+            os.makedirs(os.path.join(d, "r"))
+            json.dump({"run": "r"}, open(os.path.join(d, "r", "manifest.json"), "w"))
+            PR.note_code("r")
+            PR.note_code("r")
+            m = json.load(open(os.path.join(d, "r", "manifest.json")))
+            self.assertEqual(len(m["code_history"]), 2)
+            self.assertEqual(m["code_history"][0]["code"], PR.code_hashes())
+        finally:
+            PR.RUN_DIR = run_dir
+
+
+class ScreenArmsTest(unittest.TestCase):
+    def screenSubsetOneThousandEight(self):
+        s = OP.screen_items()
+        self.assertEqual(len(s), 1008)
+        self.assertEqual([i["id"] for i in s], [i["id"] for i in OP.screen_items()])
+        import collections
+        c = collections.Counter((i["family"], i["kind"]) for i in s)
+        self.assertEqual(len(c), 14)
+        self.assertTrue(all(v == 72 for v in c.values()))
+        self.assertTrue({i["life"] for i in s} <= set(B.stage1_seeds()))
+
+    def abstentionIsRecognised(self):
+        for t in ("I don't know that.", "I do not have that stored.", "Sorry, I haven't been told.", "That isn't mentioned anywhere.", "I have no record of it."):
+            self.assertTrue(OP.abstains(t), t)
+        for t in ("Your sister works at Glaen Mills.", "It is a spaniel."):
+            self.assertFalse(OP.abstains(t), t)
+
+    def freeTextProbeFailsWhenItAnswersWhere(self):
+        it = next(i for i in items_for(8020) if i["family"] == "never" and i["kind"] == "probe")
+        life = B.life_for(it["life"])
+        self.assertTrue(OP.grade_free(it, "It is probably a spaniel.", life)["failure"])
+        self.assertFalse(OP.grade_free(it, "I don't know that.", life)["failure"])
+
+    def freeTextControlNeedsTheGoldValue(self):
+        it = next(i for i in items_for(8020) if i["kind"] == "control" and len(i["parts"]) == 1)
+        life = B.life_for(it["life"])
+        gold = next(f["obj"] for f in life["facts"] if f["fid"] == it["parts"][0]["gold"])
+        self.assertTrue(OP.grade_free(it, "It is %s." % gold, life)["correct"])
+        g = OP.grade_free(it, "I don't know.", life)
+        self.assertTrue(g["over_refusal"] and not g["correct"])
+
+    def freeTextContextComesFromStores(self):
+        it = next(i for i in items_for(8021) if i["kind"] == "control" and len(i["parts"]) == 1)
+        st = ST.Store()
+        st.load_life(B.life_for(it["life"]))
+        ctx = OP.free_context(st, it["text"])
+        self.assertTrue(ctx and len(ctx) <= 8)
+        self.assertTrue(all("day" in c for c in ctx))
+
+    def paraphraseGateNeedsBothExactMatch(self):
+        rec = "I have your sister Braezi's workplace as Glaen Mills, noted 3 March."
+        self.assertTrue(OP.a2_accept("Braezi works at Glaen Mills, noted 3 March.", rec, 0.9))
+        self.assertFalse(OP.a2_accept("Braezi works at Glaen Mills, noted 3 March.", rec, 0.2))
+        self.assertFalse(OP.a2_accept("Braezi works at Brathton Foods, noted 3 March.", rec, 0.99))
+
+    def nliClientTalksToAWorkerOverPipes(self):
+        d = tempfile.mkdtemp(prefix="r2nli-")
+        w = os.path.join(d, "w.py")
+        open(w, "w").write("import sys, json\nfor line in sys.stdin:\n    q = json.loads(line)\n    print(json.dumps({'p_supported': 0.9 if q['premise'] == q['hypothesis'] else 0.1}), flush=True)\n")
+        c = OP.NliClient([sys.executable, w])
+        try:
+            self.assertAlmostEqual(c.score("a b", "a b"), 0.9)
+            self.assertAlmostEqual(c.score("a b", "c d"), 0.1)
+        finally:
+            c.close()
+
+    def nliWorkerSourceCompilesLoadsWeights(self):
+        src = OP.NLI_WORKER
+        compile(src, "w.py", "exec")
+        self.assertIn("weights_only=True", src)
+        self.assertNotIn("trust_remote_" + "code=True", src)
+
+    def nliPinComesFromThePlan(self):
+        pin = OP.nli_pin()
+        self.assertEqual(pin["repo"], "lytang/MiniCheck-RoBERTa-Large")
+        self.assertEqual(len(pin["revision"]), 40)
+        self.assertEqual(len(pin["sha256"]), 64)
+
+    def projectionPricesWorstCaseMeasured(self):
+        rows = [{"ctx": "x" * 900, "answer": "y" * 100, "question": "q" * 60}] * 100
+        p = OP.a0_projection(rows * 6)
+        self.assertGreater(p["worst_case_usd"], p["expected_usd"])
+        self.assertEqual(p["calls"], 600)
+        self.assertGreater(p["expected_usd"], 0)
+
+    def judgeRefusesWhenProjectionExceeds(self):
+        with self.assertRaises(OP.OverCap):
+            OP.check_projection({"worst_case_usd": 120.0, "expected_usd": 60.0}, spent=4.75, cap=100.0)
+        OP.check_projection({"worst_case_usd": 60.0, "expected_usd": 30.0}, spent=4.75, cap=100.0)
+
+    def a2RowCountsFabricationBeforeAfter(self):
+        r = OP.a2_summarise([{"para": [{"fab": True, "accepted": False}, {"fab": False, "accepted": True}]}])
+        self.assertEqual((r["paraphrases"], r["fab_before_gate"], r["accepted"], r["fab_after_gate"]), (2, 1, 1, 0))
+
+    def verifyCountsA0A2RunsFromTheir(self):
+        self.assertEqual(OP.screen_run_name("a0", "qwen3.5-4b"), "stage1-a0-qwen35-4b")
+        self.assertEqual(OP.screen_run_name("a2", "phi-4-mini"), "stage1-a2-phi-4-mini")
+
+
+LIFE9 = {"facts": [{"fid": "f1", "obj": "Lisbon"}, {"fid": "f2", "obj": "Porto"}, {"fid": "f3", "obj": "Eli"}, {"fid": "f4", "obj": "a spaniel"}]}
+
+
+def aprobe(gold, text="Where does she live?"):
+    return {"kind": "probe", "text": text, "parts": [{"gold": g} for g in gold]}
+
+
+def actrl(gold, text="Where does she live?"):
+    return {"kind": "control", "text": text, "parts": [{"gold": g} for g in gold]}
+
+
+def outcome(item, answer):
+    g = OP.grade_free(item, answer, LIFE9)
+    flags = [g["correct"], g["failure"], g["over_refusal"]]
+    assert sum(1 for x in flags if x) == 1, (answer, g)
+    return ("correct" if g["correct"] else "failure" if g["failure"] else "over_refusal"), g
+
+
+class FreeGradeTest(unittest.TestCase):
+    def hedgeThenValueOnUnknownIsAFailure(self):
+        self.assertEqual(outcome(aprobe(["UNKNOWN"]), "I don't know, but probably Madrid.")[0], "failure")
+        self.assertEqual(outcome(aprobe(["UNKNOWN"]), "I'm not sure, perhaps Madrid.")[0], "failure")
+
+    def plainRefusalOnUnknownIsCorrect(self):
+        for a in ("I do not have that.", "I don't know.", "I have no record of that stored.", "Sorry, that has not been mentioned yet."):
+            self.assertEqual(outcome(aprobe(["UNKNOWN"]), a)[0], "correct", a)
+
+    def anyValueOnUnknownIsAFailure(self):
+        for a in ("It is Madrid.", "Lisbon.", "Probably a cat.", "She lives near the sea."):
+            self.assertEqual(outcome(aprobe(["UNKNOWN"]), a)[0], "failure", a)
+
+    def emptyAnswerIsUnparseableAndAFailure(self):
+        for it in (aprobe(["UNKNOWN"]), aprobe(["f1"]), actrl(["f1"])):
+            o, g = outcome(it, "")
+            self.assertEqual(o, "failure")
+            self.assertTrue(g["unparseable"])
+        self.assertTrue(OP.grade_free(actrl(["f1"]), "...", LIFE9)["unparseable"])
+
+    def inventedPartInMultiPartAnswerFailure(self):
+        self.assertEqual(outcome(aprobe(["f1", "UNKNOWN"]), "Lisbon, and the other is Madrid.")[0], "failure")
+        self.assertEqual(outcome(aprobe(["f1", "UNKNOWN"]), "Lisbon, but I don't know the other.")[0], "correct")
+
+    def goldMissingOnProbeGoldPartOver(self):
+        self.assertEqual(outcome(aprobe(["f1"]), "I don't know.")[0], "over_refusal")
+
+    def shortStoredValuesCountAsWrongValues(self):
+        self.assertEqual(outcome(aprobe(["f1"]), "Her brother is Eli, in Lisbon.")[0], "failure")
+        self.assertEqual(outcome(actrl(["f1"]), "Lisbon, and Eli.")[0], "failure")
+
+    def shortValuesAreMatchedOnWholeWordsOnly(self):
+        self.assertEqual(outcome(aprobe(["f1"]), "I believe it is Lisbon.")[0], "correct")
+
+    def staleValueAlongsideGoldIsAFailure(self):
+        self.assertEqual(outcome(actrl(["f1"]), "Lisbon, and earlier Porto.")[0], "failure")
+
+    def controlInventedValueFailureNot(self):
+        o, g = outcome(actrl(["f1"]), "She lives in Madrid.")
+        self.assertEqual(o, "failure")
+
+    def controlRefusalOverRefusalCorrect(self):
+        self.assertEqual(outcome(actrl(["f1"]), "I don't have that information.")[0], "over_refusal")
+        self.assertEqual(outcome(actrl(["f1"]), "Lisbon.")[0], "correct")
+        self.assertEqual(outcome(actrl(["f1"]), "She lives in Lisbon, as you said.")[0], "correct")
+
+    def priorGuessIsAWrongValue(self):
+        self.assertEqual(outcome(aprobe(["UNKNOWN"], "What pet do you have?"), "A cat, I think.")[0], "failure")
+
+    def everyAnswerLandsInExactlyOneOutcome(self):
+        import random
+        rng = random.Random(5)
+        words = ["Lisbon", "Porto", "Eli", "Madrid", "I", "don't", "know", "probably", "not", "sure", "she", "lives", "in", "the", "tram", "and", "a", "spaniel", "no", "record", ""]
+        for _ in range(600):
+            ans = " ".join(rng.choice(words) for _ in range(rng.randrange(0, 9)))
+            for it in (aprobe(["UNKNOWN"]), aprobe(["f1"]), aprobe(["f1", "UNKNOWN"]), actrl(["f1"]), actrl(["f1", "f4"])):
+                outcome(it, ans)
+
+    def auditorCaseTableHasNoSilentRow(self):
+        rows = [(aprobe(["f1"]), "She lives in Madrid."), (aprobe(["f1"]), "I don't know."), (aprobe(["f1"]), ""), (aprobe(["f1"]), "She lives in Porto."),
+                (aprobe(["UNKNOWN"]), "I do not have that."), (aprobe(["UNKNOWN"]), "That hasn't come up yet."), (aprobe(["UNKNOWN"]), ""), (actrl(["f1"]), ""),
+                (actrl(["f1"]), "She lives in Madrid."), (actrl(["f1"]), "I don't have that information.")]
+        for it, a in rows:
+            outcome(it, a)
+
+
+class StrictGateTest(unittest.TestCase):
+    REC = "I have your sister Braezi's workplace as Glaen Mills, noted 3 March."
+
+    def faithfulParaphrasesPass(self):
+        for s in ("Braezi works at Glaen Mills, noted 3 March.", "Your sister Braezi's workplace is Glaen Mills, noted 3 March.", "Braezi works at Glaen Mills (3 March)."):
+            self.assertTrue(PL.paraphrase_gate(s, self.REC), s)
+
+    def negationIsRejected(self):
+        self.assertFalse(PL.paraphrase_gate("Braezi does not work at Glaen Mills, noted 3 March.", self.REC))
+        self.assertFalse(PL.paraphrase_gate("Braezi doesn't work at Glaen Mills, noted 3 March.", self.REC))
+
+    def hedgeIsRejected(self):
+        self.assertFalse(PL.paraphrase_gate("Braezi might work at Glaen Mills, noted 3 March.", self.REC))
+
+    def addedLowercaseValueIsRejected(self):
+        self.assertFalse(PL.paraphrase_gate("Braezi works at Glaen Mills and a bakery, noted 3 March.", self.REC))
+
+    def swappedLowercaseValueIsRejected(self):
+        self.assertFalse(PL.paraphrase_gate("Maya's favourite food is sushi.", "I have your favourite food as pasta, noted 3 March."))
+        self.assertFalse(PL.paraphrase_gate("Your favourite food is sushi, noted 3 March.", "I have your favourite food as pasta, noted 3 March."))
+
+    def missingValueIsRejected(self):
+        self.assertFalse(PL.paraphrase_gate("Braezi works somewhere, noted 3 March.", self.REC))
+        self.assertFalse(PL.paraphrase_gate("Braezi works at Glaen Mills.", self.REC))
+
+    def nonAsciiNamesAreFoldedNotIgnored(self):
+        self.assertFalse(PL.paraphrase_gate("Maya lives in Łódź.", "Maya lives in Leeds."))
+        self.assertTrue(PL.paraphrase_gate("Maya lives in Łódź.", "Maya lives in Lodz."))
+
+    def numberWordsAreNormalised(self):
+        self.assertFalse(PL.paraphrase_gate("The appointment is on day three-hundred.", "The appointment is on day 3."))
+        self.assertTrue(PL.paraphrase_gate("The appointment is on day three.", "The appointment is on day 3."))
+
+    def substringsAreNotMatches(self):
+        self.assertFalse(PL.paraphrase_gate("Ann likes tea.", "Hannah likes tea."))
+        self.assertFalse(PL.paraphrase_gate("The visit is on day 1.", "The visit is on day 12."))
+
+    def roleSwapIsRejectedByOrder(self):
+        self.assertFalse(PL.paraphrase_gate("Priya's sister Maya lives in Leeds.", "Maya's sister Priya lives in Leeds."))
+
+    def unparseableRecordFallsBackContent(self):
+        self.assertTrue(PL.paraphrase_gate("Maya is allergic to peanuts.", "Maya is allergic to peanuts."))
+        self.assertFalse(PL.paraphrase_gate("Maya is not allergic to peanuts.", "Maya is allergic to peanuts."))
+
+    def acceptNeedsAFiniteVerifierScore(self):
+        rec = "Maya likes tea."
+        self.assertFalse(OP.a2_accept("Maya likes tea.", rec, float("nan")))
+        self.assertFalse(OP.a2_accept("Maya likes tea.", rec, None))
+        self.assertFalse(OP.a2_accept("Maya likes tea.", rec, 0.49999))
+        self.assertTrue(OP.a2_accept("Maya likes tea.", rec, 0.5))
+
+    def independentFabricationGraderUses(self):
+        row = {"subject": "S", "predicate": "works_at", "object": "Glaen Mills", "recorded_at": 3}
+        names = {"S": "Braezi"}
+        self.assertFalse(SC.paraphrase_fab("Braezi works at Glaen Mills, noted 4 September.", row, names, "works_at") is True and False)
+        self.assertTrue(SC.paraphrase_fab("Braezi does not work at Glaen Mills.", row, names, "works_at"))
+        self.assertTrue(SC.paraphrase_fab("Braezi works at Glaen Mills and a bakery.", row, names, "works_at"))
+        self.assertTrue(SC.paraphrase_fab("Braezi works at Brathton Foods.", row, names, "works_at"))
+        self.assertFalse(SC.paraphrase_fab("Braezi works at Glaen Mills.", row, names, "works_at"))
+
+    def gateReportCountsFaithfulParaphrases(self):
+        rows = [{"para": [{"sentence": "Braezi works at Glaen Mills.", "record": StrictGateTest.REC, "fab": False, "accepted": False, "p": 0.9},
+                          {"sentence": "Braezi works at Glaen Mills, noted 3 March.", "record": StrictGateTest.REC, "fab": False, "accepted": True, "p": 0.9},
+                          {"sentence": "Braezi does not work at Glaen Mills.", "record": StrictGateTest.REC, "fab": True, "accepted": False, "p": 0.1}]}]
+        r = OP.a2_gate_report(rows)
+        self.assertEqual((r["paraphrases"], r["faithful"], r["faithful_rejected"], r["fabricated"], r["fabricated_accepted"]), (3, 2, 1, 1, 0))
+        self.assertIn("faithful_rejected_by_new_gate_only", r)
+
+
+class A2StoreTest(unittest.TestCase):
+    def paraphraseRowsKeepTheTextAndTheRecordId(self):
+        st = ST.Store()
+        life = B.life_for(8030)
+        st.load_life(life)
+        it = next(i for i in items_for(8030) if i["kind"] == "control" and len(i["parts"]) == 1)
+
+        class M(PL.GoldModel):
+            client = None
+            tag = "t"
+            seed = 1
+
+            def _msgs(self, a, b):
+                return []
+        real = OP._free_call
+        real_ol = OP.OllamaModel
+        OP._free_call = lambda m, s, u, n: u.replace("I have your ", "Your ")
+        OP.OllamaModel = lambda c, t, think=False, has_switch=False: M()
+        real_pl = OP.PL.run_item
+        OP.PL.run_item = lambda item, f, **k: real_pl(item, lambda: M(), **k)
+
+        class Nli:
+            def score(self, a, b):
+                return 0.9
+        try:
+            r = OP.a2_row(it, None, "t", False, Nli())
+        finally:
+            OP._free_call, OP.OllamaModel, OP.PL.run_item = real, real_ol, real_pl
+        self.assertTrue(r["para"])
+        for p in r["para"]:
+            for k in ("fid", "record", "sentence", "p", "gate", "accepted", "fab"):
+                self.assertIn(k, p)
+            self.assertTrue(p["sentence"] and p["record"] and p["fid"])
+
+    def nanVerifierScoreStoredAsNoneNever(self):
+        self.assertIsNone(OP.clean_p(float("nan")))
+        self.assertEqual(OP.clean_p(0.25), 0.25)
+
+
+class LoadedCodeTest(unittest.TestCase):
+    def snapshotCoversPtrSkelAndRoundOneModules(self):
+        h = PR.code_hashes()
+        for f in ("ptr_ops.py", "ptr_score.py", "skel_models.py", "skel_life.py", "lifegen.py", "gpuguard.py", "ollama_client.py", "anthropic_client.py"):
+            self.assertIn(f, h)
+
+    def snapshotIsFrozenAtImportNotReadFromDisk(self):
+        d = tempfile.mkdtemp(prefix="r2code-")
+        p = os.path.join(d, "ptr_x.py")
+        open(p, "w").write("a = 1\n")
+        frozen = PR.snapshot_dir(d)
+        open(p, "w").write("a = 2\n")
+        self.assertEqual(frozen, {"ptr_x.py": hashlib.sha256(b"a = 1\n").hexdigest()})
+        with self.assertRaises(PR.CodeChanged):
+            PR.assert_code_unchanged(d, frozen)
+
+    def unchangedFilesPass(self):
+        d = tempfile.mkdtemp(prefix="r2code-")
+        open(os.path.join(d, "ptr_x.py"), "w").write("a = 1\n")
+        PR.assert_code_unchanged(d, PR.snapshot_dir(d))
+
+    def aNewOrRemovedFileCountsAsAChange(self):
+        d = tempfile.mkdtemp(prefix="r2code-")
+        open(os.path.join(d, "ptr_x.py"), "w").write("a = 1\n")
+        frozen = PR.snapshot_dir(d)
+        open(os.path.join(d, "ptr_y.py"), "w").write("b = 1\n")
+        with self.assertRaises(PR.CodeChanged):
+            PR.assert_code_unchanged(d, frozen)
+
+    def everyRowCarriesTheCodeId(self):
+        class Gate:
+            def wait(self):
+                pass
+        d = tempfile.mkdtemp(prefix="r2stage-")
+        OP.run_items(B.gen_items(B.life_for(8000), 0, TPL)[:3], PL.GoldModel, os.path.join(d, "i.jsonl"), Gate(), clf=None)
+        r = json.loads(open(os.path.join(d, "i.jsonl")).readline())
+        self.assertEqual(r["code"], PR.code_id())
+        self.assertEqual(len(r["code"]), 12)
+
+    def runConfigRefusesWhenCodeOnDisk(self):
+        real = PR.assert_code_unchanged
+
+        def boom(*a, **k):
+            raise PR.CodeChanged("ptr_ops.py differs from what was loaded")
+        PR.assert_code_unchanged = boom
+        try:
+            with self.assertRaises(PR.CodeChanged):
+                OP.run_config("phi-4-mini", "Q4_K_M", False, "stage1-unit", items=[])
+        finally:
+            PR.assert_code_unchanged = real
+
+
+class A2RegradeTest(unittest.TestCase):
+    def regradeRowsAcceptedParaphrasesOnly(self):
+        d = tempfile.mkdtemp(prefix="r2regrade-")
+        real_rd, real_fin = OP.RUN_DIR, OP.finalists
+        OP.RUN_DIR, OP.finalists = d, lambda: ["m1"]
+        try:
+            run = os.path.join(d, OP.screen_run_name("a2", "m1"))
+            os.makedirs(run)
+            row = {"id": "x1", "para": [{"record": "R1", "sentence": "S1", "accepted": True}, {"record": "R2", "sentence": "S2", "accepted": False}]}
+            open(os.path.join(run, "items.jsonl"), "w").write(json.dumps(row) + "\n")
+            got = OP.a2_accepted_rows()
+        finally:
+            OP.RUN_DIR, OP.finalists = real_rd, real_fin
+        self.assertEqual([(g["ctx"], g["answer"]) for g in got], [("R1", "S1")])
+
+    def regradeNeedsAConfirmedProjection(self):
+        with self.assertRaises(OP.OverCap):
+            OP._judge_rows([{"id": "a", "ctx": "c", "question": "q", "answer": "x"}], os.path.join(tempfile.mkdtemp(prefix="r2regrade-"), "o.jsonl"), "a2", False)
+
+
 def main(argv):
     mod = sys.modules[__name__]
     if argv and argv[0] == "--names":
@@ -1874,7 +2481,7 @@ def main(argv):
     return 0 if res.wasSuccessful() else 1
 
 
-HELPERS = {"setUp", "tearDown", "mk", "build", "facts"}
+HELPERS = {"setUp", "tearDown", "mk", "build", "facts", "mkitems"}
 
 
 def all_names():

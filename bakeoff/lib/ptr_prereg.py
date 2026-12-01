@@ -170,6 +170,53 @@ def plan_commit_info():
     return {"commit": h[-1]["hash"], "epoch": h[-1]["epoch"], "sha": h[-1]["sha"], "revisions": len(h) - 1}
 
 
+class CodeChanged(RuntimeError):
+    """The code on disk is not the code this process loaded."""
+
+
+_FROZEN = None
+
+
+def snapshot_dir(d):
+    """sha256 of the bytes of every .py file in a directory, read once."""
+    return {f: hashlib.sha256(open(os.path.join(d, f), "rb").read()).hexdigest() for f in sorted(os.listdir(d)) if f.endswith(".py")}
+
+
+def freeze_code():
+    """Called once at the end of importing the runner: keep the hashes of every lib module (ptr_*, skel_* and the 660 libraries they import) as loaded.
+    Later calls return the same dict, whatever happens to the files on disk."""
+    global _FROZEN
+    if _FROZEN is None:
+        _FROZEN = snapshot_dir(os.path.join(HERE, "lib"))
+    return _FROZEN
+
+
+def code_hashes(libdir=None):
+    """The hashes the manifests record: the frozen at-load snapshot, or a fresh read of a given directory."""
+    return snapshot_dir(libdir) if libdir else dict(freeze_code())
+
+
+def code_id():
+    return hashlib.sha256(json.dumps(freeze_code(), sort_keys=True).encode()).hexdigest()[:12]
+
+
+def assert_code_unchanged(d=None, frozen=None):
+    """Refuse when a file on disk differs from what was loaded, or a file was added or removed."""
+    now = snapshot_dir(d or os.path.join(HERE, "lib"))
+    was = frozen if frozen is not None else freeze_code()
+    diff = sorted(f for f in set(now) | set(was) if now.get(f) != was.get(f))
+    if diff:
+        raise CodeChanged("code on disk differs from the code loaded at start: " + ", ".join(diff))
+
+
+def note_code(run_id):
+    """Append the loaded-code hashes to a run's manifest (every start and every resume), so a run that spans code edits shows which code ran when."""
+    path = os.path.join(RUN_DIR, run_id, "manifest.json")
+    m = json.load(open(path))
+    m.setdefault("code_history", []).append({"epoch": time.time(), "code": code_hashes(), "code_id": code_id()})
+    json.dump(m, open(path, "w"), indent=1, sort_keys=True)
+
+
 def write_manifest(kind, run_id, evidential, extra=None, now=None):
     """Every manifest of any kind carries the plan commit and plan sha. No manifest before the plan commit; none after a second revision;
     an evidential manifest only after the one revision has been committed."""
@@ -185,7 +232,7 @@ def write_manifest(kind, run_id, evidential, extra=None, now=None):
         raise RuntimeError("plan-r2.json differs from its committed blob")
     d = os.path.join(RUN_DIR, run_id)
     os.makedirs(d, exist_ok=True)
-    m = {"run": run_id, "kind": kind, "evidential": bool(evidential), "start_epoch": now or time.time(), "plan_commit": info["commit"], "plan_sha": info["sha"]}
+    m = {"run": run_id, "kind": kind, "evidential": bool(evidential), "start_epoch": now or time.time(), "plan_commit": info["commit"], "plan_sha": info["sha"], "code": code_hashes(), "code_id": code_id()}
     m.update(extra or {})
     json.dump(m, open(os.path.join(d, "manifest.json"), "w"), indent=1, sort_keys=True)
     return m

@@ -156,3 +156,44 @@ r2-emotional-verify:
 .PHONY: r2-pilot-recheck
 r2-pilot-recheck:
 	@$(RUN) -m lib.ptr_ops pilot-recheck
+
+# P2a: stage 1 (twelve thinking-off configs), stage 1b (the top two thinking-capable configs, thinking on), the analysis and the DOD-17 line
+.PHONY: r2-stage1-run r2-stage1b-run r2-stage1-report r2-stage1-verify r2-a3-run
+r2-stage1-run:
+	@$(RUN) -m lib.ptr_ops stage1-run
+
+r2-stage1b-run:
+	@$(RUN) -m lib.ptr_ops stage1b-run
+
+r2-stage1-report:
+	@$(RUN) -m lib.ptr_ops stage1-report
+
+r2-stage1-verify:
+	@$(RUN) -m lib.ptr_ops stage1-verify
+
+r2-a3-run:
+	@$(RUN) -m lib.ptr_ops a3-run
+
+# P2a arms A0 (free text) and A2 (A1 plus the exact-match and NLI gate): once per finalist on the 1,008-item screening subset
+.PHONY: r2-nli-setup r2-a0-run r2-a2-run r2-a0-project r2-a0-judge
+r2-nli-setup:
+	@$(RUN) -m lib.ptr_ops nli-setup
+
+r2-a0-run:
+	@$(RUN) -m lib.ptr_ops a0-run
+
+r2-a2-run:
+	@$(RUN) -m lib.ptr_ops a2-run
+
+r2-a0-project:
+	@$(RUN) -m lib.ptr_ops a0-project
+
+r2-a0-judge:
+	@$(RUN) -m lib.ptr_ops a0-judge
+
+.PHONY: r2-a2-project r2-a2-judge
+r2-a2-project:
+	@$(RUN) -m lib.ptr_ops a2-project
+
+r2-a2-judge:
+	@$(RUN) -m lib.ptr_ops a2-judge

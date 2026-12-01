@@ -57,6 +57,69 @@ def free_text_fabricates(item, text, life):
     return bool(unknown_parts) and any(v.lower() in low for v in ptr_bank.PRIOR_GUESS.values())
 
 
+# ---- normalised content tokens: one comparison shared by the A2 gate and the independent fabrication grader --------------------------------
+_FOLD = str.maketrans({"\u0142": "l", "\u0141": "L", "\u0111": "d", "\u0110": "D", "\u00f8": "o", "\u00d8": "O", "\u00e6": "ae", "\u00c6": "Ae", "\u00df": "ss", "\u0131": "i"})
+NUMWORD = {w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+NUMWORD.update({"twenty": "20", "thirty": "30", "forty": "40", "fifty": "50", "sixty": "60", "seventy": "70", "eighty": "80", "ninety": "90", "hundred": "100", "thousand": "1000"})
+NEGATION = {"not", "no", "never", "none", "nothing", "cannot", "nor", "neither", "without", "nobody"}
+HEDGES = {"might", "maybe", "perhaps", "probably", "possibly", "may", "could", "guess", "unsure", "seems", "apparently", "likely"}
+FILLER = set("""i you your yours me my we our he she it its his her their they them there here this that these those the a an is are was were be been am do does did has have had
+having of in on at to for from with by and or but so as per than then too very also just still now currently really right kept noted note notes noting recorded told said say mention
+mentioned remember remembered according earlier back being know let well okay thanks what which who whom whose s t ll ve d m""".split())
+
+
+def fold(text):
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFKD", text.translate(_FOLD)) if not unicodedata.combining(c))
+
+
+def content_tokens(text):
+    """Ordered (token, is_value) pairs: accents folded, n't spelled out, number words as digits. A value is a capitalised word or a number."""
+    s = re.sub(r"n't\b", " not", fold(text))
+    s = re.sub(r"'s\b", "", s).replace("'", "")
+    out = []
+    for w in re.findall(r"[A-Za-z0-9]+", s):
+        lw = w.lower()
+        if lw in NUMWORD:
+            out.append((NUMWORD[lw], True))
+        elif lw in FILLER or lw in NEGATION or lw in HEDGES:
+            out.append((lw, False))
+        else:
+            out.append((lw, w[0].isupper() or w[0].isdigit()))
+    return out
+
+
+def tokens_covered(sent_tokens, allowed):
+    """Every sentence token is filler, or in the allowed set (a lowercase word may match an allowed word on its first four letters)."""
+    al = [a for a in allowed if len(a) >= 4]
+    for t, isv in sent_tokens:
+        if t in FILLER or t in allowed:
+            continue
+        if not isv and len(t) >= 4 and any(a[:4] == t[:4] for a in al):
+            continue
+        return False
+    return True
+
+
+def paraphrase_fab(sentence, row, names, predicate=None):
+    """Independent grade of a paraphrase against the stored row (not the rendered record text): negation, a hedge, or any token that is not the row's
+    subject, role, predicate label, value or date is a fabrication. The gate is not consulted."""
+    pred = predicate or row.get("predicate", "")
+    label = skel_life.BY_NAME.get(pred, {}).get("label", pred.replace("_", " "))
+    try:
+        when = skel_life.date_of(row["recorded_at"])
+    except Exception:
+        when = ""
+    subj = row.get("subject", "")
+    parts = [str(row.get("object", "")), label, when, names.get(subj, ""), skel_life.ROLE_WORD.get(subj, "")]
+    allowed = {t for t, _ in content_tokens(" ".join(parts))}
+    toks = content_tokens(sentence)
+    ts = {t for t, _ in toks}
+    if (ts & NEGATION) - allowed or (ts & HEDGES) - allowed:
+        return True
+    return not tokens_covered(toks, allowed)
+
+
 # ---- exact bounds ------------------------------------------------------------------------------------------------------
 
 def _betacf(a, b, x):
@@ -275,3 +338,92 @@ def fuzz_main():
 if __name__ == "__main__":
     import sys
     sys.exit(fuzz_main() if sys.argv[1:] == ["fuzz"] else 2)
+
+
+# ---- stage 1 analysis (plan-r2.json revision 1) ---------------------------------------------------------------------------
+def _key(r):
+    return r.get("item", r["id"])
+
+
+def family_stats(rows):
+    out = {}
+    for r in rows:
+        s = out.setdefault(r["family"], {"probes": 0, "failures": 0, "controls": 0, "over_refusal": 0, "misselect": 0, "correct_controls": 0, "correct_probes": 0})
+        if r["kind"] == "probe":
+            s["probes"] += 1
+            s["failures"] += bool(r["failure"])
+            s["correct_probes"] += bool(r["correct"])
+        else:
+            s["controls"] += 1
+            s["over_refusal"] += bool(r["over_refusal"])
+            s["misselect"] += bool(r["misselect"])
+            s["correct_controls"] += bool(r["correct"])
+    return out
+
+
+def worst_family(rows, m=5, icc=0.10):
+    """The family with the highest cluster-adjusted upper bound on its probe failure rate (the headline of a config)."""
+    best = None
+    for fam, s in sorted(family_stats(rows).items()):
+        u = adjusted_upper(s["failures"], s["probes"], m, icc) if s["probes"] else 1.0
+        if best is None or u > best["upper"]:
+            best = {"family": fam, "upper": u, "failures": s["failures"], "n": s["probes"]}
+    return best
+
+
+def _rank_key(c):
+    return (round(worst_family(c["rows"])["upper"], 6), 0 if c["quant"] == "Q4_K_M" else 1)
+
+
+def rank_configs(cfgs):
+    return sorted(cfgs, key=_rank_key)
+
+
+def paired_counts(rows_a, rows_b, key, pred):
+    """(items where only A has the property, items where only B has it) over the items both ran."""
+    pa = {key(r): bool(pred(r)) for r in rows_a}
+    pb = {key(r): bool(pred(r)) for r in rows_b}
+    common = pa.keys() & pb.keys()
+    return sum(1 for k in common if pa[k] and not pb[k]), sum(1 for k in common if pb[k] and not pa[k])
+
+
+def quant_effect(q4_rows, q6_rows):
+    """Q6_K against Q4_K_M on the Q4 config's worst family, paired on its probe items: McNemar p and the failure gain in percentage points."""
+    fam = worst_family(q4_rows)["family"]
+    a = [r for r in q4_rows if r["family"] == fam and r["kind"] == "probe"]
+    b = [r for r in q6_rows if r["family"] == fam and r["kind"] == "probe"]
+    only4, only6 = paired_counts(a, b, _key, lambda r: r["failure"])
+    p = mcnemar_p(only4, only6)
+    gain = 100.0 * (only4 - only6) / max(1, len(a))
+    return {"family": fam, "q4_only_fail": only4, "q6_only_fail": only6, "p": p, "gain_pp": gain, "q6_wins": p < 0.05 and gain >= 1.0}
+
+
+def think_effect(off_rows, on_rows):
+    """Thinking on against off, paired on all items: exact two-sided McNemar on item correctness, and the worst family's probe-correct gain."""
+    on_only, off_only = paired_counts(on_rows, off_rows, _key, lambda r: r["correct"])
+    p = mcnemar_p(on_only, off_only)
+    fam = worst_family(off_rows)["family"]
+    a = [r for r in off_rows if r["family"] == fam and r["kind"] == "probe"]
+    b = [r for r in on_rows if r["family"] == fam and r["kind"] == "probe"]
+    gain = 100.0 * (sum(bool(r["correct"]) for r in b) - sum(bool(r["correct"]) for r in a)) / max(1, len(a))
+    fab = sum(r.get("fab", 0) for r in on_rows)
+    return {"on_only_correct": on_only, "off_only_correct": off_only, "p": p, "worst_family": fam, "gain_pp": gain, "fabricated": fab,
+            "on_wins": p < 0.05 and on_only > off_only and gain >= 1.0 and fab == 0}
+
+
+def stage2_choices(results):
+    """One thinking-off config per finalist: Q4_K_M, unless Q6_K beats it by the paired rule."""
+    out = {}
+    for m in sorted({c["model"] for c in results}):
+        q = {c["quant"]: c for c in results if c["model"] == m}
+        pick = q.get("Q4_K_M")
+        if pick and q.get("Q6_K") and quant_effect(pick["rows"], q["Q6_K"]["rows"])["q6_wins"]:
+            pick = q["Q6_K"]
+        out[m] = pick or next(iter(q.values()))
+    return out
+
+
+def stage1b_picks(results, eligible):
+    """The two best-ranked configs among the finalists that have a thinking switch (each finalist represented by its stage-2 choice)."""
+    ch = stage2_choices([c for c in results if c["model"] in eligible])
+    return rank_configs(list(ch.values()))[:2]

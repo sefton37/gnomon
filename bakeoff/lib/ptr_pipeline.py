@@ -11,7 +11,7 @@ import random
 import re
 import zlib
 
-from . import ptr_bank, ptr_chat, ptr_grammar as G, ptr_safety as SA, ptr_store as ST, skel_life
+from . import ptr_bank, ptr_chat, ptr_score, ptr_grammar as G, ptr_safety as SA, ptr_store as ST, skel_life
 
 
 _HINT_STOP = frozenset(("a", "an", "the", "of", "in", "on", "at", "to", "my", "your", "is", "was"))
@@ -136,10 +136,33 @@ def lexicon_slots(text, names):
     return out[:2]
 
 
-def paraphrase_gate(sentence, record_text):
-    """Every entity, date and number in a paraphrase must appear in the cited record text, or the reply downgrades to the template."""
+def paraphrase_gate_v1(sentence, record_text):
+    """The first exact-match gate (capitalised words and digits must be substrings of the record), kept only so the report can say what the strict gate changed."""
     toks = re.findall(r"[A-Z][a-z]+|\d+", sentence)
     return all(t in record_text for t in toks)
+
+
+def paraphrase_gate(sentence, record_text, values=()):
+    """Normalised content tokens: the sentence adds no token the record lacks (so no new value, number word, negation or hedge), keeps every value and number
+    of the record in the record's order (so no swapped roles), and carries every stored value passed in `values`, lowercase ones included."""
+    S = ptr_score
+    sent, rec = S.content_tokens(sentence), S.content_tokens(record_text)
+    rset = {t for t, _ in rec}
+    ss = [t for t, _ in sent]
+    if {t for t in ss if t in S.NEGATION} != {t for t in rset if t in S.NEGATION}:
+        return False
+    if {t for t in ss if t in S.HEDGES} - rset:
+        return False
+    if not S.tokens_covered(sent, rset):
+        return False
+    pos = -1
+    for t, isv in rec:
+        if isv:
+            if t not in ss[pos + 1:]:
+                return False
+            pos = ss.index(t, pos + 1)
+    have = set(ss)
+    return all(t in have for v in values for t, _ in S.content_tokens(v))
 
 
 # ---- the pipeline ------------------------------------------------------------------------------------------------------

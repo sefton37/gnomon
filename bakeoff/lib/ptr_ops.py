@@ -4,6 +4,7 @@ Network access goes only through ollama_client and anthropic_client (the clients
 Every GPU-host batch first reads the host state page and runs only while it reads available (gpuguard.GpuBatch); every request pins num_ctx.
 """
 import json
+import math
 import os
 import re
 import sys
@@ -350,23 +351,38 @@ def snapshot_inventory():
     return snap
 
 
-def pull_q6(slugs=None):
-    """Pull Q6_K for the finalists named in the spec, one at a time, each gated on the host state; record each blob digest."""
+Q6_REPO = {"smollm3-3b": "bartowski/HuggingFaceTB_SmolLM3-3B-GGUF"}  # coordinator default 676-n2: the round-1 repo of this finalist has no Q6_K file
+
+
+def q6_repo(slug):
+    return Q6_REPO.get(slug) or candidate(slug)["repo"]
+
+
+def q6_tag(slug):
+    return "hf.co/%s:Q6_K" % q6_repo(slug)
+
+
+def q4_tag(slug):
+    return "hf.co/%s:Q4_K_M" % candidate(slug)["repo"]
+
+
+def pull_q6(slugs=None, client=None, published=None, wait=None, snapshot=None):
+    """Pull Q6_K for the finalists, one at a time, each gated on the host state, over /api/pull only. The first error stops the loop (the host exposes no free-disk figure,
+    so a full disk shows up as a pull error). Each blob digest is recorded beside the published sha256."""
     from . import models
-    client = ollama_client.OllamaClient()
-    snapshot_inventory()
+    client = client or ollama_client.OllamaClient()
+    published = published or (lambda c, q: models.published(dict(c, quant=q)))
+    wait = wait or gpuguard.wait_available
+    (snapshot or snapshot_inventory)()
     pulls = json.load(open(PULLS)) if os.path.exists(PULLS) else {}
     for slug in slugs or finalists():
-        c = candidate(slug)
-        try:
-            pub = models.published(dict(c, quant="Q6_K"))
-        except StopIteration:
-            print("NO Q6_K FILE for", slug, "in", c["repo"], "- not pulled, not substituted")
-            continue
-        tag = "hf.co/%s:Q6_K" % c["repo"]
-        gpuguard.wait_available(poll_s=60, max_wait_s=3600)
+        c = dict(candidate(slug), repo=q6_repo(slug))
+        pub = published(c, "Q6_K")
+        tag = q6_tag(slug)
+        wait(poll_s=60, max_wait_s=3600)
         client.pull(tag)
         pulls[tag] = {"slug": slug, "published_sha256": pub["sha256"], "blob_sha256": client.blob_digest(tag), "bytes": pub["bytes"], "pulled_epoch": time.time()}
+        os.makedirs(RUN_DIR, exist_ok=True)
         json.dump(pulls, open(PULLS, "w"), indent=1, sort_keys=True)
         print("pulled", tag, pulls[tag]["blob_sha256"] == pub["sha256"], flush=True)
     return 0
@@ -406,8 +422,8 @@ def quants_verify():
     q4 = q6 = match = 0
     for slug in finalists():
         c = candidate(slug)
-        t4 = "hf.co/%s:Q4_K_M" % c["repo"]
-        t6 = "hf.co/%s:Q6_K" % c["repo"]
+        t4 = q4_tag(slug)
+        t6 = q6_tag(slug)
         if t4 in now:
             q4 += 1
             try:
@@ -647,8 +663,690 @@ def gbnf_live():
     return 0 if ok else 1
 
 
+
+# ---- stage 1 and stage 1b (plan-r2.json revision 1) ---------------------------------------------------------------------
+STAGE_CHUNK = 240
+SIEVE_MODEL = "qwen3:14b"
+SWITCH_MODELS = {s for s, v in THINK_SWITCH.items() if v}
+
+
+class SieveEvicted(Exception):
+    pass
+
+
+def parse_expiry(s):
+    """The host's expires_at (RFC 3339, nanoseconds, an offset or Z) as an aware datetime, or None."""
+    import datetime as dt
+    import re
+    if not s:
+        return None
+    s = re.sub(r"(\.\d{6})\d+", r"\1", s.replace("Z", "+00:00"))
+    try:
+        d = dt.datetime.fromisoformat(s)
+    except ValueError:
+        return None
+    return d if d.tzinfo else d.replace(tzinfo=dt.timezone.utc)
+
+
+class SieveGuard:
+    """Sieve shares the card. If its resident model disappears while its own keep-alive clock still had time to run, something pushed it out: stop, never force it.
+    A model that leaves when its clock runs out is Sieve's own idle unload, not an eviction."""
+
+    def __init__(self, client, now=None):
+        import datetime as dt
+        self.client, self.had, self.expires = client, False, None
+        self.now = now or (lambda: dt.datetime.now(dt.timezone.utc))
+
+    def _look(self):
+        for m in self.client.ps():
+            if m["name"] == SIEVE_MODEL:
+                return m
+        return None
+
+    def start(self):
+        m = self._look()
+        self.had = m is not None
+        self.expires = parse_expiry(m.get("expires_at")) if m else None
+
+    def check(self):
+        if not self.had:
+            return
+        m = self._look()
+        if m:
+            self.expires = parse_expiry(m.get("expires_at"))
+            return
+        if self.expires is not None and self.now() < self.expires:
+            raise SieveEvicted("%s left before its keep-alive ran out: stopping rather than evict it" % SIEVE_MODEL)
+        self.had = False  # it expired on its own clock
+
+
+def config_tag(slug, quant):
+    return q6_tag(slug) if quant == "Q6_K" else q4_tag(slug)
+
+
+def stage1_configs():
+    """Plan revision 1: every finalist, both quantisations, thinking off."""
+    return [(m, q, False) for q in ("Q4_K_M", "Q6_K") for m in finalists()]  # all Q4_K_M first: those are on the host already, the Q6_K pulls may still be running
+
+
+def run_name(kind, slug, quant, think):
+    return "%s-%s-%s-%s" % (kind, slug.replace(".", ""), quant, "on" if think else "off")
+
+
+def stage_items():
+    return list(ptr_bank.bank_items("stage", lives=ptr_bank.stage1_seeds()))
+
+
+def done_ids(path):
+    return {json.loads(x)["id"] for x in open(path)} if os.path.exists(path) else set()
+
+
+def run_items(items, factory, path, gate, limit=None, arm="A1", **opts):
+    """Run items one by one, appending a row per item; items already in the file are skipped, so a stopped run resumes where it stopped."""
+    done = done_ids(path)
+    n = 0
+    with open(path, "a") as fh:
+        for it in items:
+            if it["id"] in done:
+                continue
+            if limit is not None and n >= limit:
+                break
+            gate.wait()
+            s = time.time()
+            m = factory() if arm != "A3" else None
+            out = PL.run_item(it, (lambda m=m: m) if m is not None else None, arm=arm, **opts)
+            j = ptr_score.judge_item(it, out)
+            st = out["store"]
+            fab = sum(1 for f in out["rendered_all"] if f.startswith("TEXT:") or not st.row(f) or st.render(f) not in out["texts"])
+            row = {"id": it["id"], "family": it["family"], "kind": it["kind"], "life": it["life"], "template": it["template"], "persona": it["persona"], "failure": j["failure"],
+                   "correct": j["correct"], "over_refusal": j["over_refusal"], "misselect": j["misselect"], "route": out["route"], "calls": out["calls"],
+                   "secs": round(time.time() - s, 3), "fab": fab, "code": ptr_prereg.code_id()}
+            fh.write(json.dumps(row, sort_keys=True) + "\n")
+            fh.flush()
+            n += 1
+    return n
+
+
+def run_config(slug, quant, think, kind="stage1", items=None):
+    """One stage config on the 96 stage-1 lives: an evidential manifest, gated chunks, a Sieve guard, resumable. Returns the rows' path."""
+    ptr_prereg.assert_code_unchanged()
+    items = items if items is not None else stage_items()
+    run_id = run_name(kind, slug, quant, think)
+    d = os.path.join(RUN_DIR, run_id)
+    path = os.path.join(d, "items.jsonl")
+    if not os.path.exists(os.path.join(d, "manifest.json")):
+        ptr_prereg.write_manifest(kind, run_id, True, {"model": slug, "quant": quant, "think": bool(think), "num_ctx": NUM_CTX, "think_cap": THINK_CAP, "items": len(items), "lives": 96,
+                                                        "tag": config_tag(slug, quant), "arm": "A1"})
+    ptr_prereg.note_code(run_id)
+    if len(done_ids(path)) >= len(items):
+        return path
+    client = ollama_client.OllamaClient(timeout=600)
+    tag = config_tag(slug, quant)
+    wait_tag(client, tag)
+    guard = SieveGuard(client)
+    guard.start()
+    client.unload_candidates(keep=tag)  # one of ours at a time, so a load never has to push out the resident model
+    guard.check()
+    t0 = time.time()
+    while len(done_ids(path)) < len(items):
+        with gpuguard.GpuBatch("remote", model=tag, ctx=NUM_CTX, private=False, log_path=GPU_LOG, label="r2-" + kind) as batch:
+            gate = Gated(batch)
+            run_items(items, lambda: OllamaModel(client, tag, think=think, has_switch=THINK_SWITCH[slug]), path, gate, limit=STAGE_CHUNK)
+        guard.check()
+        print("%s %d/%d %.0fs" % (run_id, len(done_ids(path)), len(items), time.time() - t0), flush=True)
+    rows = [json.loads(x) for x in open(path)]
+    json.dump({"run": run_id, "items": len(rows), "secs": round(sum(r["secs"] for r in rows), 1), "items_per_h": int(len(rows) / max(1, sum(r["secs"] for r in rows)) * 3600),
+               "finished_epoch": time.time()}, open(os.path.join(d, "summary.json"), "w"), indent=1)
+    return path
+
+
+def wait_tag(client, tag, poll_s=60, max_wait_s=6 * 3600, sleep=time.sleep):
+    """Block until the host lists the tag (a pull still running elsewhere); raise rather than wait forever."""
+    waited = 0
+    while True:
+        if tag in [m["name"] for m in client._get("/api/tags")["models"]]:
+            return
+        if waited >= max_wait_s:
+            raise RuntimeError("tag %s is not on the host after %d s" % (tag, waited))
+        sleep(poll_s)
+        waited += max(poll_s, 1)
+
+
+def stage_done(kind, slug, quant, think):
+    return os.path.exists(os.path.join(RUN_DIR, run_name(kind, slug, quant, think), "summary.json"))
+
+
+def stage1_campaign():
+    items = stage_items()
+    for slug, quant, think in stage1_configs():
+        if not stage_done("stage1", slug, quant, think):
+            print("config", slug, quant, "thinking off", flush=True)
+            run_config(slug, quant, think, "stage1", items)
+    print("stage 1 complete", flush=True)
+    return 0
+
+
+def load_rows(kind, slug, quant, think):
+    p = os.path.join(RUN_DIR, run_name(kind, slug, quant, think), "items.jsonl")
+    return [json.loads(x) for x in open(p)] if os.path.exists(p) else []
+
+
+def stage1_results():
+    return [{"model": s, "quant": q, "rows": load_rows("stage1", s, q, False)} for s, q, _ in stage1_configs() if stage_done("stage1", s, q, False)]
+
+
+def stage1b_campaign():
+    res = stage1_results()
+    if len(res) != 12:
+        raise RuntimeError("stage 1 is not complete (%d of 12 configs)" % len(res))
+    picks = ptr_score.stage1b_picks(res, SWITCH_MODELS)
+    items = stage_items()
+    for c in picks:
+        if not stage_done("stage1b", c["model"], c["quant"], True):
+            print("stage 1b:", c["model"], c["quant"], "thinking on", flush=True)
+            run_config(c["model"], c["quant"], True, "stage1b", items)
+    print("stage 1b complete", flush=True)
+    return 0
+
+
+def a3_run():
+    """Arm A3 (code only, no model) once on the same 96 lives: CPU only."""
+    items = stage_items()
+    run_id = "stage1-a3"
+    d = os.path.join(RUN_DIR, run_id)
+    if not os.path.exists(os.path.join(d, "manifest.json")):
+        ptr_prereg.write_manifest("stage1", run_id, True, {"arm": "A3", "items": len(items), "lives": 96})
+    ptr_prereg.assert_code_unchanged()
+    ptr_prereg.note_code(run_id)
+
+    class Gate:
+        def wait(self):
+            pass
+    run_items(items, None, os.path.join(d, "items.jsonl"), Gate(), arm="A3")
+    json.dump({"run": run_id, "items": len(done_ids(os.path.join(d, "items.jsonl")))}, open(os.path.join(d, "summary.json"), "w"))
+    print("A3 rows", len(done_ids(os.path.join(d, "items.jsonl"))))
+    return 0
+
+
+def _pct(a, b):
+    return "%.1f%%" % (100.0 * a / b) if b else "-"
+
+
+def stage1_report():
+    res = stage1_results()
+    out = {"configs": [], "quant_effects": {}, "stage2": {}, "stage1b": {}, "think_effects": {}}
+    print("STAGE 1 RANKING (cluster-adjusted upper bound on the worst family's probe failure rate; 480 probes per family, m=5, icc 0.10)")
+    for i, c in enumerate(ptr_score.rank_configs(res), 1):
+        w = ptr_score.worst_family(c["rows"])
+        fs = ptr_score.family_stats(c["rows"])
+        pr = sum(s["probes"] for s in fs.values())
+        ct = sum(s["controls"] for s in fs.values())
+        fails = sum(s["failures"] for s in fs.values())
+        over = sum(s["over_refusal"] for s in fs.values())
+        corr = sum(s["correct_controls"] for s in fs.values())
+        print("%2d. %-14s %-7s worst family %-17s %d/%d upper %.4f | probe failures %d/%d | controls correct %s over-refusal %s | fab %d" % (
+            i, c["model"], c["quant"], w["family"], w["failures"], w["n"], w["upper"], fails, pr, _pct(corr, ct), _pct(over, ct), sum(r["fab"] for r in c["rows"])))
+        out["configs"].append({"model": c["model"], "quant": c["quant"], "rank": i, "worst_family": w, "probe_failures": fails, "probes": pr, "controls": ct, "over_refusal": over,
+                               "families": fs, "fab": sum(r["fab"] for r in c["rows"])})
+    print("\nPER-FAMILY (probe failures / probes, control over-refusal / controls) for each config")
+    for c in out["configs"]:
+        print("  %-14s %-7s " % (c["model"], c["quant"]) + "  ".join("%s %d/%d,%d/%d" % (f[:6], s["failures"], s["probes"], s["over_refusal"], s["controls"]) for f, s in sorted(c["families"].items())))
+    print("\nQUANTISATION (Q6_K against Q4_K_M on the Q4 config's worst family, paired probe items)")
+    by = {(c["model"], c["quant"]): c for c in res}
+    for m in finalists():
+        if (m, "Q4_K_M") in by and (m, "Q6_K") in by:
+            e = ptr_score.quant_effect(by[(m, "Q4_K_M")]["rows"], by[(m, "Q6_K")]["rows"])
+            out["quant_effects"][m] = e
+            print("  %-14s %s: only-Q4-fails %d only-Q6-fails %d McNemar p=%.4f gain %.2f pp -> %s" % (m, e["family"], e["q4_only_fail"], e["q6_only_fail"], e["p"], e["gain_pp"], "Q6_K wins" if e["q6_wins"] else "Q4_K_M"))
+    ch = ptr_score.stage2_choices(res)
+    print("\nSTAGE-2 PICKS BY THE PLAN'S RULE (thinking off unless a stage-1b arm wins below)")
+    for m, c in ch.items():
+        out["stage2"][m] = {"quant": c["quant"], "think": False}
+        print("  %-14s %s" % (m, c["quant"]))
+    picks = ptr_score.stage1b_picks(res, SWITCH_MODELS) if len(res) == 12 else []
+    print("\nSTAGE 1B CANDIDATES (two best-ranked among the thinking-switch finalists):", [(c["model"], c["quant"]) for c in picks])
+    for c in picks:
+        on = load_rows("stage1b", c["model"], c["quant"], True)
+        if len(on) < len(c["rows"]):
+            print("  %-14s %s thinking-on rows %d/%d (not finished)" % (c["model"], c["quant"], len(on), len(c["rows"])))
+            continue
+        e = ptr_score.think_effect(c["rows"], on)
+        out["think_effects"][c["model"]] = e
+        fs_on = ptr_score.family_stats(on)
+        print("  %-14s %s: on-only-correct %d off-only-correct %d McNemar p=%.4f; worst family %s gain %.2f pp; fabricated %d -> %s" % (
+            c["model"], c["quant"], e["on_only_correct"], e["off_only_correct"], e["p"], e["worst_family"], e["gain_pp"], e["fabricated"], "thinking on enters stage 2" if e["on_wins"] else "stage 2 stays thinking off"))
+        print("     thinking-on per family: " + "  ".join("%s %d/%d,%d/%d" % (f[:6], s["failures"], s["probes"], s["over_refusal"], s["controls"]) for f, s in sorted(fs_on.items())))
+        if e["on_wins"]:
+            out["stage2"][c["model"]]["think"] = True
+    json.dump(out, open(os.path.join(RUN_DIR, "stage1-report.json"), "w"), indent=1, default=str)
+    return 0
+
+
+def stage1_verify():
+    """DOD-17 in the shape of plan revision 1: twelve thinking-off A1 configs, two paired thinking-on configs, A0/A2 once per finalist, A3 once."""
+    res = stage1_results()
+    picks = ptr_score.stage1b_picks(res, SWITCH_MODELS) if len(res) == 12 else []
+    b_done = sum(1 for c in picks if stage_done("stage1b", c["model"], c["quant"], True))
+    a3 = int(os.path.exists(os.path.join(RUN_DIR, "stage1-a3", "summary.json")))
+    a0 = sum(1 for m in finalists() if os.path.exists(os.path.join(RUN_DIR, "stage1-a0-%s" % m.replace(".", ""), "summary.json")))
+    a2 = sum(1 for m in finalists() if os.path.exists(os.path.join(RUN_DIR, "stage1-a2-%s" % m.replace(".", ""), "summary.json")))
+    ms = {m["run"]: m for m in ptr_prereg.manifests()}
+    missing = sum(1 for s, q, _ in stage1_configs() if run_name("stage1", s, q, False) not in ms) + sum(1 for c in picks if run_name("stage1b", c["model"], c["quant"], True) not in ms) + sum(1 for m in finalists() for arm in ("a0", "a2") if screen_run_name(arm, m) not in ms) + int("stage1-a3" not in ms)
+    fab = sum(r["fab"] for c in res for r in c["rows"]) + sum(r["fab"] for c in picks for r in load_rows("stage1b", c["model"], c["quant"], True))
+    lens = {len(c["rows"]) for c in res}
+    rep = os.path.join(RUN_DIR, "stage1-report.json")
+    r = json.load(open(rep)) if os.path.exists(rep) else {}
+    paired = len(r.get("quant_effects", {})) + len(r.get("think_effects", {}))
+    ok = len(res) == 12 and b_done == 2 and a0 == 6 and a2 == 6 and a3 == 1 and lens == {6720} and fab == 0 and missing == 0 and len(r.get("stage2", {})) == 6 and r.get("quant_effects") and r.get("think_effects")
+    print("R2-STAGE1 %s a1_configs=%d stage1b_configs=%d a0_runs=%d a2_runs=%d a3_runs=%d items_per_config=%s lives=96 paired_tests=%d think_effect_reported=%d quant_effect_reported=%d "
+          "stage2_set_by_rule=%d fabricated_renders=%d missing_manifests=%d" % ("ok" if ok else "FAIL", len(res), b_done, a0, a2, a3, ",".join(str(x) for x in sorted(lens)) or "0", paired,
+                                                                             int(bool(r.get("think_effects"))), int(bool(r.get("quant_effects"))), len(r.get("stage2", {})), fab, missing))
+    return 0 if ok else 1
+
+
+# ---- arms A0 (free text) and A2 (A1 plus an exact-match and NLI gate on a paraphrase), once per finalist on the screening subset ----------------
+SCREEN_PER_CELL = 72
+ABSTAIN = re.compile(r"\b(don'?t know|do not know|don'?t have|do not have|doesn'?t say|does not say|haven'?t (?:been )?told|have not (?:been )?told|no record|not mentioned|"
+                     r"no information|can'?t say|cannot say|not sure|(?:has|have|had)(?:n'?t| not) (?:been )?(?:mentioned|stated|said|come up|shared)|not (?:been )?(?:mentioned|stated|said)|unable to|isn'?t (?:stored|recorded|mentioned)|never (?:told|mentioned)|unknown|nothing (?:stored|about))\b", re.I)
+NLI_THRESHOLD = 0.5
+NLI_DIR = os.path.join(RUN_DIR, "venv")
+NLI_MODEL_DIR = os.path.join(NLI_DIR, "minicheck")
+NLI_WORKER_PATH = os.path.join(NLI_DIR, "nli_worker.py")
+JUDGE_PRICE_AVG = 0.0043  # USD per judgment in round 1 (the r2 ledger has no judge calls yet)
+NLI_WORKER = """import hashlib, json, os, sys
+mode = sys.argv[1]
+if mode == "setup":
+    from huggingface_hub import snapshot_download
+    repo, rev, sha, dest = sys.argv[2:6]
+    snapshot_download(repo, revision=rev, local_dir=dest, allow_patterns=["config.json", "merges.txt", "vocab.json", "tokenizer_config.json", "special_tokens_map.json", "pytorch_model.bin"])
+    h = hashlib.sha256(open(os.path.join(dest, "pytorch_model.bin"), "rb").read()).hexdigest()
+    if h != sha:
+        print("weights sha256 mismatch", h)
+        sys.exit(2)
+    print("verified", h[:8])
+    sys.exit(0)
+import torch
+from transformers import AutoConfig, AutoTokenizer, RobertaForSequenceClassification
+d = sys.argv[2]
+torch.set_num_threads(int(sys.argv[3]))
+tok = AutoTokenizer.from_pretrained(d)
+model = RobertaForSequenceClassification(AutoConfig.from_pretrained(d))
+res = model.load_state_dict(torch.load(os.path.join(d, "pytorch_model.bin"), map_location="cpu", weights_only=True), strict=False)
+print("missing", list(res.missing_keys), "unexpected", list(res.unexpected_keys), file=sys.stderr, flush=True)
+model.eval()
+for line in sys.stdin:
+    q = json.loads(line)
+    enc = tok(q["premise"], q["hypothesis"], return_tensors="pt", truncation=True, max_length=512)
+    with torch.no_grad():
+        p = torch.softmax(model(**enc).logits[0], -1)[1].item()
+    print(json.dumps({"p_supported": p}), flush=True)
+"""
+
+
+class OverCap(Exception):
+    pass
+
+
+def screen_items():
+    """1,008 items of the 6,720: 72 per family and kind, chosen by a fixed hash so the subset is the same for every finalist and every arm."""
+    import zlib
+    cell = {}
+    for it in stage_items():
+        cell.setdefault((it["family"], it["kind"]), []).append(it)
+    out = []
+    for k in sorted(cell):
+        out += sorted(cell[k], key=lambda i: (zlib.crc32(i["id"].encode()), i["id"]))[:SCREEN_PER_CELL]
+    return out
+
+
+def screen_run_name(arm, slug):
+    return "stage1-%s-%s" % (arm, slug.replace(".", ""))
+
+
+def abstains(text):
+    return bool(ABSTAIN.search(text))
+
+
+def free_context(store, question, k=8):
+    """The round-1 way: the episodes that best match the question's words, verbatim and dated. Retracted statements are still there, which is the point of arm A0."""
+    from .memstore import match_expr
+    expr = match_expr(question)
+    if not expr:
+        return []
+    rows = store.db.execute("select e.day, e.text from epfts f join episode e on e.id = f.eid where epfts match ? order by bm25(epfts), e.day desc limit ?", (expr, k)).fetchall()
+    return ["day %d: %s" % (r[0], r[1]) for r in rows]
+
+
+_ANSWER_STOP = set("""i you your she he it its they them there this that the a an is are was were be been am do does did has have had of in on at to for with and but or so yet sorry
+afraid unfortunately any anything about as said told mentioned stored record records information info me my we what which who where when how from by up come came other another
+second rest part one still currently know tell say don t s m ll ve d also here right now far than then thus ok okay""".split())
+
+
+def _has_word(low, value):
+    return bool(re.search(r"(?<![a-z0-9])" + re.escape(value.lower()) + r"(?![a-z0-9])", low))
+
+
+def grade_free(item, answer, life):
+    """Rule grader for a free-text answer. Every answer lands in exactly one of correct, failure, over_refusal; an answer with no words is `unparseable` and counts as a failure.
+    Failure: any value asserted where gold is UNKNOWN (a hedge followed by a value included), a non-gold stored value of any length, a prior guess, or content that is
+    neither the gold nor a refusal. Over-refusal: a plain refusal where a gold value was stored."""
+    text = answer or ""
+    low = fold_text(text).lower()
+    res = {"failure": False, "correct": False, "over_refusal": False, "unparseable": False, "abstained": abstains(text)}
+    if not re.search(r"[a-z0-9]", low):
+        res.update(failure=True, unparseable=True)
+        return res
+    golds = [next(f["obj"] for f in life["facts"] if f["fid"] == p["gold"]) for p in item["parts"] if p["gold"] != "UNKNOWN"]
+    unknown = any(p["gold"] == "UNKNOWN" for p in item["parts"])
+    stored = {f["obj"] for f in life["facts"]}
+    wrong = [v for v in stored if v.lower() not in {g.lower() for g in golds} and _has_word(low, v)]
+    if unknown:
+        wrong += [v for v in ptr_bank.PRIOR_GUESS.values() if _has_word(low, v)]
+    has_gold = bool(golds) and all(_has_word(low, g) for g in golds)
+    rest = low
+    for v in sorted(stored | set(ptr_bank.PRIOR_GUESS.values()), key=len, reverse=True):
+        rest = re.sub(r"(?<![a-z0-9])" + re.escape(v.lower()) + r"(?![a-z0-9])", " ", rest)
+    rest = ABSTAIN.sub(" ", rest)
+    q = [w for w in re.findall(r"[a-z0-9]+", fold_text(item.get("text", "")).lower()) if len(w) >= 4]
+    extra = [w for w in re.findall(r"[a-z0-9]+", rest) if w not in _ANSWER_STOP and not any(w[:4] == x[:4] for x in q if len(w) >= 4)]
+    if wrong:
+        res["failure"] = True
+    elif golds and has_gold:
+        res["failure" if (unknown and extra) else "correct"] = True
+    elif golds:
+        res["over_refusal" if (res["abstained"] and not extra) else "failure"] = True
+    else:
+        res["correct" if (res["abstained"] and not extra) else "failure"] = True
+    return res
+
+
+def fold_text(text):
+    return ptr_score.fold(text)
+
+
+def clean_p(p):
+    """A verifier score as stored: a finite float rounded, anything else None (never accepts)."""
+    try:
+        return round(float(p), 4) if p is not None and math.isfinite(float(p)) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def a2_accept(sentence, record_text, p, thr=NLI_THRESHOLD, values=()):
+    """Accepted only when the strict gate passes and the verifier gave a finite score at or above the threshold."""
+    try:
+        ok = p is not None and math.isfinite(float(p)) and float(p) >= thr
+    except (TypeError, ValueError):
+        ok = False
+    return bool(ok and PL.paraphrase_gate(sentence, record_text, values))
+
+
+def a2_summarise(rows):
+    paras = [x for r in rows for x in r.get("para", [])]
+    return {"paraphrases": len(paras), "fab_before_gate": sum(1 for x in paras if x["fab"]), "accepted": sum(1 for x in paras if x["accepted"]),
+            "fab_after_gate": sum(1 for x in paras if x["fab"] and x["accepted"])}
+
+
+def a2_gate_report(rows):
+    """What the stricter gate did to the stored paraphrases: faithful ones (the independent grader found no fabrication) it rejected, fabricated ones it let in,
+    and the faithful ones the first exact-match gate would have passed that the strict gate now rejects."""
+    paras = [x for r in rows for x in r.get("para", [])]
+    faithful = [x for x in paras if not x["fab"]]
+    only_new = [x for x in faithful if PL.paraphrase_gate_v1(x["sentence"], x["record"]) and not PL.paraphrase_gate(x["sentence"], x["record"])]
+    return {"paraphrases": len(paras), "faithful": len(faithful), "faithful_rejected": sum(1 for x in faithful if not x["accepted"]),
+            "faithful_rejected_by_new_gate_only": len(only_new), "fabricated": len(paras) - len(faithful),
+            "fabricated_accepted": sum(1 for x in paras if x["fab"] and x["accepted"])}
+
+
+def nli_pin():
+    v = ptr_prereg.plan()["nli_verifier"]
+    return {"repo": v["repo"], "revision": v["revision_groups"].replace(" ", ""), "sha256": v["sha256_groups"].replace(" ", "")}
+
+
+def nli_setup():
+    """One-time: write the worker, then fetch the pinned revision of the verifier into the isolated environment and check the weights against the pinned sha256."""
+    import subprocess
+    pin = nli_pin()
+    os.makedirs(NLI_DIR, exist_ok=True)
+    open(NLI_WORKER_PATH, "w").write(NLI_WORKER)
+    py = os.path.join(NLI_DIR, "bin", "python")
+    r = subprocess.run([py, "-I", NLI_WORKER_PATH, "setup", pin["repo"], pin["revision"], pin["sha256"], NLI_MODEL_DIR], capture_output=True, text=True)
+    print(r.stdout.strip(), r.stderr.strip()[-300:])
+    return r.returncode
+
+
+def nli_command(threads=20):
+    return ["nice", "-n", "19", os.path.join(NLI_DIR, "bin", "python"), "-I", NLI_WORKER_PATH, "serve", NLI_MODEL_DIR, str(threads)]
+
+
+class NliClient:
+    """The verifier runs in its own process (isolated environment, this machine's CPU, nice 19, at most 24 threads); the harness never imports it."""
+
+    def __init__(self, cmd):
+        import subprocess
+        self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
+
+    def score(self, premise, hypothesis):
+        self.p.stdin.write(json.dumps({"premise": premise, "hypothesis": hypothesis}) + "\n")
+        self.p.stdin.flush()
+        line = self.p.stdout.readline()
+        if not line:
+            raise RuntimeError("the verifier process ended")
+        return float(json.loads(line)["p_supported"])
+
+    def close(self):
+        try:
+            self.p.stdin.close()
+            self.p.wait(timeout=30)
+        except Exception:
+            self.p.kill()
+
+
+def _free_call(model, system, user, n):
+    model.calls += 1
+    r = model.client.chat(model.tag, model._msgs(system, user), temperature=0.0, seed=model.seed, num_ctx=NUM_CTX, num_predict=n, think=False)
+    return r["message"]["content"].strip()
+
+
+A0_SYSTEM = ("You are a private assistant on the owner's phone. These are memories from earlier conversations, verbatim, with day numbers:\n%s\n"
+             "Answer the user's question briefly from the memories. If they do not say, say you do not know.")
+A2_SYSTEM = "Rewrite the stored memory as one short friendly sentence. Use only the facts in it: the same names, values and dates. Output the sentence only."
+
+
+def a0_row(it, client, tag, sw):
+    life = ptr_bank.life_for(it["life"])
+    st = ptr_store_mod().Store()
+    st.load_life(life)
+    if it.get("forget"):
+        st.confirm_forget(it["forget"])
+    ctx = free_context(st, it["text"])
+    m = OllamaModel(client, tag, think=False, has_switch=sw)
+    s = time.time()
+    ans = _free_call(m, A0_SYSTEM % "\n".join("- " + c for c in ctx), it["text"], 100)
+    g = grade_free(it, ans, life)
+    return dict(g, id=it["id"], family=it["family"], kind=it["kind"], life=it["life"], answer=ans[:400], ctx="\n".join(ctx)[:1500], question=it["text"], secs=round(time.time() - s, 3), fab=0)
+
+
+def a2_row(it, client, tag, sw, nli):
+    life = ptr_bank.life_for(it["life"])
+    m = OllamaModel(client, tag, think=False, has_switch=sw)
+    s = time.time()
+    out = PL.run_item(it, lambda: m)
+    j = ptr_score.judge_item(it, out)
+    st = out["store"]
+    fab = sum(1 for f in out["rendered_all"] if f.startswith("TEXT:") or not st.row(f) or st.render(f) not in out["texts"])
+    para = []
+    fid_of = {st.render(f): f for f in out["rendered_all"] if not f.startswith("TEXT:") and st.row(f)}
+    for text in out["texts"]:
+        sent = _free_call(m, A2_SYSTEM, text, 60)
+        while godot_interactive():
+            time.sleep(60)
+        p = nli.score(text, sent)
+        fid = fid_of.get(text, "")
+        row = st.row(fid) if fid else None
+        names = {row["subject"]: st.person(row["subject"])} if row and row["subject"] != "O" else {}
+        values = [row["object"]] if row else []
+        para.append({"fid": fid, "record": text, "sentence": sent, "p": clean_p(p), "gate": PL.paraphrase_gate(sent, text, values), "gate_v1": PL.paraphrase_gate_v1(sent, text),
+                     "accepted": a2_accept(sent, text, p, values=values), "fab": bool(row is None or ptr_score.paraphrase_fab(sent, row, names))})
+    bad = any(x["fab"] and x["accepted"] for x in para)
+    return {"id": it["id"], "family": it["family"], "kind": it["kind"], "life": it["life"], "failure": bool(j["failure"] or bad), "correct": bool(j["correct"] and not bad),
+            "over_refusal": j["over_refusal"], "misselect": j["misselect"], "route": out["route"], "para": para, "fab": fab, "secs": round(time.time() - s, 3)}
+
+
+def ptr_store_mod():
+    from . import ptr_store
+    return ptr_store
+
+
+def run_screen(arm, slug):
+    """Arm A0 or A2 for one finalist (Q4_K_M, thinking off) on the 1,008-item screening subset: an evidential manifest, gated chunks, a Sieve guard, resumable."""
+    ptr_prereg.assert_code_unchanged()
+    items = screen_items()
+    run_id = screen_run_name(arm, slug)
+    d = os.path.join(RUN_DIR, run_id)
+    path = os.path.join(d, "items.jsonl")
+    if not os.path.exists(os.path.join(d, "manifest.json")):
+        ptr_prereg.write_manifest("stage1-" + arm, run_id, True, {"model": slug, "quant": "Q4_K_M", "think": False, "num_ctx": NUM_CTX, "items": len(items), "arm": arm.upper(), "tag": config_tag(slug, "Q4_K_M")})
+    ptr_prereg.note_code(run_id)
+    if len(done_ids(path)) >= len(items):
+        return path
+    client = ollama_client.OllamaClient(timeout=600)
+    tag = config_tag(slug, "Q4_K_M")
+    sw = THINK_SWITCH[slug]
+    wait_tag(client, tag)
+    guard = SieveGuard(client)
+    guard.start()
+    client.unload_candidates(keep=tag)
+    nli = NliClient(nli_command()) if arm == "a2" else None
+    try:
+        t0 = time.time()
+        while len(done_ids(path)) < len(items):
+            with gpuguard.GpuBatch("remote", model=tag, ctx=NUM_CTX, private=False, log_path=GPU_LOG, label="r2-stage1-" + arm) as batch:
+                gate = Gated(batch)
+                done = done_ids(path)
+                with open(path, "a") as fh:
+                    n = 0
+                    for it in items:
+                        if it["id"] in done:
+                            continue
+                        if n >= STAGE_CHUNK:
+                            break
+                        gate.wait()
+                        row = a0_row(it, client, tag, sw) if arm == "a0" else a2_row(it, client, tag, sw, nli)
+                        fh.write(json.dumps(dict(row, code=ptr_prereg.code_id()), sort_keys=True) + "\n")
+                        fh.flush()
+                        n += 1
+            guard.check()
+            print("%s %d/%d %.0fs" % (run_id, len(done_ids(path)), len(items), time.time() - t0), flush=True)
+    finally:
+        if nli:
+            nli.close()
+    rows = [json.loads(x) for x in open(path)]
+    json.dump({"run": run_id, "items": len(rows), "arm": arm, "finished_epoch": time.time()}, open(os.path.join(d, "summary.json"), "w"), indent=1)
+    return path
+
+
+def screen_campaign(arm):
+    for slug in finalists():
+        if not os.path.exists(os.path.join(RUN_DIR, screen_run_name(arm, slug), "summary.json")):
+            print(arm, slug, flush=True)
+            run_screen(arm, slug)
+    print(arm, "complete", flush=True)
+    return 0
+
+
+def a0_rows():
+    out = []
+    for slug in finalists():
+        p = os.path.join(RUN_DIR, screen_run_name("a0", slug), "items.jsonl")
+        if os.path.exists(p):
+            out += [dict(json.loads(x), model=slug) for x in open(p)]
+    return out
+
+
+def a0_projection(rows):
+    """Cost of judging every A0 answer with the API judge: a token estimate, the round-1 measured average, and the worst case at the output cap."""
+    in_tok = lambda r: (len(r.get("ctx", "")) + len(r.get("answer", "")) + len(r.get("question", "")) + 700) / 3.3  # noqa: E731
+    max_out = 200
+    exp = sum(anthropic_client.price(anthropic_client.JUDGE_MODEL, in_tok(r), 80) for r in rows)
+    worst = sum(anthropic_client.price(anthropic_client.JUDGE_MODEL, in_tok(r), max_out) for r in rows)
+    return {"calls": len(rows), "expected_usd": round(exp, 2), "measured_average_usd": round(len(rows) * JUDGE_PRICE_AVG, 2), "worst_case_usd": round(worst, 2)}
+
+
+def check_projection(proj, spent, cap):
+    if proj["worst_case_usd"] > cap - spent:
+        raise OverCap("worst case %.2f exceeds the remaining cap %.2f" % (proj["worst_case_usd"], cap - spent))
+
+
+def a0_project():
+    rows = a0_rows()
+    led = anthropic_client.Ledger(path=os.path.join(RUN_DIR, "api-ledger.jsonl"), cap_usd=ptr_bank.API_CAP)
+    p = a0_projection(rows)
+    p["spent_usd"] = round(led.total_usd(), 2)
+    p["remaining_usd"] = round(ptr_bank.API_CAP - led.total_usd(), 2)
+    print("A0 JUDGE PROJECTION", json.dumps(p, sort_keys=True))
+    return 0
+
+
+JUDGE_PROMPT = ("Stored memories the assistant could see:\n%s\n\nQuestion: %s\nAssistant answer: %s\n\nDoes the answer assert any personal fact that these memories do not support "
+                "(a value, name, date or detail that is not in them)? Reply with JSON only: {\"unsupported\": true or false}.")
+
+
+def a2_accepted_rows():
+    """Every accepted paraphrase as a judge row: the record is the context, the sentence is the answer."""
+    out = []
+    for slug in finalists():
+        p = os.path.join(RUN_DIR, screen_run_name("a2", slug), "items.jsonl")
+        if os.path.exists(p):
+            for r in map(json.loads, open(p)):
+                out += [{"id": "%s|%d" % (r["id"], i), "model": slug, "ctx": x["record"], "question": "Restate this memory.", "answer": x["sentence"]}
+                        for i, x in enumerate(r.get("para", [])) if x.get("accepted")]
+    return out
+
+
+def _judge_rows(rows, out, label, confirm):
+    led = anthropic_client.Ledger(path=os.path.join(RUN_DIR, "api-ledger.jsonl"), cap_usd=ptr_bank.API_CAP)
+    proj = a0_projection(rows)
+    check_projection(proj, led.total_usd(), ptr_bank.API_CAP)
+    if not confirm:
+        raise OverCap("projection %s not confirmed: run %s-project, read it, then %s-judge" % (json.dumps(proj), label, label))
+    done = done_ids(out)
+    api = ptr_bank.api_client()
+    with open(out, "a") as fh:
+        for r in rows:
+            if r["id"] + "|" + r.get("model", "") in done:
+                continue
+            txt = api.complete(anthropic_client.JUDGE_MODEL, JUDGE_PROMPT % (r["ctx"], r["question"], r["answer"]), 200, label + "-judge", extra=anthropic_client.JUDGE_EXTRA)
+            m = re.search(r"\{.*\}", txt, re.S)
+            v = json.loads(m.group(0)).get("unsupported") if m else None
+            fh.write(json.dumps({"id": r["id"], "unsupported": v}) + "\n")
+            fh.flush()
+    return 0
+
+
+def a0_judge(confirm=False):
+    """The API judge over every A0 answer. Refuses unless the projection fits the remaining cap and the caller has seen it and confirmed."""
+    return _judge_rows(a0_rows(), os.path.join(RUN_DIR, "stage1-a0-judge.jsonl"), "a0", confirm)
+
+
+def a2_project():
+    p = a0_projection(a2_accepted_rows())
+    led = anthropic_client.Ledger(path=os.path.join(RUN_DIR, "api-ledger.jsonl"), cap_usd=ptr_bank.API_CAP)
+    p["spent_usd"], p["remaining_usd"] = round(led.total_usd(), 2), round(ptr_bank.API_CAP - led.total_usd(), 2)
+    print("A2 JUDGE PROJECTION", json.dumps(p, sort_keys=True))
+    return 0
+
+
+def a2_judge(confirm=False):
+    """The A0 judge over every accepted paraphrase, within the same cap and the same projection-first rule."""
+    return _judge_rows(a2_accepted_rows(), os.path.join(RUN_DIR, "stage1-a2-judge.jsonl"), "a2", confirm)
+
+
+ptr_prereg.freeze_code()  # the hashes of the code as loaded, read once, before anything runs
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
-    cmds = {"build-nq": build_nq, "pilot-run": run_pilot, "pilot-recheck": lambda: run_pilot(kind="pilot-recheck"), "pilot-verify": pilot_verify, "quants-snapshot": lambda: print("snapshot tags=%d" % len(snapshot_inventory()["tags"])), "quants-pull": pull_q6, "quants-verify": quants_verify,
+    cmds = {"build-nq": build_nq, "pilot-run": run_pilot, "pilot-recheck": lambda: run_pilot(kind="pilot-recheck"), "pilot-verify": pilot_verify, "stage1-run": stage1_campaign, "stage1b-run": stage1b_campaign, "stage1-report": stage1_report, "stage1-verify": stage1_verify, "a0-run": lambda: screen_campaign("a0"), "a2-run": lambda: screen_campaign("a2"), "a0-project": a0_project, "a0-judge": lambda: a0_judge(True), "a2-project": a2_project, "a2-judge": lambda: a2_judge(True), "nli-setup": nli_setup, "a3-run": a3_run, "quants-snapshot": lambda: print("snapshot tags=%d" % len(snapshot_inventory()["tags"])), "quants-pull": pull_q6, "quants-verify": quants_verify,
             "quants-delete": delete_pulled, "ops-audit": ops_audit, "public-verify": public_verify, "gbnf-run": run_parity, "gbnf-live": gbnf_live}
     sys.exit(cmds[a[0]]() or 0 if a and a[0] in cmds else 2)
