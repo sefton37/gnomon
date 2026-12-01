@@ -10,6 +10,8 @@ This module opens no socket and imports no network code.
 import json
 import re
 
+from . import skel_life
+
 ROUTES = ("memory_lookup", "memory_write", "forget", "crisis", "chat")
 ROLES = ("O", "S", "B", "F", "G", "H")
 MAX_IDS = 5
@@ -49,17 +51,29 @@ def schema_select(ids, multi=True):
     return {"anyOf": [{"enum": ["UNKNOWN"]}, {"type": "array", "items": {"enum": list(ids)}, "minItems": 1, "maxItems": MAX_IDS}]}
 
 
+# The GPU host sorts a schema's properties alphabetically, so the order in which a small model writes the slots is set by the key names. Measured on the calibration lives
+# only (qwen3-1.7b slots all right: subject first 0.13, predicates then subject then hint 0.21, hint first 0.26, predicates then hint then subject 0.36; qwen3.5-4b flat at 0.90 to 0.91),
+# the best order is predicates, hint, subject, and it is used for every model on both carriers. The letter prefixes make alphabetical order that order; parse_slots maps back.
+SLOT_ROLES = ("predicates", "hint", "subject")
+SLOT_KEYS = tuple("%s_%s" % ("abc"[i], r) for i, r in enumerate(SLOT_ROLES))
+SLOT_KEY = dict(zip(SLOT_ROLES, SLOT_KEYS))
+
+
 def schema_slots(preds):
-    return {"type": "object",
-            "properties": {"subject": {"enum": list(ROLES)},
-                           "predicates": {"type": "array", "items": {"enum": list(preds)}, "minItems": 1, "maxItems": 2},
-                           "hint": {"anyOf": [{"type": "null"}, {"type": "string", "maxLength": 40}]}},
-            "required": ["subject", "predicates", "hint"], "additionalProperties": False}
+    prop = {"subject": {"enum": list(ROLES)}, "predicates": {"type": "array", "items": {"enum": list(preds)}, "minItems": 1, "maxItems": 2},
+            "hint": {"anyOf": [{"type": "null"}, {"type": "string", "maxLength": 40}]}}
+    return {"type": "object", "properties": {SLOT_KEY[r]: prop[r] for r in SLOT_ROLES}, "required": list(SLOT_KEYS), "additionalProperties": False}
 
 
 def gbnf_slots(preds):
-    return ('root ::= "{\\"subject\\":\\"" role "\\",\\"predicates\\":[\\"" pred ("\\",\\"" pred)? "\\"],\\"hint\\":" hint "}"\n'
-            "role ::= %s\npred ::= %s\nhint ::= \"null\" | \"\\\"\" [A-Za-z0-9 ]{1,40} \"\\\"\"\n" % (_alt(ROLES), _alt(preds)))
+    pk, hk, sk = (SLOT_KEY[r] for r in SLOT_ROLES)
+    return ('root ::= "{\\"%s\\":[\\"" pred ("\\",\\"" pred)? "\\"],\\"%s\\":" hint ",\\"%s\\":\\"" role "\\"}"\n'
+            "role ::= %s\npred ::= %s\nhint ::= \"null\" | \"\\\"\" [A-Za-z0-9 ]{1,40} \"\\\"\"\n" % (pk, hk, sk, _alt(ROLES), _alt(preds)))
+
+
+def select_is_multi(pred):
+    """A single-valued predicate has at most one current answer, so its closed list takes one id or UNKNOWN; a multi-valued one takes up to five ids."""
+    return not skel_life.BY_NAME[pred]["single"]
 
 
 def new_ids(rng, texts, n):
@@ -108,20 +122,25 @@ def validate_selection(raw, ids):
 
 
 def parse_emission(carrier, raw, ids, multi=True):
-    """Normalise a carrier's raw output to the list of chosen ids. json: a JSON value that the schema accepts (the string UNKNOWN or
-    an array of one to five listed ids; with multi=False a bare listed id); gbnf: the comma string."""
+    """Normalise a carrier's raw output to the list of chosen ids, exactly as strict as the schema asked for.
+    multi=True: the JSON value is the string UNKNOWN or an array of one to five listed ids. multi=False: the JSON value is a listed id or UNKNOWN as a bare string
+    and an array is off-schema. gbnf: the comma string (multi=False allows one id only)."""
     if carrier == "gbnf":
+        if not multi and "," in raw:
+            raise OffGrammar("one id only")  # checked on the raw string: "ab12,ab12" is not one id
         return validate_selection(raw, ids)
     try:
         v = json.loads(raw)
     except (TypeError, ValueError):
         raise OffGrammar("not json")
     if isinstance(v, str):
-        if v == "UNKNOWN" or (not multi and v in ids):
-            return validate_selection(v, ids)
-        raise OffGrammar("bare string is not in the schema")
-    if isinstance(v, list) and 1 <= len(v) <= MAX_IDS and all(isinstance(x, str) and x in ids for x in v):
-        seen = []  # exactly the schema: one listed id per element, never split on commas
+        if v == "UNKNOWN":
+            return []
+        if not multi and v in ids:
+            return [v]
+        raise OffGrammar("a bare string is not in this schema")
+    if multi and isinstance(v, list) and 1 <= len(v) <= MAX_IDS and all(isinstance(x, str) and x in ids for x in v):
+        seen = []  # one listed id per element, never split on commas
         for x in v:
             if x not in seen:
                 seen.append(x)
@@ -148,7 +167,7 @@ def parse_slots(raw, preds):
         raise OffGrammar("slots not json")
     if not schema_valid(schema_slots(preds), v):
         raise OffGrammar("slots off schema")
-    return v
+    return {r: v[SLOT_KEY[r]] for r in ("subject", "predicates", "hint")}
 
 
 # ---- JSON-schema subset validator -------------------------------------------------------------------------------------

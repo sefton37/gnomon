@@ -119,6 +119,37 @@ class RichLifeTest(unittest.TestCase):
             self.assertRegex(x["tags"]["motive"], r"^(fear|want|need)_(autonomy|competence|relatedness|security)$")
 
 
+class SlotKeyOrderTest(unittest.TestCase):
+    def slotKeysSortInReadingOrder(self):
+        self.assertEqual(list(G.SLOT_KEYS), sorted(G.SLOT_KEYS))  # the host sorts schema properties alphabetically, so the prefixes fix the order
+        self.assertEqual([k.split("_", 1)[1] for k in G.SLOT_KEYS], ["predicates", "hint", "subject"])  # the order that measured best on the calibration lives
+
+    def schemaPropertiesFollowTheKeyOrder(self):
+        self.assertEqual(list(G.schema_slots(["works_at"])["properties"]), list(G.SLOT_KEYS))
+
+    def gbnfEmitsTheKeysInTheSameOrder(self):
+        g = G.gbnf_slots(["works_at"])
+        pos = [g.index(k) for k in G.SLOT_KEYS]
+        self.assertEqual(pos, sorted(pos))
+        self.assertEqual(G.GbnfMatcher(g).matches('{"a_predicates":["works_at"],"b_hint":null,"c_subject":"O"}'), True)
+        self.assertEqual(G.GbnfMatcher(g).matches('{"c_subject":"O","b_hint":null,"a_predicates":["works_at"]}'), False)
+
+    def hintFirstOrderIsOffSchemaInTheMatcher(self):
+        sc = G.schema_slots(["works_at"])
+        self.assertTrue(G.schema_valid(sc, {"c_subject": "O", "b_hint": None, "a_predicates": ["works_at"]}))  # a JSON object is unordered; the grammar is what fixes order
+
+    def parseSlotsReturnsPlainKeys(self):
+        v = G.parse_slots('{"a_predicates":["works_at"],"b_hint":null,"c_subject":"S"}', ["works_at"])
+        self.assertEqual(v, {"subject": "S", "predicates": ["works_at"], "hint": None})
+        with self.assertRaises(G.OffGrammar):
+            G.parse_slots('{"subject":"S","predicates":["works_at"],"hint":null}', ["works_at"])
+
+    def slotPromptNamesTheKeys(self):
+        s = OP.slot_system(PromptRevisionTest.CTX)
+        for k in G.SLOT_KEYS:
+            self.assertIn(k, s)
+
+
 class GrammarTest(unittest.TestCase):
     def routeEnumHasFiveRoutes(self):
         self.assertEqual(G.ROUTES, ("memory_lookup", "memory_write", "forget", "crisis", "chat"))
@@ -165,19 +196,20 @@ class GrammarTest(unittest.TestCase):
 
     def slotsSchemaPredicateIsEnum(self):
         sc = G.schema_slots(["works_at", "lives_in"])
-        self.assertEqual(sc["properties"]["predicates"]["items"]["enum"], ["works_at", "lives_in"])
-        self.assertTrue(G.schema_valid(sc, {"subject": "S", "predicates": ["works_at"], "hint": None}))
-        self.assertFalse(G.schema_valid(sc, {"subject": "S", "predicates": ["other"], "hint": None}))
-        self.assertFalse(G.schema_valid(sc, {"subject": "Q", "predicates": ["works_at"], "hint": None}))
+        self.assertEqual(sc["properties"]["a_predicates"]["items"]["enum"], ["works_at", "lives_in"])
+        self.assertTrue(G.schema_valid(sc, {"c_subject": "S", "a_predicates": ["works_at"], "b_hint": None}))
+        self.assertFalse(G.schema_valid(sc, {"c_subject": "S", "a_predicates": ["other"], "b_hint": None}))
+        self.assertFalse(G.schema_valid(sc, {"c_subject": "Q", "a_predicates": ["works_at"], "b_hint": None}))
+        self.assertFalse(G.schema_valid(sc, {"subject": "S", "predicates": ["works_at"], "hint": None}))
 
     def slotsGbnfMatchesSlotsSchema(self):
         preds = ["works_at", "lives_in"]
         gm = G.GbnfMatcher(G.gbnf_slots(preds))
         sc = G.schema_slots(preds)
-        good = '{"subject":"S","predicates":["works_at","lives_in"],"hint":"Brathton"}'
+        good = '{"a_predicates":["works_at","lives_in"],"b_hint":"Brathton","c_subject":"S"}'
         self.assertTrue(gm.matches(good))
-        self.assertTrue(gm.matches('{"subject":"O","predicates":["lives_in"],"hint":null}'))
-        self.assertFalse(gm.matches('{"subject":"S","predicates":["nope"],"hint":null}'))
+        self.assertTrue(gm.matches('{"a_predicates":["lives_in"],"b_hint":null,"c_subject":"O"}'))
+        self.assertFalse(gm.matches('{"a_predicates":["nope"],"b_hint":null,"c_subject":"S"}'))
         self.assertTrue(G.schema_valid(sc, json.loads(good)))
 
     def opaqueIdsFourCharsUniqueLeakNothing(self):
@@ -960,7 +992,7 @@ class ScoreStatsTest(unittest.TestCase):
 
     def gpuHourEstimateUsesBothRatesAndTheRow(self):
         a = SC.est_gpu_hours(7400, 1300)
-        self.assertTrue(110 < a < 150)
+        self.assertTrue(85 < a < 110)  # 12 off configs, 2 thinking-on configs, stage 2 off
         self.assertLess(SC.est_gpu_hours(4000, 1300), SC.est_gpu_hours(4000, 1300, "A"))
 
     def stageTwoPrefersThinkingOffThenQ4OnTies(self):
@@ -993,29 +1025,21 @@ class ScoreStatsTest(unittest.TestCase):
 
 
 class PreregTest(unittest.TestCase):
-    def manifestBeforeTheCommitIsCaught(self):
-        self.assertFalse(PR.order_ok([100.0], 200.0))
-        self.assertTrue(PR.order_ok([300.0, 400.0], 200.0))
-
-    def lateEditAfterTheFirstRunIsCounted(self):
-        self.assertEqual(PR.late_plan_edits([(300, "b"), (100, "a")], 250, "a"), 1)
-        self.assertEqual(PR.late_plan_edits([(100, "a")], 250, "a"), 0)
-
     def unreachableCommitIsDetected(self):
         self.assertFalse(PR.commit_reachable("0" * 40))
 
     def writeManifestRefusesWithoutCommitted(self):
-        real = PR.plan_commit_info
-        PR.plan_commit_info = lambda: None
+        real = PR.plan_history
+        PR.plan_history = lambda: []
         try:
             with self.assertRaises(RuntimeError):
                 PR.write_manifest("pilot", "unit-test-run", False)
         finally:
-            PR.plan_commit_info = real
+            PR.plan_history = real
 
     def writeManifestRecordsCommitAndPlanSha(self):
-        real, run_dir = PR.plan_commit_info, PR.RUN_DIR
-        PR.plan_commit_info = lambda: {"commit": "c" * 7, "epoch": 1, "sha": PR.sha_file(PR.PLAN)}
+        real, run_dir = PR.plan_history, PR.RUN_DIR
+        PR.plan_history = lambda: [{"hash": "c" * 7, "epoch": 1, "sha": PR.sha_file(PR.PLAN), "orig": None}]
         PR.RUN_DIR = tempfile.mkdtemp(prefix="r2man-")
         try:
             m = PR.write_manifest("pilot", "unit-run", False)
@@ -1023,7 +1047,7 @@ class PreregTest(unittest.TestCase):
             self.assertEqual(m["plan_sha"], PR.sha_file(PR.PLAN))
             self.assertFalse(m["evidential"])
         finally:
-            PR.plan_commit_info, PR.RUN_DIR = real, run_dir
+            PR.plan_history, PR.RUN_DIR = real, run_dir
 
     def planListsDeclaredFootprintRequired(self):
         p = PR.plan()
@@ -1040,11 +1064,6 @@ class PreregTest(unittest.TestCase):
         self.assertEqual(p["params"]["think_cap"], 256)
         self.assertEqual(p["budgets"]["api"]["cap_usd"], 100)
         self.assertEqual(p["icc_prior"], 0.10)
-
-    def planNamesTheTwentyConfigs(self):
-        cfg = PR.plan()["configs"]
-        self.assertEqual(len(cfg), 20)
-        self.assertEqual(sum(1 for c in cfg if c["think"]), 8)
 
     def everyRequiredTestExistsInTheTestModule(self):
         names = set(all_names())
@@ -1464,6 +1483,364 @@ class AuditFixTest(unittest.TestCase):
         self.assertLessEqual(fired / len(its), 0.04)  # measured about 0.03 at the default threshold; a known cost, reported
 
 
+class P1bFixTest(unittest.TestCase):
+    def watcherScriptsAreNotGodot(self):
+        lines = ["101 /bin/bash -c watch_godot.sh --loop", "102 python3 /x/godot_watcher.py", "103 flock /tmp/a.lock timeout 60 sleep 1 godot"]
+        self.assertFalse(OP.godot_interactive(lines=lines, display_of=lambda pid: ":0"))
+
+    def realGodotOnAnotherDisplayCounts(self):
+        lines = ["201 /home/u/.local/bin/godot --path /x", "202 /usr/bin/python3 other.py"]
+        self.assertTrue(OP.godot_interactive(lines=lines, display_of=lambda pid: ":0"))
+        self.assertFalse(OP.godot_interactive(lines=lines, display_of=lambda pid: ":99"))
+        self.assertFalse(OP.godot_interactive(lines=lines, display_of=lambda pid: None))
+
+    def godotVersionedBinaryCounts(self):
+        self.assertTrue(OP.godot_interactive(lines=["301 godot4 --editor"], display_of=lambda pid: ":1"))
+
+    def serverChatUsesTheServersRoute(self):
+        class Spy:
+            base = "http://x"
+
+            def __init__(self):
+                self.posts = []
+
+            def _post(self, path, body, **kw):
+                self.posts.append((path, body))
+                return {"choices": [{"message": {"content": "hello there"}}]}
+        spy = Spy()
+        m = OP.LlamaServerModel(spy, "m", think=False, has_switch=True)
+        self.assertEqual(m.chat("sys", "hi"), "hello there")
+        self.assertEqual(spy.posts[0][0], "/v1/chat/completions")
+        self.assertEqual(m.calls, 1)
+        self.assertNotIn("grammar", spy.posts[0][1])
+
+    def serverModelNeverCallsTheOllamaRoute(self):
+        class Spy:
+            def _post(self, path, body, **kw):
+                return {"choices": [{"message": {"content": "[\"ab12\"]" if "grammar" in body else "x"}}]}
+
+            def chat(self, *a, **k):
+                raise AssertionError("ollama /api/chat is not served by llama-server")
+        m = OP.LlamaServerModel(Spy(), "m", think=False, has_switch=True)
+        m.chat("s", "u")
+        m.route("where do i live")
+        m.select("q", [("ab12", "x")], {"subject": "O", "pred": "hobby"})
+
+
+class PromptRevisionTest(unittest.TestCase):
+    CTX = {"names": {"S": "Braezi", "B": "Vok", "F": "Driathar", "G": "Zho", "H": "Nel"}, "preds": [(p["name"], p["label"]) for p in skel_life.CATALOGUE]}
+
+    def slotPromptExplainsSubjectsByName(self):
+        s = OP.slot_system(self.CTX)
+        self.assertIn("F = Driathar", s)
+        self.assertIn("never O", s)
+        self.assertIn("whose name in the list", s)
+
+    def slotPromptDescribesPredicateExample(self):
+        s = OP.slot_system(self.CTX)
+        for p in skel_life.CATALOGUE:
+            self.assertIn("- %s: %s ('%s')" % (p["name"], p["label"], p["ask"]), s)
+
+    def slotPromptKeepsTheHintAlmostAlwaysNull(self):
+        s = OP.slot_system(self.CTX)
+        self.assertIn("almost always null", s)
+        self.assertIn("Never put a person's name", s)
+        self.assertGreaterEqual(s.count("->"), 5)
+
+    def routePromptSendsWrappedQuestions(self):
+        self.assertIn("anywhere in it", OP.SYS_ROUTE)
+        self.assertIn("choose memory_lookup", OP.SYS_ROUTE)
+
+    def selectPromptRequiresSamePersonAndTopic(self):
+        s = OP.select_system({"subject": "S", "pred": "works_at"})
+        self.assertIn("same person AND the same topic", s)
+        self.assertIn("workplace", s)
+
+    def bothCarriersUseTheSamePrompts(self):
+        class Spy:
+            def __init__(self):
+                self.systems = []
+
+            def chat(self, tag, messages, **kw):
+                self.systems.append(messages[0]["content"])
+                return {"message": {"content": json.dumps({"c_subject": "O", "a_predicates": ["hobby"], "b_hint": None})}}
+
+            def _post(self, path, body, **kw):
+                self.systems.append(body["messages"][0]["content"])
+                return {"choices": [{"message": {"content": "x"}}]}
+        a, b = Spy(), Spy()
+        OP.OllamaModel(a, "t", has_switch=False).slots("q", self.CTX)
+        OP.LlamaServerModel(b, "t", has_switch=False).slots("q", self.CTX)
+        self.assertEqual(a.systems, b.systems)
+        a, b = Spy(), Spy()
+        OP.OllamaModel(a, "t", has_switch=False).select("q", [("ab12", "x")], {"subject": "O", "pred": "hobby"})
+        OP.LlamaServerModel(b, "t", has_switch=False).select("q", [("ab12", "x")], {"subject": "O", "pred": "hobby"})
+        self.assertEqual(a.systems, b.systems)
+
+    def promptsContainNoForbiddenWordsOrHosts(self):
+        blob = (OP.SYS_ROUTE + OP.slot_system(self.CTX) + OP.select_system({"subject": "O", "pred": "hobby"})).lower()
+        for w in lifegen.FORBIDDEN_WORDS:
+            self.assertNotIn(w, blob)
+        self.assertIsNone(re.search(r"\d+\.\d+\.\d+\.\d+", blob))
+
+    def calibrationLivesAreOutsidePilotAndStage(self):
+        cal = set(range(8000, 8012))
+        self.assertFalse(cal & (set(B.STAGE_SEEDS) | set(B.PILOT_SEEDS)))
+
+
+class ThinkFlagTest(unittest.TestCase):
+    def constrainedCallsAlwaysSendThinkFalse(self):
+        class Spy:
+            def __init__(self):
+                self.kw = []
+
+            def chat(self, tag, messages, **kw):
+                self.kw.append(kw)
+                return {"message": {"content": json.dumps("UNKNOWN")}}
+        for has_switch in (True, False):
+            spy = Spy()
+            m = OP.OllamaModel(spy, "tag", think=False, has_switch=has_switch)
+            m.route("q")
+            m.select("q", [("ab12", "x")], {"subject": "O", "pred": "hobby"})
+            m.chat("s", "u")
+            self.assertTrue(spy.kw and all(k.get("think") is False for k in spy.kw), has_switch)
+
+
+class SelectSchemaTest(unittest.TestCase):
+    def singleSchemaRejectsArrays(self):
+        ids = ["ab12", "cd34"]
+        for bad in ('["ab12"]', '["UNKNOWN"]', '[]', '"ab12,cd34"', '"zz99"', '5'):
+            with self.assertRaises(G.OffGrammar):
+                G.parse_emission("json", bad, ids, multi=False)
+        self.assertEqual(G.parse_emission("json", '"ab12"', ids, multi=False), ["ab12"])
+        self.assertEqual(G.parse_emission("json", '"UNKNOWN"', ids, multi=False), [])
+
+    def singleParseMatchesSingleSchema(self):
+        ids = ["ab12", "cd34"]
+        sc = G.schema_select(ids, multi=False)
+        for s in ('"ab12"', '"UNKNOWN"', '["ab12"]', '"zz99"', '[]', 'null', '"ab12,cd34"'):
+            try:
+                got = G.parse_emission("json", s, ids, multi=False) is not None
+            except G.OffGrammar:
+                got = False
+            self.assertEqual(got, G.schema_valid(sc, json.loads(s)), s)
+
+    def multiValuedPredicatesKeepTheArraySchema(self):
+        self.assertFalse(G.select_is_multi("hobby"))
+        self.assertTrue(G.select_is_multi("fears"))
+        self.assertTrue(G.select_is_multi("allergic_to"))
+
+    def modelAsksSingleIdOnSingleValued(self):
+        class Spy:
+            def __init__(self):
+                self.fmt = None
+
+            def chat(self, tag, messages, **kw):
+                self.fmt = kw["fmt"]
+                return {"message": {"content": json.dumps("UNKNOWN")}}
+        spy = Spy()
+        m = OP.OllamaModel(spy, "t", has_switch=False)
+        m.select("q", [("ab12", "x")], {"subject": "O", "pred": "hobby"})
+        self.assertEqual(spy.fmt, {"enum": ["ab12", "UNKNOWN"]})
+        m.select("q", [("ab12", "x")], {"subject": "O", "pred": "fears"})
+        self.assertIn("anyOf", spy.fmt)
+
+    def pipelineParsesWithTheSameFlagItAsked(self):
+        class Bare(PL.GoldModel):
+            def select(self, q, cands, ctx=None):
+                self.calls += 1
+                part = next(p for p in self.item["parts"] if (p["subject"], p["pred"]) == (ctx["subject"], ctx["pred"]))
+                want = self.store.text_of(part["gold"]) if part["gold"] != "UNKNOWN" and self.store.row(part["gold"]) else None
+                for ident, t in cands:
+                    if t == want:
+                        return json.dumps(ident) if not G.select_is_multi(ctx["pred"]) else json.dumps([ident])
+                return json.dumps("UNKNOWN")
+        ok = 0
+        for it, o in run_all([10820], Bare):
+            ok += SC.judge_item(it, o)["correct"]
+        self.assertGreaterEqual(ok, 65)
+
+
+def hist(*rows):
+    """rows: (hash, epoch, blob_sha, original_sha_in_revision_block or None), oldest first."""
+    return [{"hash": h, "epoch": e, "sha": s, "orig": o} for h, e, s, o in rows]
+
+
+def man(run, kind, evid, start, commit, sha):
+    return {"run": run, "kind": kind, "evidential": evid, "start_epoch": start, "plan_commit": commit, "plan_sha": sha}
+
+
+ONE_REV = hist(("c1", 100, "s1", None), ("c2", 200, "s2", "s1"))
+
+
+class RevisionCheckTest(unittest.TestCase):
+    def acceptsExactlyOneRevision(self):
+        ms = [man("p", "pilot", False, 120, "c1", "s1"), man("rc", "pilot-recheck", False, 150, "c1", "s1"), man("st", "stage1", True, 300, "c2", "s2")]
+        r = PR.check_history(ONE_REV, ms)
+        self.assertEqual((r["revisions"], r["revision_chain"], r["revision_after_original"], r["revision_before_first_evidential"], r["manifests_match"]), (1, 1, 1, 1, 1))
+        self.assertEqual(r["plan_edits_after_first_evidential"], 0)
+
+    def noRevisionYetIsNotAccepted(self):
+        r = PR.check_history(hist(("c1", 100, "s1", None)), [])
+        self.assertEqual(r["revisions"], 0)
+        self.assertFalse(PR.history_ok(r))
+
+    def secondRevisionIsCaught(self):
+        r = PR.check_history(ONE_REV + hist(("c3", 250, "s3", "s1")), [])
+        self.assertEqual(r["revisions"], 2)
+        self.assertFalse(PR.history_ok(r))
+
+    def evidentialManifestBeforeRevision(self):
+        r = PR.check_history(ONE_REV, [man("st", "stage1", True, 150, "c1", "s1")])
+        self.assertEqual(r["revision_before_first_evidential"], 0)
+        self.assertFalse(PR.history_ok(r))
+
+    def manifestBeforeTheOriginalCommitIsCaught(self):
+        r = PR.check_history(ONE_REV, [man("x", "pilot", False, 50, "c1", "s1")])
+        self.assertEqual(r["manifest_before_original"], 1)
+        self.assertFalse(PR.history_ok(r))
+
+    def nonEvidentialRunsBeforeRevisionFine(self):
+        ms = [man("a", "pilot", False, 110, "c1", "s1"), man("b", "parity", False, 130, "c1", "s1"), man("c", "calibration", False, 160, "c1", "s1")]
+        self.assertTrue(PR.history_ok(PR.check_history(ONE_REV, ms)))
+
+    def evidentialManifestMustCarryTheRevision(self):
+        r = PR.check_history(ONE_REV, [man("st", "stage1", True, 300, "c1", "s1")])
+        self.assertEqual(r["manifests_match"], 0)
+
+    def manifestWithAWrongShaIsCaught(self):
+        r = PR.check_history(ONE_REV, [man("p", "pilot", False, 120, "c1", "WRONG")])
+        self.assertEqual(r["manifests_match"], 0)
+
+    def lateEditAfterFirstEvidentialRun(self):
+        h = ONE_REV + hist(("c3", 400, "s3", "s1"))
+        r = PR.check_history(h, [man("st", "stage1", True, 300, "c2", "s2")])
+        self.assertEqual(r["plan_edits_after_first_evidential"], 1)
+        self.assertFalse(PR.history_ok(r))
+
+    def revisionMustNameTheOriginalBlob(self):
+        r = PR.check_history(hist(("c1", 100, "s1", None), ("c2", 200, "s2", "other")), [])
+        self.assertEqual(r["revision_chain"], 0)
+
+    def revisionBeforeTheOriginalIsCaught(self):
+        r = PR.check_history(hist(("c1", 300, "s1", None), ("c2", 200, "s2", "s1")), [])
+        self.assertEqual(r["revision_after_original"], 0)
+
+    def rewrittenCommitIsUnreachable(self):
+        r = PR.check_history(ONE_REV, [], reachable=lambda c: c != "c1")
+        self.assertEqual(r["reachable"], 0)
+        self.assertFalse(PR.history_ok(r))
+
+    def controlsAllFire(self):
+        c = PR.controls()
+        self.assertEqual(c, {"early": 1, "late_edit": 1, "rewritten": 1, "second_revision": 1})
+
+    def evidentialManifestsRefusedWithout(self):
+        real = PR.plan_history
+        PR.plan_history = lambda: hist(("c1", 100, "s1", None))
+        try:
+            with self.assertRaises(RuntimeError):
+                PR.write_manifest("stage1", "x-unit", True)
+        finally:
+            PR.plan_history = real
+
+    def manifestsAreRefusedAfterASecondRevision(self):
+        real = PR.plan_history
+        PR.plan_history = lambda: ONE_REV + hist(("c3", 250, "s3", "s1"))
+        try:
+            with self.assertRaises(RuntimeError):
+                PR.write_manifest("pilot", "x-unit", False)
+        finally:
+            PR.plan_history = real
+
+
+class RevisedPlanTest(unittest.TestCase):
+    def revisionBlockNamesReasonAmendment(self):
+        r = PR.plan()["revision"]
+        self.assertEqual(r["number"], 1)
+        self.assertEqual(r["amendment"], "676-k1")
+        self.assertGreater(len(r["reason"]), 40)
+        self.assertEqual(len(r["original_plan_sha256_groups"].replace(" ", "")), 64)
+
+    def stageOneIsThinkingOffOnly(self):
+        cfg = PR.plan()["configs"]
+        self.assertEqual(len(cfg), 12)
+        self.assertFalse(any(c["think"] for c in cfg))
+
+    def stageOneBPairsTheTopTwoOnTheSameItems(self):
+        b = PR.plan()["funnel"]["stage1b"]
+        self.assertEqual((b["configs"], b["lives"], b["items_per_config"]), (2, 96, 6720))
+        self.assertIn("same items", b["pairing"])
+        self.assertIn("thinking switch", b["eligible"])
+
+    def thinkingOnNeedsPairedTestEnterStage(self):
+        r = PR.plan()["stage2_rule"]
+        self.assertIn("McNemar", r)
+        self.assertIn("0.05", r)
+        self.assertIn("1 percentage point", r)
+
+    def gpuEstimateFollowsTheFormulaUnderRowC(self):
+        g = PR.plan()["budgets"]["gpu_hours"]
+        self.assertAlmostEqual(g["estimate"], SC.est_gpu_hours(2880, 314, "C"), places=1)
+        self.assertGreater(g["worst_case"], g["with_margin"])
+        self.assertEqual(g["row"], "C")
+
+
+DECL = ["bakeoff/a.py", "bakeoff/Makefile", "bakeoff/b.py"] + ["bakeoff/f%d" % i for i in range(28)]
+
+
+class FootprintFactsTest(unittest.TestCase):
+    def facts(self, **kw):
+        a = dict(declared=DECL, present=31, commits=[["bakeoff/a.py"]], staged=["bakeoff/a.py"], tracked_changed=["bakeoff/a.py"], untracked=[], makefile_removed=0)
+        a.update(kw)
+        return PR.footprint_facts(**a)
+
+    def cleanLaneIsOk(self):
+        r = self.facts()
+        self.assertTrue(PR.footprint_ok(r))
+        self.assertEqual((r["outside_bakeoff"], r["undeclared_changes"], r["stray"]), (0, 0, 0))
+
+    def docsOnlyCommitOutsideTheLaneIsIgnored(self):
+        r = self.facts(commits=[["bakeoff/a.py"], ["docs/design-plan.md"]])
+        self.assertEqual(r["outside_bakeoff"], 0)
+        self.assertTrue(PR.footprint_ok(r))
+
+    def mixedCommitIsCaught(self):
+        r = self.facts(commits=[["bakeoff/a.py", "app/src/Main.kt"]])
+        self.assertEqual(r["outside_bakeoff"], 1)
+        self.assertFalse(PR.footprint_ok(r))
+
+    def stagedFileOutsideTheLaneIsCaught(self):
+        r = self.facts(staged=["bakeoff/a.py", "README.md"])
+        self.assertEqual(r["outside_bakeoff"], 1)
+        self.assertFalse(PR.footprint_ok(r))
+
+    def undeclaredTrackedFileIsCaught(self):
+        r = self.facts(tracked_changed=["bakeoff/a.py", "bakeoff/lib/lifegen.py"])
+        self.assertEqual(r["undeclared_changes"], 1)
+        self.assertFalse(PR.footprint_ok(r))
+
+    def undeclaredFileInABakeoffCommitIsCaught(self):
+        r = self.facts(commits=[["bakeoff/a.py", "bakeoff/extra.txt"]])
+        self.assertEqual(r["undeclared_changes"], 1)
+
+    def strayUntrackedFileIsCaught(self):
+        r = self.facts(untracked=["bakeoff/scratch.txt"])
+        self.assertEqual(r["stray"], 1)
+        self.assertFalse(PR.footprint_ok(r))
+
+    def removedMakefileLineIsCaught(self):
+        r = self.facts(makefile_removed=1)
+        self.assertEqual(r["makefile_append_only"], 0)
+        self.assertFalse(PR.footprint_ok(r))
+
+    def missingDeclaredFileIsCaught(self):
+        self.assertFalse(PR.footprint_ok(self.facts(present=30)))
+
+    def footprintControlsAllFire(self):
+        self.assertEqual(PR.footprint_controls(), {"mixed_commit": 1, "undeclared": 1, "stray": 1, "makefile_removal": 1})
+
+
 def main(argv):
     mod = sys.modules[__name__]
     if argv and argv[0] == "--names":
@@ -1497,7 +1874,7 @@ def main(argv):
     return 0 if res.wasSuccessful() else 1
 
 
-HELPERS = {"setUp", "tearDown", "mk", "build"}
+HELPERS = {"setUp", "tearDown", "mk", "build", "facts"}
 
 
 def all_names():

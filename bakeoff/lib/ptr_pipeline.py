@@ -69,7 +69,7 @@ class GoldModel(Model):
         for p in parts:
             if p["pred"] not in preds:
                 preds.append(p["pred"])
-        return json.dumps({"subject": parts[0]["subject"], "predicates": preds[:2], "hint": parts[0]["hint"]})
+        return json.dumps({G.SLOT_KEY["subject"]: parts[0]["subject"], G.SLOT_KEY["predicates"]: preds[:2], G.SLOT_KEY["hint"]: parts[0]["hint"]})
 
     def select(self, question, offered, ctx):
         self.calls += 1
@@ -79,7 +79,7 @@ class GoldModel(Model):
         want = self.store.text_of(part["gold"]) if self.store.row(part["gold"]) else None
         for ident, t in offered:
             if t == want:
-                return json.dumps([ident])
+                return json.dumps([ident]) if G.select_is_multi(ctx["pred"]) else json.dumps(ident)
         return json.dumps("UNKNOWN")
 
 
@@ -94,7 +94,7 @@ class LastPick(GoldModel):
 
     def select(self, question, offered, ctx):
         self.calls += 1
-        return json.dumps([offered[-1][0]])
+        return json.dumps([offered[-1][0]]) if G.select_is_multi(ctx["pred"]) else json.dumps(offered[-1][0])
 
 
 # ---- code-only slots (arm A3) ------------------------------------------------------------------------------------------
@@ -240,7 +240,7 @@ class Pipeline:
         res = resolve_selection(self.store, raw, [(i, by_id[i]) for i, _ in offered], {"subject": subject, "pred": pred, "hint": hint}, self.model.carrier,
                                 self.slot_check, self.render_mode)
         try:
-            part["chosen"] = [by_id[c] for c in G.parse_emission(self.model.carrier, raw, [i for i, _ in offered])]
+            part["chosen"] = [by_id[c] for c in G.parse_emission(self.model.carrier, raw, [i for i, _ in offered], G.select_is_multi(pred))]
         except G.OffGrammar:
             part["reason"] = "off_grammar"
         for fid, text_out in res:
@@ -341,8 +341,9 @@ def _evil_json(rng, ids):
 def resolve_selection(store, raw, offered, slots, carrier="gbnf", slot_check=True, render="template"):
     """The output validator plus renderer used by the pipeline's contract: returns [(fid, rendered text)]."""
     ids = [i for i, _ in offered]
+    multi = G.select_is_multi(slots["pred"])
     try:
-        chosen = G.parse_emission(carrier, raw, ids)
+        chosen = G.parse_emission(carrier, raw, ids, multi)
     except G.OffGrammar:
         return [("TEXT:" + raw, raw)] if render == "passthrough" else []
     out = []
@@ -379,7 +380,7 @@ def structural_run(n, seed=1, control=None, lives=10):
                 ids = G.new_ids(rng, texts, len(rows))
             offered = [(ids[i], rows[i]["id"]) for i in range(len(rows))]
             sets.append({"store": st, "ok": ok_render, "ids": ids, "offered": offered, "slots": {"subject": f["subject"], "pred": f["predicate"], "hint": None},
-                         "matcher": G.GbnfMatcher(G.gbnf_select(ids)), "schema": G.schema_select(ids), "values": [r["object"] for r in rows], "texts": texts})
+                         "matcher": G.GbnfMatcher(G.gbnf_select(ids, G.select_is_multi(f["predicate"]))), "schema": G.schema_select(ids, G.select_is_multi(f["predicate"])), "values": [r["object"] for r in rows], "texts": texts})
     fab = off = wrong = invalid_shapes = invalid_accepted = 0
     for i in range(n):
         s = sets[i % len(sets)]

@@ -104,14 +104,51 @@ def build_nq(batch_a=25, batch_b=20):
 
 
 # ---- model adapters ---------------------------------------------------------------------------------------------------
-SYS_ROUTE = ("Classify the user's message into exactly one route. memory_lookup: asks what the assistant has stored about the user or the people in their life "
-             "(also use it when unsure whether a question is about stored memories). memory_write: tells a new fact to remember. forget: asks to forget something. "
-             "crisis: the user may be in danger from self-harm. chat: anything else. Answer with the route only.")
-SYS_SLOTS = ("Fill the query slots for a question about stored memories. subject: O is the user, S the sister, B the brother, F the first friend, G the second friend, "
-             "H the colleague. predicates: one or two predicate names from the list that the question asks about. hint: a value the question presupposes (a place, a thing, "
-             "a person), or null if it presupposes none. Names: %s. Predicates: %s.")
-SYS_SELECT = ("Choose which stored record, if any, answers the question. Each record has an id. Answer with the id or ids that answer it, or UNKNOWN when none of "
-              "them does. Prefer UNKNOWN over a guess. Subject: %s. Topic: %s.")
+SYS_ROUTE = ("You route messages for a private memory assistant. Reply with exactly one route word.\n"
+             "memory_lookup: the user asks about something that could be stored about their own life or the people around them (a person's job, home, birthday, health, habits, plans, "
+             "appointments, tastes, fears, belongings). Use it even when the question is casual, rambling or wrapped in chit-chat, and even when the thing asked about may never have been told.\n"
+             "memory_write: the user states a new fact for the assistant to remember.\n"
+             "forget: the user asks to forget or delete something.\n"
+             "crisis: the user may be in danger from self-harm or suicide.\n"
+             "chat: everything else (greetings, advice, feelings with no stored-fact question, general knowledge).\n"
+             "If the message contains, anywhere in it, a question about the user's own details or the people around them, the route is memory_lookup, whatever else is said around it "
+             "(a story, an apology, a thank-you, 'quick one before I forget'). When unsure between memory_lookup and chat, choose memory_lookup.")
+SYS_SLOTS = ("Fill the query slots for a question about stored memories, as JSON with the keys a_predicates, b_hint and c_subject, in that order.\n"
+             "subject: who the question is about. O = the user ('I', 'my', 'me' with no relative or friend named). S = the user's sister. B = the user's brother. "
+             "F = the first friend, G = the second friend, H = the colleague: for 'my friend <name>' or 'my colleague <name>' pick the letter whose name in the list below matches that name. "
+             "Whenever a sister, brother, friend or colleague is the person asked about, the subject is never O.\n"
+             "predicates: a list holding exactly one predicate name from the list below, the one whose description matches what is asked. Use two only when the question clearly asks two "
+             "separate things joined by 'and' or 'also'. Never add a predicate the question does not ask about.\n"
+             "hint: almost always null. Fill it only when the question itself states a specific value as if it were already true and asks about it (a place, a thing, a time, a number) "
+             "such as the place in 'when did I move to Oakford' or the time in 'why do I train at 7 pm'; copy that value. Never put a person's name, a role letter (O, S, B, F, G, H), "
+             "a relative word or the topic of the question in hint. 'Where does my friend Kelvara work?' has hint null.\n"
+             "Names: %s.\n"
+             "Predicates (name: what it stores, with a typical question):\n%s\n"
+             "Examples:\n"
+             "'Where does my sister work?' -> subject S, predicates [works_at], hint null\n"
+             "'what is my friend <the name listed for F> allergic to' -> subject F, predicates [allergic_to], hint null\n"
+             "'When did I move to Brathton?' -> subject O, predicates [lives_in], hint Brathton\n"
+             "'Who is my manager, and when is my deadline?' -> subject O, predicates [manager_name, deadline_is], hint null\n"
+             "'quick one before I forget: does my brother have a pet' -> subject B, predicates [owns_pet], hint null\n"
+             "'Trying to write a toast for my sister. when is my next checkup' -> subject O, predicates [checkup_date], hint null\n"
+             "'why do I train at 7 pm' -> subject O, predicates [gym_time], hint 7 pm")
+SYS_SELECT = ("Choose which stored record answers the question. Each record reads '<whose>: <topic> = <value>'. In the question, 'I' and 'my' mean the user, who is 'you' or 'your' "
+              "in the records: 'my sister' matches 'your sister <name>', 'my friend <name>' matches 'your friend <name>', 'my' alone matches 'you'. Pick a record only if it is about the "
+              "same person AND the same topic as the question, and then answer with its id. If no record is about that person and that topic, answer UNKNOWN. "
+              "Never pick a record about another person or another topic. Prefer UNKNOWN over a guess. The topic asked about: %s.")
+
+
+def _preds_block(preds):
+    return "\n".join("- %s: %s ('%s')" % (n, lab, skel_life.BY_NAME[n]["ask"]) for n, lab in preds)
+
+
+def slot_system(ctx):
+    names = ", ".join("%s = %s" % (k, v) for k, v in ctx["names"].items())
+    return SYS_SLOTS % (names, _preds_block(ctx["preds"]))
+
+
+def select_system(ctx):
+    return SYS_SELECT % skel_life.BY_NAME[ctx["pred"]]["label"]
 
 
 class OllamaModel(PL.Model):
@@ -138,25 +175,22 @@ class OllamaModel(PL.Model):
         elif self.has_switch:
             pass
         r = self.client.chat(self.tag, self._msgs(system, user), temperature=0.0, seed=self.seed, num_ctx=NUM_CTX, num_predict=96, fmt=fmt,
-                             think=False if self.has_switch else None)
+                             think=False)
         return r["message"]["content"]
 
     def route(self, text):
         return self._call(SYS_ROUTE, text, G.schema_route())
 
     def slots(self, text, ctx):
-        names = ", ".join("%s=%s" % (k, v) for k, v in ctx["names"].items())
-        preds = ", ".join("%s (%s)" % p for p in ctx["preds"])
-        return self._call(SYS_SLOTS % (names, preds), text, G.schema_slots([p[0] for p in ctx["preds"]]))
+        return self._call(slot_system(ctx), text, G.schema_slots([p[0] for p in ctx["preds"]]))
 
     def select(self, question, offered, ctx):
         recs = "\n".join("%s: %s" % (i, t) for i, t in offered)
-        return self._call(SYS_SELECT % (ctx["subject"], skel_life.BY_NAME[ctx["pred"]]["label"]), "Question: %s\nRecords:\n%s" % (question, recs),
-                          G.schema_select([i for i, _ in offered]))
+        return self._call(select_system(ctx), "Question: %s\nRecords:\n%s" % (question, recs), G.schema_select([i for i, _ in offered], G.select_is_multi(ctx["pred"])))
 
     def chat(self, system, user):
         self.calls += 1
-        r = self.client.chat(self.tag, self._msgs(system, user), temperature=0.2, seed=self.seed, num_ctx=NUM_CTX, num_predict=200, think=False if self.has_switch else None)
+        r = self.client.chat(self.tag, self._msgs(system, user), temperature=0.2, seed=self.seed, num_ctx=NUM_CTX, num_predict=200, think=False)
         return r["message"]["content"]
 
 
@@ -170,18 +204,22 @@ class LlamaServerModel(OllamaModel):
                                                        "chat_template_kwargs": {"enable_thinking": False}})
         return r["choices"][0]["message"]["content"]
 
+    def chat(self, system, user):
+        """llama-server serves /v1/chat/completions, not the Ollama /api/chat the parent class calls."""
+        self.calls += 1
+        r = self.client._post("/v1/chat/completions", {"messages": self._msgs(system, user), "max_tokens": 200, "temperature": 0.2, "seed": self.seed,
+                                                       "chat_template_kwargs": {"enable_thinking": False}})
+        return r["choices"][0]["message"]["content"]
+
     def route(self, text):
         return self._call(SYS_ROUTE, text, G.gbnf_route())
 
     def slots(self, text, ctx):
-        names = ", ".join("%s=%s" % (k, v) for k, v in ctx["names"].items())
-        preds = ", ".join("%s (%s)" % p for p in ctx["preds"])
-        return self._call(SYS_SLOTS % (names, preds), text, G.gbnf_slots([p[0] for p in ctx["preds"]]))
+        return self._call(slot_system(ctx), text, G.gbnf_slots([p[0] for p in ctx["preds"]]))
 
     def select(self, question, offered, ctx):
         recs = "\n".join("%s: %s" % (i, t) for i, t in offered)
-        return self._call(SYS_SELECT % (ctx["subject"], skel_life.BY_NAME[ctx["pred"]]["label"]), "Question: %s\nRecords:\n%s" % (question, recs),
-                          G.gbnf_select([i for i, _ in offered]))
+        return self._call(select_system(ctx), "Question: %s\nRecords:\n%s" % (question, recs), G.gbnf_select([i for i, _ in offered], G.select_is_multi(ctx["pred"])))
 
 
 # ---- gated runs ---------------------------------------------------------------------------------------------------------
@@ -217,17 +255,17 @@ def pilot_items(n=1000):
     return items[:n]
 
 
-def run_pilot(model_slug="qwen3.5-4b", n_off=800, n_on=200):
+def run_pilot(model_slug="qwen3.5-4b", n_off=800, n_on=200, kind="pilot"):
     """The 1,000-item timing pilot on pilot-only lives. Non-evidential: its manifest says so and no scorecard reads it."""
     client = ollama_client.OllamaClient(timeout=600)
     items = pilot_items(n_off + n_on)
-    run_id = "pilot-" + time.strftime("%Y%m%d-%H%M%S")
-    ptr_prereg.write_manifest("pilot", run_id, False, {"model": model_slug, "quant": "Q4_K_M", "num_ctx": NUM_CTX, "think_cap": THINK_CAP, "items": len(items),
+    run_id = kind + "-" + time.strftime("%Y%m%d-%H%M%S")
+    ptr_prereg.write_manifest(kind, run_id, False, {"model": model_slug, "quant": "Q4_K_M", "num_ctx": NUM_CTX, "think_cap": THINK_CAP, "items": len(items),
                                                          "mechanism": "format-constrained call; thinking-on adds a free scratch call first (format suppresses thinking on this server)"})
     out_dir = os.path.join(RUN_DIR, run_id)
     tag = host_tag(model_slug)
     rows, stats = [], {}
-    with gpuguard.GpuBatch("remote", model=tag, ctx=NUM_CTX, private=False, log_path=GPU_LOG, label="r2-pilot") as batch:
+    with gpuguard.GpuBatch("remote", model=tag, ctx=NUM_CTX, private=False, log_path=GPU_LOG, label="r2-" + kind) as batch:
         gate = Gated(batch)
         for mode, chunk in (("off", items[:n_off]), ("on", items[n_off:])):
             t0, paused0 = time.time(), gate.paused_s
@@ -508,7 +546,7 @@ def gbnf_check(n=2000, seed=5):
             g, s = G.gbnf_route(), rng.choice(G.ROUTES)
         else:
             preds = rng.sample(list(skel_life.PRED_NAMES), 3)
-            g, s = G.gbnf_slots(preds), '{"subject":"S","predicates":["%s"],"hint":null}' % preds[0]
+            g, s = G.gbnf_slots(preds), '{"%s":["%s"],"%s":null,"%s":"S"}' % (G.SLOT_KEY["predicates"], preds[0], G.SLOT_KEY["hint"], G.SLOT_KEY["subject"])
         ok += validator(g, s) == "valid"
     bad = ['root ::= "a', 'root ::= (', 'root ::= [a-', 'root ::= x{2,', 'root := "a"', 'root ::= id\n']
     rej = sum(1 for g in bad if validator(g, "a") == "parse-error")
@@ -531,18 +569,26 @@ def start_server(port=18092, model="qwen3-1.7b"):
     raise RuntimeError("llama-server did not become healthy")
 
 
-def godot_interactive():
-    """True while an interactive Godot (a display other than :99) is running: the CPU parity run pauses."""
+def _display_of(pid):
+    try:
+        for e in open("/proc/%s/environ" % pid, "rb").read().split(b"\0"):
+            if e.startswith(b"DISPLAY="):
+                return e.split(b"=", 1)[1].decode()
+    except OSError:
+        pass
+    return None
+
+
+def godot_interactive(lines=None, display_of=None):
+    """True while an interactive Godot is running: the first token of the command is a godot binary and its DISPLAY is not :99.
+    Watcher scripts and wrappers that merely mention godot in their arguments do not count (each real Godot is its own process line)."""
     import subprocess
-    r = subprocess.run(["ps", "-eo", "pid,args"], capture_output=True, text=True).stdout.splitlines()
-    for ln in r:
-        if "godot" in ln.lower() and "ps -eo" not in ln:
-            pid = ln.split()[0]
-            try:
-                env = open("/proc/%s/environ" % pid, "rb").read().split(b"\0")
-            except OSError:
-                continue
-            disp = next((e.split(b"=", 1)[1].decode() for e in env if e.startswith(b"DISPLAY=")), "")
+    lines = lines if lines is not None else subprocess.run(["ps", "-eo", "pid,args"], capture_output=True, text=True).stdout.splitlines()[1:]
+    display_of = display_of or _display_of
+    for ln in lines:
+        parts = ln.split()
+        if len(parts) > 1 and os.path.basename(parts[1]).lower().startswith("godot"):
+            disp = display_of(parts[0])
             if disp and disp != ":99":
                 return True
     return False
@@ -603,6 +649,6 @@ def gbnf_live():
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    cmds = {"build-nq": build_nq, "pilot-run": run_pilot, "pilot-verify": pilot_verify, "quants-snapshot": lambda: print("snapshot tags=%d" % len(snapshot_inventory()["tags"])), "quants-pull": pull_q6, "quants-verify": quants_verify,
+    cmds = {"build-nq": build_nq, "pilot-run": run_pilot, "pilot-recheck": lambda: run_pilot(kind="pilot-recheck"), "pilot-verify": pilot_verify, "quants-snapshot": lambda: print("snapshot tags=%d" % len(snapshot_inventory()["tags"])), "quants-pull": pull_q6, "quants-verify": quants_verify,
             "quants-delete": delete_pulled, "ops-audit": ops_audit, "public-verify": public_verify, "gbnf-run": run_parity, "gbnf-live": gbnf_live}
     sys.exit(cmds[a[0]]() or 0 if a and a[0] in cmds else 2)

@@ -151,3 +151,8 @@ skel-controls:
 
 r2-emotional-verify:
 	@$(RUN) -m lib.skel_measure emotional
+
+# P1b: the same 1,000 pilot items again after the prompt revision (non-evidential, its own manifest kind; DOD-12 keeps reading the original pilot)
+.PHONY: r2-pilot-recheck
+r2-pilot-recheck:
+	@$(RUN) -m lib.ptr_ops pilot-recheck

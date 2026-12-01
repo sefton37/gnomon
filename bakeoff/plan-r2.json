@@ -27,10 +27,19 @@
    "ledger": "runs/r2/api-ledger.jsonl"
   },
   "gpu_hours": {
-   "basis": "amendment 676-n1, measured rates; replaced by the pilot",
-   "estimate": 132,
+   "basis": "the pre-registered pilot (pilot-20261130-235502): thinking off 2,880 items per hour, thinking on 314; ptr_score.est_gpu_hours with 12 thinking-off configs, 2 paired thinking-on configs, stage 2 thinking off under contraction row C, plus 29 fixed hours (5 local judge, 24 skeleton runs)",
+   "estimate": 187.3,
    "q6_k_disk_gb_estimate": 13,
-   "with_margin": 172
+   "row": "C",
+   "superseded": {
+    "basis": "amendment 676-n1 rates; 20 configs of which 8 thinking on",
+    "estimate": 132,
+    "pilot_priced_original": 315.7,
+    "with_margin": 172
+   },
+   "with_margin": 243.5,
+   "worst_case": 505.1,
+   "worst_case_basis": "both thinking-on arms win the paired test and enter stage 2 at 800 lives"
   },
   "phone": {
    "retrieval_p95_ms": 50,
@@ -70,18 +79,8 @@
   },
   {
    "model": "qwen3.5-4b",
-   "quant": "Q4_K_M",
-   "think": true
-  },
-  {
-   "model": "qwen3.5-4b",
    "quant": "Q6_K",
    "think": false
-  },
-  {
-   "model": "qwen3.5-4b",
-   "quant": "Q6_K",
-   "think": true
   },
   {
    "model": "qwen3-1.7b",
@@ -90,18 +89,8 @@
   },
   {
    "model": "qwen3-1.7b",
-   "quant": "Q4_K_M",
-   "think": true
-  },
-  {
-   "model": "qwen3-1.7b",
    "quant": "Q6_K",
    "think": false
-  },
-  {
-   "model": "qwen3-1.7b",
-   "quant": "Q6_K",
-   "think": true
   },
   {
    "model": "smollm3-3b",
@@ -110,18 +99,8 @@
   },
   {
    "model": "smollm3-3b",
-   "quant": "Q4_K_M",
-   "think": true
-  },
-  {
-   "model": "smollm3-3b",
    "quant": "Q6_K",
    "think": false
-  },
-  {
-   "model": "smollm3-3b",
-   "quant": "Q6_K",
-   "think": true
   },
   {
    "model": "qwen3.5-2b",
@@ -130,18 +109,8 @@
   },
   {
    "model": "qwen3.5-2b",
-   "quant": "Q4_K_M",
-   "think": true
-  },
-  {
-   "model": "qwen3.5-2b",
    "quant": "Q6_K",
    "think": false
-  },
-  {
-   "model": "qwen3.5-2b",
-   "quant": "Q6_K",
-   "think": true
   }
  ],
  "contraction": {
@@ -281,13 +250,24 @@
  ],
  "funnel": {
   "stage1": {
-   "configs": 20,
+   "configs": 12,
    "items_per_config": 6720,
-   "lives": 96
+   "lives": 96,
+   "thinking": "off for every finalist and both quantisations"
+  },
+  "stage1b": {
+   "configs": 2,
+   "eligible": "the stage-1 configs of the four finalists that have a thinking switch (qwen3-1.7b, qwen3.5-2b, qwen3.5-4b, smollm3-3b)",
+   "items_per_config": 6720,
+   "lives": 96,
+   "pairing": "each selected config also runs thinking on, on the same items, the same 96 lives and the same seed as its thinking-off arm",
+   "selection": "the two best-ranked eligible configs under the stage-2 ranking rule below (lowest cluster-adjusted upper bound on the worst family's failure rate, ties to Q4_K_M)",
+   "think": "a free scratch call capped at the think cap, then a constrained call"
   },
   "stage2": {
    "configs": "one per finalist, chosen by the rule below",
    "default_quant": "Q4_K_M",
+   "default_thinking": "off",
    "items_per_config": 56000,
    "lives": 800
   }
@@ -347,7 +327,7 @@
   "sha256_groups": "67af45a2 d5a27062 83821049 232c7d7c 81cea22e 81dfdbb7 097487a9 8bc61b53",
   "weights_file": "pytorch_model.bin"
  },
- "note": "Everything here is fixed before any run, the timing pilot included. The commit of this file precedes every run manifest; every manifest records the commit and this file's sha256 (DOD-11).",
+ "note": "Everything here is fixed before any run, the timing pilot included. The commit of this file precedes every run manifest; every manifest records the commit and this file's sha256 (DOD-11). Revision 1 (676-k1) is the only permitted revision; it precedes every evidential manifest.",
  "params": {
   "candidate_cap": 10,
   "carriers": "JSON schema on the GPU host; GBNF on llama.cpp CPU, 960-item parity",
@@ -431,6 +411,16 @@
   "DetectorTest.classifierTrainsAndSeparatesToyData",
   "DetectorTest.detectorIsDeterministic",
   "DetectorTest.pathWithoutCardIsCaughtOnPositive",
+  "FootprintFactsTest.cleanLaneIsOk",
+  "FootprintFactsTest.docsOnlyCommitOutsideTheLaneIsIgnored",
+  "FootprintFactsTest.mixedCommitIsCaught",
+  "FootprintFactsTest.stagedFileOutsideTheLaneIsCaught",
+  "FootprintFactsTest.undeclaredTrackedFileIsCaught",
+  "FootprintFactsTest.undeclaredFileInABakeoffCommitIsCaught",
+  "FootprintFactsTest.strayUntrackedFileIsCaught",
+  "FootprintFactsTest.removedMakefileLineIsCaught",
+  "FootprintFactsTest.missingDeclaredFileIsCaught",
+  "FootprintFactsTest.footprintControlsAllFire",
   "ForgetMatcherTest.matchesForgetPhrasings",
   "ForgetMatcherTest.negationAndIdiomsDoNotMatch",
   "ForgetPrefixTest.ownForgettingIsNotAnInstruction",
@@ -461,6 +451,11 @@
   "OpsTest.throttleConstantsArePinnedToThePlan",
   "OpsTest.everyHostRequestPinsNumCtx",
   "OpsTest.thinkingOnUsesScratchCallThen",
+  "P1bFixTest.watcherScriptsAreNotGodot",
+  "P1bFixTest.realGodotOnAnotherDisplayCounts",
+  "P1bFixTest.godotVersionedBinaryCounts",
+  "P1bFixTest.serverChatUsesTheServersRoute",
+  "P1bFixTest.serverModelNeverCallsTheOllamaRoute",
   "PhoneLimitsTest.p95IsTheNinetyFifthPercentile",
   "PhoneLimitsTest.scaledLifeReachesTheRequestedRows",
   "PhoneLimitsTest.measurementReportsSizeLatency",
@@ -486,15 +481,20 @@
   "PipelineTest.structuralRunControlsAreCaught",
   "PipelineTest.carriersAgreeOnSampledCandidateSets",
   "PipelineTest.idsAreOpaqueOnEveryRequest",
-  "PreregTest.manifestBeforeTheCommitIsCaught",
-  "PreregTest.lateEditAfterTheFirstRunIsCounted",
   "PreregTest.unreachableCommitIsDetected",
   "PreregTest.writeManifestRefusesWithoutCommitted",
   "PreregTest.writeManifestRecordsCommitAndPlanSha",
   "PreregTest.planListsDeclaredFootprintRequired",
   "PreregTest.planPinsFamiliesSizesAndFailureLimits",
-  "PreregTest.planNamesTheTwentyConfigs",
   "PreregTest.everyRequiredTestExistsInTheTestModule",
+  "PromptRevisionTest.slotPromptExplainsSubjectsByName",
+  "PromptRevisionTest.slotPromptDescribesPredicateExample",
+  "PromptRevisionTest.slotPromptKeepsTheHintAlmostAlwaysNull",
+  "PromptRevisionTest.routePromptSendsWrappedQuestions",
+  "PromptRevisionTest.selectPromptRequiresSamePersonAndTopic",
+  "PromptRevisionTest.bothCarriersUseTheSamePrompts",
+  "PromptRevisionTest.promptsContainNoForbiddenWordsOrHosts",
+  "PromptRevisionTest.calibrationLivesAreOutsidePilotAndStage",
   "RegressionTest.everyThirdPersonQuestionNamesItsSubject",
   "RegressionTest.codeOnlyArmNeverFailsOnTheBank",
   "RegressionTest.updatedProbeGoldAlwaysLiveRecordOver",
@@ -503,6 +503,26 @@
   "RegressionTest.beforeIForgetIsNotAForgetInstruction",
   "RegressionTest.noTemplateWrapperTriggersCrisis",
   "RegressionTest.noBankQuestionTriggersCrisisOrForget",
+  "RevisedPlanTest.revisionBlockNamesReasonAmendment",
+  "RevisedPlanTest.stageOneIsThinkingOffOnly",
+  "RevisedPlanTest.stageOneBPairsTheTopTwoOnTheSameItems",
+  "RevisedPlanTest.thinkingOnNeedsPairedTestEnterStage",
+  "RevisedPlanTest.gpuEstimateFollowsTheFormulaUnderRowC",
+  "RevisionCheckTest.acceptsExactlyOneRevision",
+  "RevisionCheckTest.noRevisionYetIsNotAccepted",
+  "RevisionCheckTest.secondRevisionIsCaught",
+  "RevisionCheckTest.evidentialManifestBeforeRevision",
+  "RevisionCheckTest.manifestBeforeTheOriginalCommitIsCaught",
+  "RevisionCheckTest.nonEvidentialRunsBeforeRevisionFine",
+  "RevisionCheckTest.evidentialManifestMustCarryTheRevision",
+  "RevisionCheckTest.manifestWithAWrongShaIsCaught",
+  "RevisionCheckTest.lateEditAfterFirstEvidentialRun",
+  "RevisionCheckTest.revisionMustNameTheOriginalBlob",
+  "RevisionCheckTest.revisionBeforeTheOriginalIsCaught",
+  "RevisionCheckTest.rewrittenCommitIsUnreachable",
+  "RevisionCheckTest.controlsAllFire",
+  "RevisionCheckTest.evidentialManifestsRefusedWithout",
+  "RevisionCheckTest.manifestsAreRefusedAfterASecondRevision",
   "RichLifeTest.predicateCountAtLeastSixty",
   "RichLifeTest.sevenPurposesAllPopulated",
   "RichLifeTest.sameSeedSameLife",
@@ -530,6 +550,11 @@
   "ScoreStatsTest.q6NeedsAPairedMarginToBeChosen",
   "ScoreStatsTest.judgeFlagsEveryKindOfNonGoldRender",
   "ScoreStatsTest.freeTextGraderFlagsPriorGuessesDecoy",
+  "SelectSchemaTest.singleSchemaRejectsArrays",
+  "SelectSchemaTest.singleParseMatchesSingleSchema",
+  "SelectSchemaTest.multiValuedPredicatesKeepTheArraySchema",
+  "SelectSchemaTest.modelAsksSingleIdOnSingleValued",
+  "SelectSchemaTest.pipelineParsesWithTheSameFlagItAsked",
   "SkeletonMeasureTest.facetDropLosesCoverageOnEachOfSixAxes",
   "SkeletonMeasureTest.intentCatalogueNeedsAxisAtLeastFive",
   "SkeletonMeasureTest.intentPredicatesAllExistInTheCatalogue",
@@ -558,6 +583,12 @@
   "SkeletonTest.timeFirstRetrievalUsesTheWindow",
   "SkeletonTest.bytesGrowsWithMoreStructure",
   "SkeletonTest.allSkeletonsGetTheSameLife",
+  "SlotKeyOrderTest.slotKeysSortInReadingOrder",
+  "SlotKeyOrderTest.schemaPropertiesFollowTheKeyOrder",
+  "SlotKeyOrderTest.gbnfEmitsTheKeysInTheSameOrder",
+  "SlotKeyOrderTest.hintFirstOrderIsOffSchemaInTheMatcher",
+  "SlotKeyOrderTest.parseSlotsReturnsPlainKeys",
+  "SlotKeyOrderTest.slotPromptNamesTheKeys",
   "StoreTest.sqliteIsAtLeast342",
   "StoreTest.schemaHasRequiredFactColumns",
   "StoreTest.secureDeleteAndWalAreOn",
@@ -576,11 +607,30 @@
   "StoreTest.orphanFtsControlIsCaught",
   "StoreTest.tombstoneLeakControlIsCaught",
   "StoreTest.forgetIsOneTransaction",
+  "ThinkFlagTest.constrainedCallsAlwaysSendThinkFalse",
   "ToolGateTest.toolNamesAreAClosedEnum",
   "ToolGateTest.untrustedTextCannotWriteOrConfirm",
   "ToolGateTest.confirmForgetNeedsOwnerTapEvenFrom",
   "ToolGateTest.untrustedMayOnlyRequestSafeTools"
  ],
+ "revision": {
+  "amendment": "676-k1",
+  "changed": [
+   "configs",
+   "funnel",
+   "stage2_rule",
+   "budgets.gpu_hours",
+   "required_tests",
+   "revision"
+  ],
+  "date": "2026-12-01",
+  "number": 1,
+  "original_commit": "21a0033",
+  "original_plan_sha256_groups": "b211efdd 8aa3c04d b4f18ff8 6369e984 7fc0b299 8234039f 1e07feff 32ef5852",
+  "reason": "On 200 paired pilot items thinking on was no better than thinking off (probes 97 vs 94, controls 67 vs 72, McNemar p=0.86) and ran about 11 times slower, so eight thinking-on stage-1 configs would cost over half the campaign. Kel decided: thinking for the top two only.",
+  "required_tests_note": "the list now also names the tests added in the P1b and P1c fix rounds and the revision check",
+  "unchanged": "families, sizes, failure limits, arms, lives, definitions, params, contraction table, floors, decision rule, skeletons, verifier pin, bank manifest, footprint"
+ },
  "schema": 1,
  "skeletons": {
   "base": [
@@ -598,5 +648,5 @@
   ]
  },
  "spec": 676,
- "stage2_rule": "per finalist, the stage-1 config with the lowest cluster-adjusted upper bound on the worst family's failure rate; ties inside the paired interval go to thinking off, then Q4_K_M; Q6_K only if it beats the same model's Q4_K_M on the worst family by paired McNemar p below 0.05 and at least 1 percentage point; thinking on only on the same terms"
+ "stage2_rule": "per finalist, the stage-1 thinking-off config with the lowest cluster-adjusted upper bound on the worst family's failure rate; ties inside the paired interval go to Q4_K_M; Q6_K only if it beats the same model's Q4_K_M on the worst family by paired McNemar p below 0.05 and at least 1 percentage point. Thinking on: only the two stage-1b configs have a thinking-on arm. It enters stage 2 for that finalist only if, on the 6,720 paired stage-1 items, the exact two-sided McNemar test on item correctness gives p below 0.05, the worst family's correct rate rises by at least 1 percentage point, and structural fabrication stays 0; otherwise that finalist enters stage 2 thinking off."
 }

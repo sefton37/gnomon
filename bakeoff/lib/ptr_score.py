@@ -156,7 +156,7 @@ def contraction_row(items_per_h):
     return "A" if items_per_h >= 6000 else "B" if items_per_h >= 3000 else "C"
 
 
-STAGE1_OFF, STAGE1_ON, STAGE1_ITEMS = 12, 8, 6720
+STAGE1_OFF, STAGE1_ON, STAGE1_ITEMS = 12, 2, 6720  # revision 1 (676-k1): twelve thinking-off configs, two paired thinking-on configs (stage 1b)
 FIXED_HOURS = {"local_judge": 5.0, "skeleton_runs": 24.0}
 
 

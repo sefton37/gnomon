@@ -66,35 +66,53 @@ def start_gate(base):
     return 0 if ok_base and scope == 0 and changed == 0 else 1
 
 
+def footprint_facts(declared, present, commits, staged, tracked_changed, untracked, makefile_removed):
+    """Pure core of the footprint check. `commits` holds the file list of every commit since the base that touches bakeoff/. outside_bakeoff counts the files outside bakeoff/
+    that those commits touch plus the files staged outside bakeoff/; a commit that never touches bakeoff/ (another lane's docs, say) is not this lane's business."""
+    decl = set(declared)
+    commits = [c for c in commits if any(f.startswith("bakeoff/") for f in c)]
+    outside = set(f for c in commits for f in c if not f.startswith("bakeoff/")) | set(f for f in staged if not f.startswith("bakeoff/"))
+    changed = set(f for c in commits for f in c if f.startswith("bakeoff/")) | set(tracked_changed)
+    return {"declared": len(declared), "present": present, "undeclared_changes": len(changed - decl), "outside_bakeoff": len(outside),
+            "makefile_append_only": int(not makefile_removed), "stray": len(set(untracked) - decl)}
+
+
+def footprint_ok(r):
+    return r["present"] == r["declared"] == 31 and not r["undeclared_changes"] and not r["outside_bakeoff"] and r["makefile_append_only"] and not r["stray"]
+
+
+def footprint_controls():
+    """Planted lanes that each break exactly one rule; every one must fail footprint_ok."""
+    decl = ["bakeoff/a.py"] + ["bakeoff/f%d" % i for i in range(30)]
+    ok = dict(declared=decl, present=31, commits=[["bakeoff/a.py"]], staged=["bakeoff/a.py"], tracked_changed=["bakeoff/a.py"], untracked=[], makefile_removed=0)
+    assert footprint_ok(footprint_facts(**ok))
+    bad = {"mixed_commit": dict(ok, commits=[["bakeoff/a.py", "app/src/Main.kt"]]), "undeclared": dict(ok, tracked_changed=["bakeoff/a.py", "bakeoff/lib/lifegen.py"]),
+           "stray": dict(ok, untracked=["bakeoff/scratch.txt"]), "makefile_removal": dict(ok, makefile_removed=1)}
+    return {k: int(not footprint_ok(footprint_facts(**v))) for k, v in bad.items()}
+
+
 def footprint():
     declared = plan()["footprint"]
     present = sum(1 for p in declared if os.path.exists(os.path.join(REPO, p)))
     base = base_ref()
-    porcelain = git("status", "--porcelain", "-uall").stdout.decode().splitlines()  # not out(): its strip() would eat the first status column
-    committed = set(out("diff", "--name-only", base, "HEAD").split())
-    tracked_changed, untracked, outside = set(), set(), set()
-    for line in porcelain:
+    commits = []
+    for c in out("log", "--format=%H", "%s..HEAD" % base, "--", "bakeoff").split():
+        commits.append(out("show", "--name-only", "--format=", c).split())
+    tracked_changed, untracked = set(), set()
+    for line in git("status", "--porcelain", "-uall").stdout.decode().splitlines():  # not out(): its strip() would eat the first status column
         st, path = line[:2], line[3:].strip().strip('"')
-        if not path.startswith("bakeoff/"):
-            outside.add(path)
-        elif st == "??":
-            untracked.add(path)
-        else:
-            tracked_changed.add(path)
-    for p in committed:
-        if not p.startswith("bakeoff/"):
-            outside.add(p)
-        else:
-            tracked_changed.add(p)
-    decl = set(declared)
-    undeclared = len(tracked_changed - decl)
-    stray = len(untracked - decl)
+        if path.startswith("bakeoff/"):
+            (untracked if st == "??" else tracked_changed).add(path)
+    staged = out("diff", "--cached", "--name-only").split()
     diff = git("diff", base, "--", "bakeoff/Makefile").stdout.decode().splitlines()
-    removed = [ln for ln in diff if ln.startswith("-") and not ln.startswith("---")]
-    print("R2-FOOTPRINT %s declared=%d present=%d undeclared_changes=%d outside_bakeoff=%d makefile_append_only=%d stray=%d" % (
-        "ok" if present == len(declared) and not undeclared and not outside and not removed and not stray else "FAIL",
-        len(declared), present, undeclared, len(outside), int(not removed), stray))
-    return 0 if present == len(declared) == 31 and not undeclared and not outside and not removed and not stray else 1
+    removed = sum(1 for ln in diff if ln.startswith("-") and not ln.startswith("---"))
+    r = footprint_facts(declared, present, commits, staged, tracked_changed, untracked, removed)
+    c = footprint_controls()
+    ok = footprint_ok(r) and all(c.values())
+    print("R2-FOOTPRINT %s declared=%d present=%d undeclared_changes=%d outside_bakeoff=%d makefile_append_only=%d stray=%d ctl_mixed_commit_caught=%d ctl_undeclared_caught=%d "
+          "ctl_stray_caught=%d ctl_makefile_removal_caught=%d" % ("ok" if ok else "FAIL", r["declared"], r["present"], r["undeclared_changes"], r["outside_bakeoff"], r["makefile_append_only"],
+                                                               r["stray"], c["mixed_commit"], c["undeclared"], c["stray"], c["makefile_removal"]))
+    return 0 if ok else 1
 
 
 # ---- tests ------------------------------------------------------------------------------------------------------------
@@ -125,23 +143,44 @@ def run_tests():
     return 0 if n == present == passed and n >= 150 else 1
 
 
-# ---- the plan commit and manifests -------------------------------------------------------------------------------------
+# ---- the plan commit, its one revision, and manifests ------------------------------------------------------------------
+# Spec 676-k1: plan-r2.json may be revised exactly once, in a commit after the original plan commit and before the first evidential (stage) manifest. Pilot, pilot-recheck,
+# parity, calibration and paired manifests are non-evidential and may sit on either side of the revision.
+
+def plan_history():
+    """Every commit that touched plan-r2.json, oldest first: hash, committer epoch, sha256 of the blob, and the original-plan sha the blob's revision block names (or None)."""
+    rows = []
+    for line in reversed(out("log", "--format=%H %ct", "--", "bakeoff/plan-r2.json").splitlines()):
+        h, ct = line.split()
+        blob = git("show", "%s:bakeoff/plan-r2.json" % h).stdout
+        try:
+            rev = json.loads(blob).get("revision")
+        except ValueError:
+            rev = None
+        orig = rev.get("original_plan_sha256_groups", "").replace(" ", "") if rev else None
+        rows.append({"hash": h, "epoch": int(ct), "sha": hashlib.sha256(blob).hexdigest(), "orig": orig})
+    return rows
+
 
 def plan_commit_info():
-    """(commit, committer epoch, plan sha) of the first commit that added plan-r2.json, or None when it is not committed."""
-    adds = out("log", "--diff-filter=A", "--format=%H %ct", "--", "bakeoff/plan-r2.json").splitlines()
-    if not adds:
+    """The plan in force: the latest commit touching it (the revision once there is one). None when the plan is not committed."""
+    h = plan_history()
+    if not h:
         return None
-    c, ct = adds[-1].split()
-    blob = git("show", "%s:bakeoff/plan-r2.json" % c).stdout
-    return {"commit": c, "epoch": int(ct), "sha": hashlib.sha256(blob).hexdigest()}
+    return {"commit": h[-1]["hash"], "epoch": h[-1]["epoch"], "sha": h[-1]["sha"], "revisions": len(h) - 1}
 
 
 def write_manifest(kind, run_id, evidential, extra=None, now=None):
-    """Every manifest of any kind carries the plan commit and plan sha; there is no manifest before the plan commit."""
-    info = plan_commit_info()
-    if not info:
+    """Every manifest of any kind carries the plan commit and plan sha. No manifest before the plan commit; none after a second revision;
+    an evidential manifest only after the one revision has been committed."""
+    hist = plan_history()
+    if not hist:
         raise RuntimeError("plan-r2.json is not committed: no run or manifest may start")
+    if len(hist) > 2:
+        raise RuntimeError("plan-r2.json has been revised more than once: no manifest may start")
+    if evidential and len(hist) != 2:
+        raise RuntimeError("an evidential manifest needs the committed plan revision first")
+    info = {"commit": hist[-1]["hash"], "sha": hist[-1]["sha"]}
     if sha_file(PLAN) != info["sha"]:
         raise RuntimeError("plan-r2.json differs from its committed blob")
     d = os.path.join(RUN_DIR, run_id)
@@ -161,42 +200,70 @@ def manifests():
     return out_
 
 
-def order_ok(manifest_epochs, commit_epoch):
-    return all(e > commit_epoch for e in manifest_epochs)
-
-
-def late_plan_edits(commits, first_run_epoch, pinned_sha):
-    """commits: (epoch, blob sha) rows touching the plan; the count that changed the plan after the first run."""
-    return sum(1 for ep, sha in commits if ep > first_run_epoch and sha != pinned_sha)
-
-
 def commit_reachable(commit):
     return git("merge-base", "--is-ancestor", commit, "HEAD").returncode == 0
 
 
+def check_history(commits, ms, reachable=lambda c: True):
+    """Pure core of the check. commits: plan_history rows; ms: manifests. Returns the measured facts."""
+    n = len(commits)
+    orig = commits[0] if n else None
+    rev = commits[1] if n > 1 else None
+    evid = [m for m in ms if m.get("evidential")]
+    first_evid = min([m["start_epoch"] for m in evid], default=None)
+    by_hash = {c["hash"]: c for c in commits}
+    match = 1
+    for m in ms:
+        c = by_hash.get(m.get("plan_commit"))
+        if not c or c["sha"] != m.get("plan_sha"):
+            match = 0
+        if m.get("evidential") and (not rev or m.get("plan_commit") != rev["hash"]):
+            match = 0
+    return {
+        "commits": n,
+        "revisions": max(0, n - 1),
+        "reachable": int(all(reachable(c["hash"]) for c in commits) and n > 0),
+        "revision_chain": int(bool(rev) and rev["orig"] == orig["sha"]),
+        "revision_after_original": int(bool(rev) and rev["epoch"] >= orig["epoch"]),
+        "revision_before_first_evidential": int(bool(rev) and (first_evid is None or rev["epoch"] < first_evid)),
+        "manifest_before_original": sum(1 for m in ms if orig and m["start_epoch"] < orig["epoch"]),
+        "manifests_match": match,
+        "evidential_manifests": len(evid),
+        "manifests": len(ms),
+        "plan_edits_after_first_evidential": sum(1 for c in commits if first_evid is not None and c["epoch"] > first_evid),
+        "pilot_included": int(any(m.get("kind") == "pilot" for m in ms)),
+    }
+
+
+def history_ok(r):
+    return (r["revisions"] == 1 and r["reachable"] and r["revision_chain"] and r["revision_after_original"] and r["revision_before_first_evidential"]
+            and r["manifest_before_original"] == 0 and r["manifests_match"] and r["plan_edits_after_first_evidential"] == 0)
+
+
+def controls():
+    """Negative controls on planted histories: each must make history_ok fail."""
+    h1 = [{"hash": "c1", "epoch": 100, "sha": "s1", "orig": None}, {"hash": "c2", "epoch": 200, "sha": "s2", "orig": "s1"}]
+    early = check_history(h1, [{"run": "x", "kind": "stage1", "evidential": True, "start_epoch": 150, "plan_commit": "c1", "plan_sha": "s1"}])
+    late = check_history(h1 + [{"hash": "c3", "epoch": 400, "sha": "s3", "orig": "s1"}], [{"run": "x", "kind": "stage1", "evidential": True, "start_epoch": 300, "plan_commit": "c2", "plan_sha": "s2"}])
+    rewritten = check_history(h1, [], reachable=lambda c: c != "c1")
+    second = check_history(h1 + [{"hash": "c3", "epoch": 250, "sha": "s3", "orig": "s1"}], [])
+    return {"early": int(not history_ok(early)), "late_edit": int(not history_ok(late)), "rewritten": int(not history_ok(rewritten)), "second_revision": int(not history_ok(second))}
+
+
 def verify():
-    info = plan_commit_info()
+    hist = plan_history()
     ms = manifests()
-    ancestor = bool(info) and commit_reachable(info["commit"])
-    blob_eq = bool(info) and sha_file(PLAN) == info["sha"]
-    epochs = [m["start_epoch"] for m in ms]
-    first_after = bool(info) and bool(epochs) and order_ok(epochs, info["epoch"])
-    match = bool(info) and all(m.get("plan_commit") == info["commit"] and m.get("plan_sha") == info["sha"] for m in ms)
-    late = 0
-    if info and epochs:
-        rows = []
-        for line in out("log", "--format=%H %ct", "--", "bakeoff/plan-r2.json").splitlines():
-            h, ct = line.split()
-            rows.append((int(ct), hashlib.sha256(git("show", "%s:bakeoff/plan-r2.json" % h).stdout).hexdigest()))
-        late = late_plan_edits(rows, min(epochs), info["sha"]) + (0 if blob_eq else 1)
-    pilot = any(m.get("kind") == "pilot" for m in ms)
-    c1 = not order_ok([100.0], 200.0)  # a manifest dated before the commit
-    c2 = late_plan_edits([(300, "newsha")], 250, "oldsha") == 1
-    c3 = not commit_reachable("0" * 40)  # a rewritten commit whose recorded hash is no longer reachable
-    ok = ancestor and blob_eq and first_after and match and late == 0 and pilot and c1 and c2 and c3
-    print("R2-PREREG %s plan_commit_ancestor=%d plan_blob_equals_sha=%d first_manifest_after_commit=%d manifests=%d manifests_match=%d "
-          "plan_edits_after_first_run=%d pilot_included=%d ctl_early_manifest_caught=%d ctl_late_edit_caught=%d ctl_rewritten_commit_caught=%d" % (
-              "ok" if ok else "FAIL", int(ancestor), int(blob_eq), int(first_after), len(ms), int(match), late, int(pilot), int(c1), int(c2), int(c3)))
+    r = check_history(hist, ms, commit_reachable)
+    blob_eq = bool(hist) and sha_file(PLAN) == hist[-1]["sha"]
+    ancestor = bool(hist) and all(commit_reachable(c["hash"]) for c in hist)
+    c = controls()
+    ok = history_ok(r) and blob_eq and r["pilot_included"] and all(c.values())
+    print("R2-PREREG %s plan_commit_ancestor=%d revisions=%d revision_chain=%d revision_after_original=%d revision_before_first_evidential=%d plan_blob_equals_sha=%d "
+          "evidential_manifests=%d manifests=%d manifests_match=%d plan_edits_after_first_evidential=%d pilot_included=%d ctl_early_manifest_caught=%d ctl_late_edit_caught=%d "
+          "ctl_rewritten_commit_caught=%d ctl_second_revision_caught=%d" % (
+              "ok" if ok else "FAIL", int(ancestor), r["revisions"], r["revision_chain"], r["revision_after_original"], r["revision_before_first_evidential"], int(blob_eq),
+              r["evidential_manifests"], r["manifests"], r["manifests_match"], r["plan_edits_after_first_evidential"], r["pilot_included"], c["early"], c["late_edit"], c["rewritten"],
+              c["second_revision"]))
     return 0 if ok else 1
 
 
