@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.text.format.DateFormat
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -51,6 +52,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var appIcons: AppIcons
     private var homeRequests by mutableIntStateOf(0)
     private var layout by mutableStateOf(HomeLayout())
+    private var dragging by mutableStateOf(false)
 
     /** Re-reads the access state whenever the person changes the notification access setting while Gnomon is in front. */
     private val accessObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
@@ -102,6 +104,11 @@ class MainActivity : ComponentActivity() {
         } catch (_: RuntimeException) {
             // The app was removed or is not startable; the list refreshes on the next resume.
         }
+    }
+
+    /** The PHONE button: the system dialer opens with no number. A phone without one gets a single line and nothing else. */
+    private fun dial() {
+        if (!openDialer(this)) Toast.makeText(this, R.string.phone_missing, Toast.LENGTH_SHORT).show()
     }
 
     /** Keeps the new layout in memory and writes it to the phone's private settings. */
@@ -182,6 +189,7 @@ class MainActivity : ComponentActivity() {
                         onOpenDrawer = { drawerOpen = true },
                         onOpenNotification = { NotificationHub.open(it) },
                         onOpenPinned = { scope.launch { pager.scrollToPage(PINNED_PAGE) } },
+                        onDial = ::dial,
                     )
                         },
                         pinned = {
@@ -193,8 +201,11 @@ class MainActivity : ComponentActivity() {
                                 onOpenDrawer = { drawerOpen = true },
                                 onOpenHome = { scope.launch { pager.scrollToPage(HOME_PAGE) } },
                                 minuteOfDay = now.hour * 60 + now.minute,
+                                openDialer = ::dial,
+                                onDragActive = { dragging = it },
                             )
                         },
+                        swipeEnabled = !dragging,
                     )
                 }
                 if (drawerOpen) {

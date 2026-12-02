@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
@@ -68,6 +69,7 @@ fun HomeScreen(
     onOpenDrawer: () -> Unit,
     onOpenNotification: (String) -> Unit,
     onOpenPinned: () -> Unit = {},
+    onDial: () -> Unit = {},
 ) {
     val pm = LocalContext.current.packageManager
     val strings = rememberStrings()
@@ -174,8 +176,11 @@ fun HomeScreen(
                         }
                     }
                 }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PromptBar(strings, onOpenDrawer, Modifier.weight(1f))
+                BottomBar(strings, onOpenDrawer) {
+                    PixelButton(
+                        strings.text(R.string.button_phone), "btn_dial", onDial, quiet = true,
+                        description = strings.text(R.string.phone_description),
+                    )
                     PixelButton(
                         strings.text(R.string.button_pinned), "btn_open_pinned", onOpenPinned, quiet = true,
                         description = strings.text(R.string.pinned_open_description),
@@ -199,6 +204,25 @@ internal fun HomeBackdrop(minuteOfDay: Int) {
     }
 }
 
+/**
+ * The bottom row of the home and pinned pages: the drawer bar, then the page's buttons. The bar takes the room that is
+ * left, but never less than 200 dp; when the window is narrow or the text is large the buttons wrap to a second line
+ * instead of squeezing the bar into a tall, thin column.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun BottomBar(strings: Strings, onOpenDrawer: () -> Unit, buttons: @Composable () -> Unit) {
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        PromptBar(strings, onOpenDrawer, Modifier.weight(1f).widthIn(min = 200.dp))
+        buttons()
+    }
+}
+
 /** The bar at the bottom of the home and pinned pages that opens the app drawer. */
 @Composable
 internal fun PromptBar(strings: Strings, onOpenDrawer: () -> Unit, modifier: Modifier = Modifier) {
@@ -216,7 +240,8 @@ internal fun PromptBar(strings: Strings, onOpenDrawer: () -> Unit, modifier: Mod
     ) {
         PixelText(">", 2.dp, Color(Theme.SAGE), description = null)
         PixelText(strings.text(R.string.prompt_apps), 2.dp, Color(Theme.FG), description = null)
-        BasicText(strings.text(R.string.prompt_hint), style = body(Theme.DIM, 12f))
+        // One line, cut with an ellipsis when the bar is narrow: the bar stays the same height whatever else shares its row.
+        BasicText(strings.text(R.string.prompt_hint), style = body(Theme.DIM, 12f), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

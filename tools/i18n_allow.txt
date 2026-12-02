@@ -12,3 +12,9 @@ DrawerScreen.kt|/
 HomeScreen.kt|00:00
 # The machine-facing 24 hour pattern, formatted with Locale.ROOT. The drawn clock goes through TimeText.
 LedClock.kt|%02d:%02d
+# Test tags set outside a testTag(...) call: the drop ring's tag is set inside its semantics block, and the cell's tag is chosen
+# by kind. They identify nodes for the e2e driver; nobody reads them.
+PinnedPage.kt|drop_target_ring
+PinnedPage.kt|folder_cell
+PinnedPage.kt|pinned_cell
+PinnedPage.kt|folder_add_row

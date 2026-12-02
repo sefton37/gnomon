@@ -10,8 +10,11 @@ class ArrangeActionsTest {
     private fun folder(name: String, vararg n: String) = Slot.Folder(name, n.map { "p.$it/p.$it.M" })
     private fun on(slot: Int) = ArrangeTarget.OnPage(slot)
 
+    private fun cells(vararg s: Slot?) = HomeLayout(s.toList())
+    private fun appAt(cell: Int, n: String = "a") = HomeLayout(List(cell) { null } + app(n))
+
     @Test
-    fun firstEntryHasNoMoveEarlier() {
+    fun firstCellHasNoMoveEarlier() {
         val l = HomeLayout(listOf(app("a"), app("b"), app("c")))
         val acts = arrangeActions(l, on(0))
         assertFalse(ArrangeAction.MoveEarlier in acts)
@@ -20,14 +23,46 @@ class ArrangeActionsTest {
     }
 
     @Test
-    fun lastEntryHasNoMoveLater() {
-        val l = HomeLayout(listOf(app("a"), app("b"), app("c")))
-        val acts = arrangeActions(l, on(2))
+    fun lastCellHasNoMoveLater() {
+        val acts = arrangeActions(appAt(23), on(23))
         assertFalse(ArrangeAction.MoveLater in acts)
+        assertFalse(ArrangeAction.MoveDown in acts)
         assertTrue(ArrangeAction.MoveEarlier in acts)
-        // A page of one entry can be neither moved earlier nor later.
+        assertTrue(ArrangeAction.MoveUp in acts)
+        // A lone app in the first cell can still be moved later and down: there is room.
         val one = arrangeActions(HomeLayout(listOf(app("a"))), on(0))
-        assertEquals(listOf(ArrangeAction.Unpin), one)
+        assertEquals(listOf(ArrangeAction.MoveLater, ArrangeAction.MoveDown, ArrangeAction.Unpin), one)
+    }
+
+    @Test
+    fun topRowHasNoMoveUp() {
+        for (cell in 0 until GridCells.COLUMNS) assertFalse("cell $cell", ArrangeAction.MoveUp in arrangeActions(appAt(cell), on(cell)))
+        assertTrue(ArrangeAction.MoveUp in arrangeActions(appAt(GridCells.COLUMNS), on(GridCells.COLUMNS)))
+    }
+
+    @Test
+    fun bottomRowHasNoMoveDown() {
+        val firstOfBottom = GridCells.COUNT - GridCells.COLUMNS
+        for (cell in firstOfBottom until GridCells.COUNT) assertFalse("cell $cell", ArrangeAction.MoveDown in arrangeActions(appAt(cell), on(cell)))
+        assertTrue(ArrangeAction.MoveDown in arrangeActions(appAt(firstOfBottom - 1), on(firstOfBottom - 1)))
+    }
+
+    @Test
+    fun moveDownIntoEmptyCellMoves() {
+        val l = cells(app("a"), app("b"))
+        val out = applyArrange(l, on(1), ArrangeAction.MoveDown)
+        assertEquals(app("b"), out.at(5))
+        assertEquals(null, out.at(1))
+        assertEquals(app("a"), out.at(0))
+    }
+
+    @Test
+    fun moveUpIntoOccupiedCellSwaps() {
+        val l = HomeLayout(listOf(app("a"), app("b"), app("c"), app("d"), app("e")))
+        val out = applyArrange(l, on(4), ArrangeAction.MoveUp)
+        assertEquals(app("e"), out.at(0))
+        assertEquals(app("a"), out.at(4))
+        assertEquals(l.keys.sorted(), out.keys.sorted())
     }
 
     @Test
@@ -44,7 +79,7 @@ class ArrangeActionsTest {
         val full = HomeLayout(listOf(app("a"), folder("Big", *(1..12).map { "m$it" }.toTypedArray())))
         assertFalse(ArrangeAction.AddToFolder(1) in arrangeActions(full, on(0)))
         assertEquals(1, applyArrange(l, on(0), ArrangeAction.NewFolder(1)).slots.count { it is Slot.Folder && it.keys.size == 2 && it.keys.contains("p.a/p.a.M") })
-        assertEquals(listOf("p.x1/p.x1.M", "p.x2/p.x2.M", "p.a/p.a.M"), (applyArrange(l, on(0), ArrangeAction.AddToFolder(2)).slots[1] as Slot.Folder).keys)
+        assertEquals(listOf("p.x1/p.x1.M", "p.x2/p.x2.M", "p.a/p.a.M"), (applyArrange(l, on(0), ArrangeAction.AddToFolder(2)).at(2) as Slot.Folder).keys)
     }
 
     @Test

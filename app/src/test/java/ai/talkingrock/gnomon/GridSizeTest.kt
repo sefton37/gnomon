@@ -9,21 +9,17 @@ import java.io.File
 
 class GridSizeTest {
     @Test
-    fun columnsFollowWidthBetweenThreeAndSix() {
-        assertEquals(3, GridSize.columns(280f))
-        assertEquals(4, GridSize.columns(360f))
-        assertEquals(4, GridSize.columns(412f))
-        assertEquals(5, GridSize.columns(480f))
-        assertEquals(6, GridSize.columns(600f))
-        assertEquals(6, GridSize.columns(1600f))
-        assertEquals(3, GridSize.columns(100f))
-        var last = 0
-        for (w in 200..1400) {
-            val c = GridSize.columns(w.toFloat())
-            assertTrue("width $w gave $c", c in 3..6)
-            assertTrue("columns fell as the window grew at $w", c >= last)
-            last = c
-        }
+    fun gridIsFourColumnsBySixRows() {
+        assertEquals(4, GridCells.COLUMNS)
+        assertEquals(6, GridCells.ROWS)
+        assertEquals(24, GridCells.COUNT)
+        assertEquals(LayoutLimits.MAX_SLOTS, GridCells.COUNT)
+        // The shape does not follow the window: a stored cell number means the same cell on every screen.
+        for (w in listOf(200f, 280f, 360f, 412f, 600f, 1600f)) assertEquals(4, GridSize.columns(w))
+        assertEquals(0, GridCells.column(0))
+        assertEquals(3, GridCells.column(7))
+        assertEquals(1, GridCells.row(7))
+        assertEquals(5, GridCells.row(23))
     }
 
     @Test
@@ -40,10 +36,9 @@ class GridSizeTest {
     fun everyCellIsAtLeast48dp() {
         assertTrue(GridSize.CELL_MIN_WIDTH_DP >= 48f)
         assertTrue(GridSize.CELL_MIN_HEIGHT_DP >= 48f)
-        for (w in 280..1600) {
+        for (w in 280..1600) { // four columns across the narrowest window still leave 48 dp or more
             val cell = GridSize.cellWidthDp(w.toFloat())
             assertTrue("a cell is %.1f dp wide at window width %d".format(java.util.Locale.ROOT, cell, w), cell >= 48f)
-            assertTrue("a cell is under the 72 dp design width at %d".format(java.util.Locale.ROOT, w), cell >= GridSize.CELL_MIN_WIDTH_DP)
         }
     }
 

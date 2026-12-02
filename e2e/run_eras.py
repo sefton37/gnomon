@@ -120,6 +120,17 @@ def home_words(nodes):
     return sorted((n["text"] or n["desc"]) for n in nodes if (n["text"] or n["desc"]) and n["rid"] != "led_clock")
 
 
+def all_home_words():
+    """home_words over the whole scrolling column: an era with taller type pushes the last controls below the fold."""
+    seen = set(home_words(dump_app()))
+    base.adb("shell", "input", "swipe", "540", "1700", "540", "500", "400")
+    time.sleep(0.8)
+    seen |= set(home_words(dump_app()))
+    base.adb("shell", "input", "swipe", "540", "500", "540", "1700", "400")
+    time.sleep(0.8)
+    return sorted(seen)
+
+
 def greeting(hour):
     return base.greeting_for(hour)
 
@@ -184,7 +195,7 @@ def _drive_body():
         o["home_pieces_present"] = all(any(n["rid"] == r for n in home) for r in
                                        ("led_clock", "gnomon_line", "prompt_bar", "needs_pane", "held_back_pane", "setup_pane"))
         o["clock_reads_as_time"] = re.fullmatch(r"\d{1,2}:\d\d( [AP]M)?", desc_of(home, "led_clock") or "") is not None
-        words["noaccess"][era] = home_words(home)
+        words["noaccess"][era] = all_home_words()
         keep(era + "-home-noaccess.png", era, "home_noaccess")
         tap_id("prompt_bar")
         drawer = wait_app(base.rid("drawer")) or []
@@ -228,7 +239,7 @@ def _drive_body():
         # The line may end with the held-back clause, so the check is the start of the five-things sentence.
         o["gnomon_line_is_the_template"] = any(
             line.startswith(base.P("line_needs_you", 5, greeting(h), 5).rstrip(".")) for h in device_hours())
-        words["access"][era] = home_words(home)
+        words["access"][era] = all_home_words()
 
     # The era judge looks at the clear sky below the panes, and five need rows (each with its reason and its teaching
     # buttons) now fill that part of the screen. So the shots are taken once the rows are gone: the stand-in app's

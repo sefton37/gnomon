@@ -27,7 +27,8 @@ export DEBUG_APK RELEASE_APK BUILD_TOOLS SDK GNOMON_GRADLE_FLAGS
         mutants e2e e2e-selftest shots-check install-phone era-mutants e2e-eras eras-shots-check eras-perf \
         i18n-check lint-i18n i18n-mutants e2e-i18n i18n-shots-check \
         rank-score rank-corpus-check elo-golden-check rank-mutants e2e-rank \
-        pinned-mutants e2e-pinned e2e-pinned-a11y pinned-shots-check pinned-perf
+        pinned-mutants e2e-pinned e2e-pinned-a11y pinned-shots-check pinned-perf \
+        e2e-grid e2e-grid-a11y e2e-grid-device e2e-guard-selftest
 
 build-debug:
 	@$(GRADLE) assembleDebug
@@ -172,3 +173,21 @@ pinned-shots-check:
 # Cold start with an empty layout and with 24 pins and two folders, in two eras (median of three).
 pinned-perf: build-debug
 	@$(PYTHON) e2e/run_pinned.py perf
+
+# Home grid (spec 682). Emulator end to end for free placement, swap, pause-to-fold, folders, the page boundary,
+# persistence and the dial button.
+e2e-grid: build-debug
+	@$(PYTHON) e2e/run_grid.py run
+
+# Emulator end to end for the grid's access and direction: 48 dp, the button routes, mirrored, expanded, large text.
+e2e-grid-a11y: build-debug
+	@$(PYTHON) e2e/run_grid.py a11y
+
+# The same grid on ONE dev phone, only when the environment names it (GNOMON_DEVICE_SERIAL and GNOMON_DEVICE_ALLOW, the
+# same value in both; GNOMON_DEVICE_MODEL when it is not a Pixel 8 Pro). With nothing named it prints DEVICE_SKIPPED and fails.
+e2e-grid-device: build-debug
+	@$(PYTHON) e2e/run_grid.py device
+
+# The real-device guard, proved with no device: six refusals, two accepts, and a weakened guard must be caught.
+e2e-guard-selftest:
+	@$(PYTHON) tools/e2e_guard_check.py

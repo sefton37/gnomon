@@ -16,7 +16,7 @@ What the first phase (P1) does:
 - **Setup.** Two stock prompts: Android's own Home app prompt, and the system Notification access screen. Both are derived from live state each time; Gnomon stores no flag.
 
 - **Eras.** The background and chrome can be drawn in four computing eras, picked once from the drawer: 70s phosphor (1-bit), 80s 4-bit, 80s 8-bit and 90s 16-bit (the default Field Terminal). The era is one of the stored settings Gnomon keeps; it is a private on-device setting, never random, and never sent anywhere. See the Eras section of the design plan.
-- **Home pages.** Swipe from home toward the end side (to the right in a left-to-right language) to reach the pinned page: a grid of the few apps you choose, up to 24 entries, in your own order. Pin an app with a long press in the drawer, arrange by dragging or with the arrange sheet's buttons, and group apps into folders. The drawer rows show each app's real icon. The layout is stored on the phone only, is not backed up, and there are no badges, counts, suggestions or recents. See Home pages in the design plan.
+- **Home pages.** Swipe from home toward the end side (to the right in a left-to-right language) to reach the pinned page: a grid of the few apps you choose, up to 24 entries, where you put them. Pin an app with a long press in the drawer. The page is a fixed grid of 4 by 6 cells where an icon sits in any cell you drop it on (let go at once to swap two icons, hold over an app until the ring shows to make a folder), with the arrange sheet's buttons for everything a drag does. Folders open, rename and take new apps with an ADD APP list. A PHONE button on home and on the pinned page opens the phone's own dialer; Gnomon never places a call. The drawer rows show each app's real icon. The layout is stored on the phone only, is not backed up, and there are no badges, counts, suggestions or recents. See Home pages in the design plan.
 
 What Gnomon does not do: it has no INTERNET permission, no storage of notifications or apps (the stored settings are the era, the home layout and the learner's ratings, all on the phone), no logging, no analytics, no crash reporting, no accessibility service, no SMS, call log or contacts access, and no model. See [docs/design-plan.md](docs/design-plan.md) for the look, the phase path and the Play policy notes, and [docs/privacy.md](docs/privacy.md) for the privacy draft.
 
@@ -57,6 +57,9 @@ JDK 21 and the Android SDK (platform 36, build-tools 36) are required. Each make
     make eras-shots-check  # judge the era screenshots of the last e2e-eras run
     make eras-perf         # cold-start time in each era on the emulator
     make i18n-check        # no hard-coded UI text; see docs/i18n.md for the language, clock and layout rules
+    make pinned-mutants    # fifteen deliberate breakages of the grid, the codec and the icon cache
+    make e2e-grid          # emulator run: free placement, swap, pause-to-fold, folders, the phone button
+    make e2e-guard-selftest # the real-device guard, proved with no device (see Testing on a real phone in the design plan)
 
 Online and offline: a fresh clone has an empty Gradle cache, so the first build needs network access and `make` runs Gradle online. Once the cache holds this project's dependencies, `make` runs Gradle with `--offline` automatically, so a machine without network still builds. Override either way: `GNOMON_ONLINE=1 make test-count` forces online (needed after a dependency change), `GNOMON_OFFLINE=1 make test-count` forces offline. The repository holds no offline switch in `gradle.properties`.
 

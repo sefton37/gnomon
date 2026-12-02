@@ -7,7 +7,11 @@
 What is real: the home role is granted through the stock system prompt, the notification listener is granted through
 the platform's own notification service and is bound by the system, and every notification is posted through the
 platform's notification service. The app is driven only through adb and uiautomator, the way a person would.
-Nothing here touches a real phone. Pattern from an earlier project by the same author (MIT).
+By default nothing here touches a real phone. The one exception is a dev phone named in the environment (see
+check_target): the target is GNOMON_DEVICE_SERIAL when it is set, else the emulator; a non-emulator target is accepted
+only when it is also listed in GNOMON_DEVICE_ALLOW and its own model reads as GNOMON_DEVICE_MODEL (default Pixel 8 Pro).
+The values live in the caller's shell and are never written to a file or printed. Pattern from an earlier project by the
+same author (MIT).
 """
 import copy
 import json
@@ -31,6 +35,11 @@ EMULATOR = os.path.join(SDK, "emulator", "emulator")
 AVD = os.environ.get("E2E_AVD", "pixel_test")
 PORT = int(os.environ.get("E2E_EMU_PORT", "5580"))
 SERIAL = "emulator-%d" % PORT
+DEVICE_SERIAL_ENV = "GNOMON_DEVICE_SERIAL"
+DEVICE_ALLOW_ENV = "GNOMON_DEVICE_ALLOW"
+DEVICE_MODEL_ENV = "GNOMON_DEVICE_MODEL"
+DEFAULT_DEVICE_MODEL = "Pixel 8 Pro"
+DEVICE_MODE = False
 PKG = "ai.talkingrock.gnomon"
 LISTENER = PKG + "/" + PKG + ".GnomonListenerService"
 HOME_ROLE = "android.app.role.HOME"
@@ -103,10 +112,77 @@ def spoken_time(hour, minute, is24):
 
 # ---------------------------------------------------------------- adb helpers
 
+class GuardRefusal(RuntimeError):
+    """The environment asked for a target this harness must not drive. The message never holds a serial."""
+
+
+def check_target(env, read_model, emulator_serial):
+    """The serial this run may drive and whether it is a real phone, or a GuardRefusal.
+
+    GNOMON_DEVICE_SERIAL unset: the emulator. Set: it must be non-empty, listed exactly (comma separated, no wildcard, no
+    empty entry) in GNOMON_DEVICE_ALLOW, and [read_model] of it must equal GNOMON_DEVICE_MODEL (default Pixel 8 Pro).
+    The allow-list is checked before the device is asked anything, so an unlisted phone sees no adb call at all."""
+    if DEVICE_SERIAL_ENV not in env:
+        return emulator_serial, False
+    wanted = env[DEVICE_SERIAL_ENV]
+    if not wanted.strip():
+        raise GuardRefusal("the device serial is empty")
+    allow = env.get(DEVICE_ALLOW_ENV, "")
+    if not allow.strip():
+        raise GuardRefusal("the device allow-list is missing or empty")
+    entries = allow.split(",")
+    if any(not e.strip() or any(c in e for c in "*?[]") for e in entries):
+        raise GuardRefusal("the device allow-list has an empty entry or a wildcard")
+    if wanted not in [e.strip() for e in entries]:
+        raise GuardRefusal("the device is not in the allow-list")
+    expected = env.get(DEVICE_MODEL_ENV, DEFAULT_DEVICE_MODEL)
+    if read_model(wanted) != expected:
+        raise GuardRefusal("the device model is not the expected dev phone")
+    return wanted, True
+
+
+def _read_model(serial):
+    p = subprocess.run([ADB_BIN, "-s", serial, "shell", "getprop", "ro.product.model"], capture_output=True, timeout=30)
+    return p.stdout.decode(errors="replace").strip()
+
+
+_target = {"done": False}
+
+
+def ensure_target():
+    """Resolve the target once, before the first adb call of the run."""
+    global SERIAL, DEVICE_MODE
+    if _target["done"]:
+        return
+    SERIAL, DEVICE_MODE = check_target(os.environ, _read_model, SERIAL)
+    _target["done"] = True
+
+
+# Verbs a run on a real phone never uses. adb itself and the shell are both checked.
+DEVICE_DENIED_ADB = {"uninstall", "reboot", "kill-server", "emu", "root", "unroot", "remount", "sideload", "disable-verity"}
+DEVICE_DENIED_SHELL = ("pm uninstall", "reboot", "recovery", "svc power", "su ", "su\t", "wipe", "settings put secure", "cmd role")
+
+
+def device_command_allowed(args):
+    """False for a command a run on a real phone must not send: the destructive verbs, clearing any package but Gnomon."""
+    if args and args[0] in DEVICE_DENIED_ADB:
+        return False
+    if args and args[0] == "shell":
+        line = " ".join(args[1:])
+        if any(line.startswith(d) or (" " + d) in line for d in DEVICE_DENIED_SHELL):
+            return False
+        if line.startswith("pm clear") and line.split()[-1] != PKG:
+            return False
+    return True
+
+
 def adb(*args, check=True, binary=False, timeout=90):
-    # Every call is pinned to the emulator by serial. A real phone on the same adb server is never addressed.
-    if not SERIAL.startswith("emulator-"):
-        raise RuntimeError("refusing to run adb against a non-emulator serial: " + SERIAL)
+    # Every call is pinned to the one resolved target by serial. A phone that is not listed is never addressed.
+    ensure_target()
+    if not (DEVICE_MODE or SERIAL.startswith("emulator-")):
+        raise GuardRefusal("refusing to run adb against a non-emulator target")
+    if DEVICE_MODE and not device_command_allowed(args):
+        raise GuardRefusal("refusing a command a real phone must not receive: " + (args[0] if args else ""))
     p = subprocess.run([ADB_BIN, "-s", SERIAL, *args], capture_output=True, timeout=timeout)
     if check and p.returncode != 0:
         raise RuntimeError("adb %s failed: %s" % (" ".join(args), p.stderr.decode(errors="replace")))
@@ -133,15 +209,21 @@ def restore_animation_scales():
 
 
 def start_emulator():
+    """Boot the emulator (or reuse the running one) and turn the animations off. On a listed dev phone nothing is booted:
+    the animation scales are saved, turned off, and put back by restore_animation_scales."""
+    ensure_target()
     devices = subprocess.run([ADB_BIN, "devices"], capture_output=True, text=True).stdout
     proc = None
-    if SERIAL not in devices:
+    if DEVICE_MODE:
+        subprocess.run([ADB_BIN, "-s", SERIAL, "wait-for-device"], timeout=60)
+    elif SERIAL not in devices:
         log = open(os.path.join(OUT, "emulator.log"), "w")
         proc = subprocess.Popen(
             [EMULATOR, "-avd", AVD, "-no-window", "-no-audio", "-no-snapshot", "-no-boot-anim",
              "-gpu", "swiftshader_indirect", "-port", str(PORT)],
             stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
-    subprocess.run([ADB_BIN, "-s", SERIAL, "wait-for-device"], timeout=300)
+    if not DEVICE_MODE:
+        subprocess.run([ADB_BIN, "-s", SERIAL, "wait-for-device"], timeout=300)
     deadline = time.time() + 360
     while time.time() < deadline:
         if adb("shell", "getprop", "sys.boot_completed", check=False).strip() == "1":
@@ -153,7 +235,8 @@ def start_emulator():
         # Saved before the first change, so the run can put the emulator's own values back (restore_animation_scales).
         ANIM_SAVED.setdefault(key, adb("shell", "settings", "get", "global", key, check=False).strip())
         adb("shell", "settings", "put", "global", key, "0")
-    adb("shell", "input", "keyevent", "82", check=False)
+    if not DEVICE_MODE:
+        adb("shell", "input", "keyevent", "82", check=False)
     return proc
 
 
@@ -213,7 +296,7 @@ def restore_timezone(saved):
 
 def stop_emulator(proc):
     """Stop only an emulator this run started."""
-    if proc is None:
+    if proc is None or DEVICE_MODE:
         return
     subprocess.run([ADB_BIN, "-s", SERIAL, "emu", "kill"], capture_output=True, timeout=60)
     try:

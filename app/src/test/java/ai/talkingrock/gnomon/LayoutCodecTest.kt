@@ -37,22 +37,24 @@ class LayoutCodecTest {
     @Test
     fun unknownVersionResolvesToEmpty() {
         val text = LayoutCodec.encode(sample())
-        assertEquals(HomeLayout(), LayoutCodec.decode(text.replaceFirst("gnomon-layout 1", "gnomon-layout 2")))
-        assertEquals(HomeLayout(), LayoutCodec.decode(text.replaceFirst("gnomon-layout 1", "something else")))
+        assertEquals(HomeLayout(), LayoutCodec.decode(text.replaceFirst("gnomon-layout 2", "gnomon-layout 3")))
+        assertEquals(HomeLayout(), LayoutCodec.decode(text.replaceFirst("gnomon-layout 2", "something else")))
     }
 
     @Test
     fun emptyLayoutRoundTrips() {
         assertEquals(HomeLayout(), LayoutCodec.decode(LayoutCodec.encode(HomeLayout())))
-        assertEquals("gnomon-layout 1", LayoutCodec.encode(HomeLayout()))
+        assertEquals("gnomon-layout 2", LayoutCodec.encode(HomeLayout()))
     }
 
     @Test
     fun corruptTextDecodesToEmpty() {
         val good = LayoutCodec.encode(sample())
         val bad = listOf(
-            null, "", "\n", "gnomon-layout 1\nZ\tx", "gnomon-layout 1\nA", "gnomon-layout 1\nA\ta\tb",
-            "gnomon-layout 1\nF\tonly-a-name", "gnomon-layout 1\nA\tbroken%zz", "gnomon-layout 1\nA\tcut%4",
+            null, "", "\n", "gnomon-layout 2\nZ\tx", "gnomon-layout 2\nA", "gnomon-layout 2\nA\t0\ta\tb",
+            "gnomon-layout 2\nF\t0\tonly-a-name", "gnomon-layout 2\nA\t0\tbroken%zz", "gnomon-layout 2\nA\t0\tcut%4",
+            "gnomon-layout 2\nA\tnot-a-number\tp.a/p.a.M", "gnomon-layout 2\nA\tp.a/p.a.M",
+            "gnomon-layout 1\nZ\tx", "gnomon-layout 1\nA", "gnomon-layout 1\nA\ta\tb", "gnomon-layout 1\nF\tonly-a-name",
             good.substring(0, good.length / 2) + "%", "\u0000\u0001\u0002", "x".repeat(100_000),
         )
         for (b in bad) assertEquals("input: " + b?.take(30), HomeLayout(), LayoutCodec.decode(b))

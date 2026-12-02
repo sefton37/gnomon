@@ -387,4 +387,37 @@
     <!-- Button that closes the arrange sheet without changing anything. Short, pixel font. -->
     <string name="arrange_close">Done</string>
 
+    <!-- Arrange button: move this entry one row up on the pinned grid. An app in that cell swaps places with it. -->
+    <string name="arrange_move_up">Move up</string>
+
+    <!-- Arrange button: move this entry one row down on the pinned grid. An app in that cell swaps places with it. -->
+    <string name="arrange_move_down">Move down</string>
+
+    <!-- Button in an open folder that lists the apps that can be added to it. Short, pixel font. -->
+    <string name="button_folder_add_app">Add app</string>
+
+    <!-- Spoken description of the button in an open folder that lists the apps that can be added to it. -->
+    <string name="folder_add_description">Add an app to this folder</string>
+
+    <!-- Title of the list of apps that can be added to an open folder. -->
+    <string name="folder_add_title">Add an app</string>
+
+    <!-- Shown in that list when the folder already holds every app on the phone. -->
+    <string name="folder_add_empty">Every app is already in this folder.</string>
+
+    <!-- Button that leaves the list of apps without adding one. Short, pixel font. -->
+    <string name="button_folder_add_cancel">Cancel</string>
+
+    <!-- Button on the home and pinned pages that opens the phone\'s own dialer. One word, pixel font. -->
+    <string name="button_phone">Phone</string>
+
+    <!-- Spoken description of the button that opens the phone\'s own dialer. Says what happens: it opens the dialer, it does not call. -->
+    <string name="phone_description">Open the phone dialer</string>
+
+    <!-- One short line shown when the phone has no dialer app to open. -->
+    <string name="phone_missing">No phone app was found.</string>
+
+    <!-- Spoken and shown state of the ring around the cell an icon is held over long enough: letting go now makes a folder or adds the app to one. -->
+    <string name="drop_ring_description">Release to make a folder</string>
+
 </resources>

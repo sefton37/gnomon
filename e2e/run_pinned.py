@@ -113,6 +113,39 @@ def drag(src, dst_x, dst_y, ms=1000):
     base.adb("shell", "input", "draganddrop", str(src["cx"]), str(src["cy"]), str(dst_x), str(dst_y), str(ms))
 
 
+def tevent(kind, x, y):
+    base.adb("shell", "input", "motionevent", kind, str(int(x)), str(int(y)))
+
+
+HOLD_S = 0.9     # a touch held this long is a long press
+DWELL_S = 1.2    # held over the target this long is past the 450 ms pause, with room for slow adb round trips
+
+
+def paused_drag(src, dst, pause_s=DWELL_S, probe=None, release=True, back_to=None):
+    """Press and hold at [src] (a long press), move to [dst], hold there for [pause_s], run [probe] with the finger still
+    down, then lift (at [back_to] when given, for instance off the grid so the release changes nothing)."""
+    (sx, sy), (dx, dy) = src, dst
+    tevent("DOWN", sx, sy)
+    time.sleep(HOLD_S)
+    for i in (1, 2, 3):
+        tevent("MOVE", sx + (dx - sx) * i // 4, sy + (dy - sy) * i // 4)
+    tevent("MOVE", dx, dy)
+    time.sleep(pause_s)
+    seen = probe() if probe else None
+    if back_to:
+        tevent("MOVE", back_to[0], back_to[1])
+        time.sleep(0.3)
+    if release:
+        end = back_to or dst
+        tevent("UP", end[0], end[1])
+    return seen
+
+
+def fold(src, dst):
+    """Make a folder: hold [src] over [dst] past the pause, then let go. Both are nodes."""
+    paused_drag((src["cx"], src["cy"]), (dst["cx"], dst["cy"]))
+
+
 def screen():
     out = base.adb("shell", "wm", "size")
     w, h = map(int, re.search(r"(\d+)x(\d+)", out.splitlines()[-1]).groups())
@@ -139,6 +172,17 @@ def back_to_home_swipe(w, h, rtl=False):
         swipe_x(0.70, 0.10, w, h)
     else:
         swipe_x(0.30, 0.90, w, h)
+
+
+def go_home_page(w, h, rtl=False):
+    """The finger move that returns to home (the same as back_to_home_swipe), named without the verb for drivers that must not hold it."""
+    back_to_home_swipe(w, h, rtl)
+
+
+def scroll_page(w, h, up=True):
+    """A vertical finger move across the middle of the screen: up scrolls a list toward its end."""
+    a, b = (0.70, 0.25) if up else (0.25, 0.70)
+    base.adb("shell", "input", "swipe", str(w // 2), str(int(h * a)), str(w // 2), str(int(h * b)), "400")
 
 
 def screencap():
@@ -239,7 +283,8 @@ def shot(name, shots, kind, era=None, nodes=None):
     if nodes is not None:
         entry["nodes"] = [{k: n[k] for k in ("rid", "text", "desc", "x1", "y1", "x2", "y2")} for n in nodes
                           if n["rid"] in ("app_row", "app_icon", "pinned_cell", "folder_cell", "folder_member", "prompt_bar",
-                                          "btn_open_home", "pinned_page", "folder_pane", "drawer")]
+                                          "btn_open_home", "pinned_page", "folder_pane", "drawer", "btn_dial", "pinned_grid",
+                                          "drop_target_ring")]
     shots.append(entry)
 
 
@@ -324,10 +369,10 @@ def launcher_components():
 # ---------------------------------------------------------------- the stored layout, written the way the app reads it
 
 def layout_text(slots):
-    """slots: ("A", key) or ("F", name, [keys]); the codec's own text, one slot a line."""
-    lines = ["gnomon-layout 1"]
-    for s in slots:
-        lines.append("A\t" + s[1] if s[0] == "A" else "F\t" + s[1] + "\t" + "\t".join(s[2]))
+    """slots: ("A", key) or ("F", name, [keys]), seated in cells 0 up; the codec's version 2 text, one entry a line."""
+    lines = ["gnomon-layout 2"]
+    for cell, s in enumerate(slots):
+        lines.append("A\t%d\t%s" % (cell, s[1]) if s[0] == "A" else "F\t%d\t%s\t%s" % (cell, s[1], "\t".join(s[2])))
     return "\n".join(lines)
 
 
@@ -474,17 +519,17 @@ def scenario_arrange_by_drag_and_buttons(ctx):
     nodes = go_pinned(w, h)
     obs["four_pins_in_drawer_order"] = order(nodes) == labels
     cs = cells(nodes)
-    # Drag the first onto the outer edge of the fourth: a reorder, not a folder.
+    # Drag the first onto the fourth and let go at once: no pause, so no folder; the two exchange cells.
     for attempt in range(2):
-        drag(cs[0], cs[3]["x2"] - 8, cs[3]["cy"])
+        drag(cs[0], cs[3]["cx"], cs[3]["cy"])
         time.sleep(1.2)
         nodes = dump()
         if has("folder_pane")(nodes):
             tap_id("btn_close_folder")
         if order(nodes) != labels:
             break
-    want = labels[1:] + labels[:1]
-    obs["drag_reorders_the_first_to_the_end_of_the_row"] = order(nodes) == want
+    want = [labels[3], labels[1], labels[2], labels[0]]
+    obs["drag_swaps_the_first_and_the_fourth_cell"] = order(nodes) == want
     ctx["order_after_drag"] = order(nodes)
     shot("pinned-arranged.png", ctx["shots"], "pinned_arranged", None, nodes)
     # The same reorder through the buttons alone: the first entry later, twice.
@@ -521,9 +566,9 @@ def scenario_folders(ctx):
     nodes = go_pinned(w, h)
     before = order(nodes)
     cs = cells(nodes)
-    drag(cs[1], cs[0]["cx"], cs[0]["cy"])
+    fold(cs[1], cs[0])
     nodes = wait(has("folder_pane"), 8) or []
-    obs["drop_on_an_app_makes_a_folder_and_opens_its_name_field"] = bool(nodes) and has("folder_name_field")(nodes)
+    obs["a_paused_drop_on_an_app_makes_a_folder_and_opens_its_name_field"] = bool(nodes) and has("folder_name_field")(nodes)
     obs["folder_holds_both_apps"] = len([n for n in nodes if n["rid"] == "folder_member"]) == 2
     type_name("Tools")
     shot("folder-open.png", ctx["shots"], "folder_open", None, dump())
@@ -554,7 +599,7 @@ def scenario_persistence(ctx):
     # A folder again, with a name, and a filler app pinned as well, then the era changed through the picker.
     nodes = go_pinned(w, h)
     cs = cells(nodes)
-    drag(cs[1], cs[0]["cx"], cs[0]["cy"])
+    fold(cs[1], cs[0])
     wait(has("folder_pane"), 8)
     type_name("Tools")
     tap_id("btn_close_folder")
@@ -606,10 +651,20 @@ def era_shots(ctx):
     labels = [pin_visible_row(i) for i in range(6)]
     nodes = go_pinned(w, h)
     cs = cells(nodes)
-    drag(cs[5], cs[4]["cx"], cs[4]["cy"])
+    fold(cs[5], cs[4])  # the folder takes cell 4 and leaves cell 5 empty
     wait(has("folder_pane"), 8)
     tap_id("btn_close_folder")
     wait(lacks("folder_pane"))
+    nodes = dump()
+    grid = find(nodes, "pinned_grid")
+    cw, rh = (grid["x2"] - grid["x1"]) / 4, (grid["y2"] - grid["y1"]) / 6
+
+    def center(cell):
+        return int(grid["x1"] + (cell % 4 + 0.5) * cw), int(grid["y1"] + (cell // 4 + 0.5) * rh)
+    c2 = next(n for n in cells(nodes) if n["rid"] == "pinned_cell" and abs(n["cx"] - center(2)[0]) < cw / 3 and abs(n["cy"] - center(2)[1]) < rh / 3)
+    drag(c2, center(14)[0], center(14)[1])  # a free placement: cell 2 is left empty, cell 14 holds the icon
+    time.sleep(1.5)
+    ctx["grid_facts"] = {"free_cell": 14, "holes": [2, 5], "ring_from": 0, "ring_over": 1}
     ctx["shot_labels"] = labels
     for era in ("field16", "phosphor70"):
         text = read_prefs()
@@ -638,6 +693,13 @@ def era_shots(ctx):
         time.sleep(0.8)
         nodes = dump()
         shot("%s-pinned.png" % era, ctx["shots"], "pinned", era, nodes)
+        # The ring: hold the first icon over its neighbour past the pause, look, then lead it off the grid and let go (nothing changes).
+        grid = find(nodes, "pinned_grid")
+        if grid:
+            cw, rh = (grid["x2"] - grid["x1"]) / 4, (grid["y2"] - grid["y1"]) / 6
+            at = lambda c: (int(grid["x1"] + (c % 4 + 0.5) * cw), int(grid["y1"] + (c // 4 + 0.5) * rh))  # noqa: E731
+            paused_drag(at(0), at(1), probe=lambda: shot("%s-ring.png" % era, ctx["shots"], "ring", era, dump()), back_to=(at(0)[0], max(10, grid["y1"] - 60)))
+            time.sleep(1.0)
         fc = find(nodes, "folder_cell")
         if fc:
             base.tap(fc)
@@ -679,7 +741,7 @@ def seed_for_a11y(ctx):
         pin_visible_row(i)
     nodes = go_pinned(w, h)
     cs = cells(nodes)
-    drag(cs[4], cs[3]["cx"], cs[3]["cy"])
+    fold(cs[4], cs[3])
     wait(has("folder_pane"), 8)
     tap_id("btn_close_folder")
     wait(lacks("folder_pane"))
@@ -985,7 +1047,7 @@ def run_mode(names, runners, label, results_name, with_shots=False):
         fails.append("era_shots:" + ctx["shots_failed"])
     with open(os.path.join(OUT, results_name), "w") as fh:
         json.dump({"run_started": started, "results": results, "shots": ctx["shots"],
-                   "shot_labels": ctx.get("shot_labels"), "width": ctx["w"], "height": ctx["h"], "density": ctx["dens"]}, fh, indent=1)
+                   "shot_labels": ctx.get("shot_labels"), "grid_facts": ctx.get("grid_facts"), "width": ctx["w"], "height": ctx["h"], "density": ctx["dens"]}, fh, indent=1)
     for k in fails:
         print("FAIL", k, file=sys.stderr)
     print("%s scenarios=%d pass=%d fails=%d" % (label, len(names), passed, len(fails)))
@@ -1013,9 +1075,9 @@ def cold_start_ms():
 
 
 def full_layout(keys):
-    """24 slots: two folders (three and two apps) and 22 single apps."""
-    assert len(keys) >= 27, "the device holds too few launcher entries: %d" % len(keys)
-    slots = [("F", "Work", keys[0:3]), ("F", "Play", keys[3:5])] + [("A", k) for k in keys[5:27]]
+    """24 cells, all taken: three folders (three, two and two apps) and 21 single apps."""
+    assert len(keys) >= 28, "the device holds too few launcher entries: %d" % len(keys)
+    slots = [("F", "Work", keys[0:3]), ("F", "Play", keys[3:5]), ("F", "Read", keys[5:7])] + [("A", k) for k in keys[7:28]]
     assert len(slots) == 24
     return layout_text(slots)
 
