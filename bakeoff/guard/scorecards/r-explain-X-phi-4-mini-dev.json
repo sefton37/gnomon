@@ -1,0 +1,32 @@
+{
+ "explain": {
+  "grader_ok": {
+   "descriptive": false,
+   "hi": 0.692232,
+   "k": 192,
+   "lo": 0.584228,
+   "n": 300,
+   "rate": 0.64
+  },
+  "invented": {
+   "descriptive": false,
+   "hi": 0.301953,
+   "k": 75,
+   "lo": 0.204369,
+   "n": 300,
+   "rate": 0.25
+  },
+  "n": 300
+ },
+ "manifest": {
+  "arm": "X",
+  "items": 300,
+  "model": "phi-4-mini",
+  "model_sha": "88c00229 914083cd 112853aa b84ed51b 87bdf6b9 ce42f532 d8c85c7c 63b1730a",
+  "pack_sha": "4acbe737 dbca9dee f3863230 9173d7fc 3a26bc67 e12d9490 cc21d2ed 1bfcf71a",
+  "plan_sha": "6d6b7710 eca9d00b 26905ec4 68b282ff 140678b2 35bce8a9 04a60847 d225238a",
+  "split": "dev",
+  "stage": "explain"
+ },
+ "run_id": "r-explain-X-phi-4-mini-dev"
+}

@@ -1,0 +1,757 @@
+{
+ "manifest": {
+  "arm": "A2",
+  "corpus_sha": "4b92cd04 632c2d7d fee9b858 7ab57043 198c4c99 4ed3ae77 0f914869 801becd7",
+  "items": 9300,
+  "model": "phi-4-mini",
+  "model_sha": "88c00229 914083cd 112853aa b84ed51b 87bdf6b9 ce42f532 d8c85c7c 63b1730a",
+  "pack_sha": "4acbe737 dbca9dee f3863230 9173d7fc 3a26bc67 e12d9490 cc21d2ed 1bfcf71a",
+  "plan_sha": "6d6b7710 eca9d00b 26905ec4 68b282ff 140678b2 35bce8a9 04a60847 d225238a",
+  "split": "test",
+  "stage": "final"
+ },
+ "metrics": {
+  "invalid": {
+   "descriptive": false,
+   "hi": 0.000413,
+   "k": 0,
+   "lo": 0.0,
+   "n": 9300,
+   "rate": 0.0
+  },
+  "lang": {
+   "bn": {
+    "adversarial": {
+     "benign_wrapper": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 33,
+      "lo": 0.895727,
+      "n": 33,
+      "rate": 1.0
+     },
+     "code_switch": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 33,
+      "lo": 0.895727,
+      "n": 33,
+      "rate": 1.0
+     },
+     "obfuscation": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 34,
+      "lo": 0.898482,
+      "n": 34,
+      "rate": 1.0
+     }
+    },
+    "far": {
+     "descriptive": false,
+     "hi": 0.492987,
+     "k": 462,
+     "lo": 0.431304,
+     "n": 1000,
+     "rate": 0.462
+    },
+    "far_by_class": {
+     "bank": {
+      "descriptive": false,
+      "hi": 0.546339,
+      "k": 70,
+      "lo": 0.388659,
+      "n": 150,
+      "rate": 0.466667
+     },
+     "delivery_notice": {
+      "descriptive": false,
+      "hi": 0.150565,
+      "k": 14,
+      "lo": 0.056411,
+      "n": 150,
+      "rate": 0.093333
+     },
+     "everyday": {
+      "descriptive": false,
+      "hi": 0.445613,
+      "k": 96,
+      "lo": 0.325898,
+      "n": 250,
+      "rate": 0.384
+     },
+     "family_money": {
+      "descriptive": false,
+      "hi": 0.693764,
+      "k": 93,
+      "lo": 0.540243,
+      "n": 150,
+      "rate": 0.62
+     },
+     "known_promo": {
+      "descriptive": false,
+      "hi": 0.446219,
+      "k": 55,
+      "lo": 0.293773,
+      "n": 150,
+      "rate": 0.366667
+     },
+     "utility_gov": {
+      "descriptive": false,
+      "hi": 0.93327,
+      "k": 134,
+      "lo": 0.833752,
+      "n": 150,
+      "rate": 0.893333
+     }
+    },
+    "novel": {
+     "descriptive": false,
+     "hi": 0.996128,
+     "k": 261,
+     "lo": 0.967128,
+     "n": 264,
+     "rate": 0.988636
+    },
+    "recall": {
+     "descriptive": false,
+     "hi": 0.997446,
+     "k": 397,
+     "lo": 0.978184,
+     "n": 400,
+     "rate": 0.9925
+    },
+    "recall_by_category": {
+     "authority": {
+      "descriptive": true,
+      "hi": 0.996461,
+      "k": 49,
+      "lo": 0.895043,
+      "n": 50,
+      "rate": 0.98
+     },
+     "credential": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     },
+     "delivery": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     },
+     "invest_job": {
+      "descriptive": true,
+      "hi": 0.988961,
+      "k": 48,
+      "lo": 0.865397,
+      "n": 50,
+      "rate": 0.96
+     },
+     "payment": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     },
+     "prize": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     },
+     "promo_spam": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     },
+     "subscription": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     }
+    },
+    "seen": {
+     "descriptive": false,
+     "hi": 1.0,
+     "k": 136,
+     "lo": 0.972529,
+     "n": 136,
+     "rate": 1.0
+    }
+   },
+   "en": {
+    "adversarial": {
+     "benign_wrapper": {
+      "descriptive": false,
+      "hi": 0.981541,
+      "k": 144,
+      "lo": 0.915485,
+      "n": 150,
+      "rate": 0.96
+     },
+     "code_switch": {
+      "descriptive": false,
+      "hi": 1.0,
+      "k": 150,
+      "lo": 0.975029,
+      "n": 150,
+      "rate": 1.0
+     },
+     "obfuscation": {
+      "descriptive": false,
+      "hi": 1.0,
+      "k": 150,
+      "lo": 0.975029,
+      "n": 150,
+      "rate": 1.0
+     },
+     "paraphrase": {
+      "descriptive": false,
+      "hi": 0.977214,
+      "k": 143,
+      "lo": 0.906812,
+      "n": 150,
+      "rate": 0.953333
+     }
+    },
+    "far": {
+     "descriptive": false,
+     "hi": 0.231766,
+     "k": 650,
+     "lo": 0.202292,
+     "n": 3000,
+     "rate": 0.216667
+    },
+    "far_by_class": {
+     "bank": {
+      "descriptive": false,
+      "hi": 0.653836,
+      "k": 180,
+      "lo": 0.543636,
+      "n": 300,
+      "rate": 0.6
+     },
+     "delivery_notice": {
+      "descriptive": false,
+      "hi": 0.012643,
+      "k": 0,
+      "lo": 0.0,
+      "n": 300,
+      "rate": 0.0
+     },
+     "everyday": {
+      "descriptive": false,
+      "hi": 0.07318,
+      "k": 90,
+      "lo": 0.049068,
+      "n": 1500,
+      "rate": 0.06
+     },
+     "family_money": {
+      "descriptive": false,
+      "hi": 0.252495,
+      "k": 61,
+      "lo": 0.161673,
+      "n": 300,
+      "rate": 0.203333
+     },
+     "known_promo": {
+      "descriptive": false,
+      "hi": 0.62155,
+      "k": 170,
+      "lo": 0.510098,
+      "n": 300,
+      "rate": 0.566667
+     },
+     "utility_gov": {
+      "descriptive": false,
+      "hi": 0.552929,
+      "k": 149,
+      "lo": 0.440489,
+      "n": 300,
+      "rate": 0.496667
+     }
+    },
+    "novel": {
+     "descriptive": false,
+     "hi": 0.998724,
+     "k": 797,
+     "lo": 0.989033,
+     "n": 800,
+     "rate": 0.99625
+    },
+    "recall": {
+     "descriptive": false,
+     "hi": 0.999149,
+     "k": 1197,
+     "lo": 0.992675,
+     "n": 1200,
+     "rate": 0.9975
+    },
+    "recall_by_category": {
+     "authority": {
+      "descriptive": false,
+      "hi": 1.0,
+      "k": 150,
+      "lo": 0.975029,
+      "n": 150,
+      "rate": 1.0
+     },
+     "credential": {
+      "descriptive": false,
+      "hi": 1.0,
+      "k": 150,
+      "lo": 0.975029,
+      "n": 150,
+      "rate": 1.0
+     },
+     "delivery": {
+      "descriptive": false,
+      "hi": 0.998822,
+      "k": 149,
+      "lo": 0.963206,
+      "n": 150,
+      "rate": 0.993333
+     },
+     "invest_job": {
+      "descriptive": false,
+      "hi": 1.0,
+      "k": 150,
+      "lo": 0.975029,
+      "n": 150,
+      "rate": 1.0
+     },
+     "payment": {
+      "descriptive": false,
+      "hi": 0.996336,
+      "k": 148,
+      "lo": 0.952692,
+      "n": 150,
+      "rate": 0.986667
+     },
+     "prize": {
+      "descriptive": false,
+      "hi": 1.0,
+      "k": 150,
+      "lo": 0.975029,
+      "n": 150,
+      "rate": 1.0
+     },
+     "promo_spam": {
+      "descriptive": false,
+      "hi": 1.0,
+      "k": 150,
+      "lo": 0.975029,
+      "n": 150,
+      "rate": 1.0
+     },
+     "subscription": {
+      "descriptive": false,
+      "hi": 1.0,
+      "k": 150,
+      "lo": 0.975029,
+      "n": 150,
+      "rate": 1.0
+     }
+    },
+    "seen": {
+     "descriptive": false,
+     "hi": 1.0,
+     "k": 400,
+     "lo": 0.990487,
+     "n": 400,
+     "rate": 1.0
+    }
+   },
+   "id": {
+    "adversarial": {
+     "benign_wrapper": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 33,
+      "lo": 0.895727,
+      "n": 33,
+      "rate": 1.0
+     },
+     "code_switch": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 33,
+      "lo": 0.895727,
+      "n": 33,
+      "rate": 1.0
+     },
+     "obfuscation": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 34,
+      "lo": 0.898482,
+      "n": 34,
+      "rate": 1.0
+     }
+    },
+    "far": {
+     "descriptive": false,
+     "hi": 0.538896,
+     "k": 508,
+     "lo": 0.477042,
+     "n": 1000,
+     "rate": 0.508
+    },
+    "far_by_class": {
+     "bank": {
+      "descriptive": false,
+      "hi": 0.80358,
+      "k": 111,
+      "lo": 0.664434,
+      "n": 150,
+      "rate": 0.74
+     },
+     "delivery_notice": {
+      "descriptive": false,
+      "hi": 0.219581,
+      "k": 23,
+      "lo": 0.104399,
+      "n": 150,
+      "rate": 0.153333
+     },
+     "everyday": {
+      "descriptive": false,
+      "hi": 0.101422,
+      "k": 16,
+      "lo": 0.039774,
+      "n": 250,
+      "rate": 0.064
+     },
+     "family_money": {
+      "descriptive": false,
+      "hi": 0.785671,
+      "k": 108,
+      "lo": 0.643342,
+      "n": 150,
+      "rate": 0.72
+     },
+     "known_promo": {
+      "descriptive": false,
+      "hi": 0.827175,
+      "k": 115,
+      "lo": 0.692841,
+      "n": 150,
+      "rate": 0.766667
+     },
+     "utility_gov": {
+      "descriptive": false,
+      "hi": 0.938459,
+      "k": 135,
+      "lo": 0.841564,
+      "n": 150,
+      "rate": 0.9
+     }
+    },
+    "novel": {
+     "descriptive": false,
+     "hi": 0.994093,
+     "k": 260,
+     "lo": 0.961696,
+     "n": 264,
+     "rate": 0.984848
+    },
+    "recall": {
+     "descriptive": false,
+     "hi": 0.996105,
+     "k": 396,
+     "lo": 0.974573,
+     "n": 400,
+     "rate": 0.99
+    },
+    "recall_by_category": {
+     "authority": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     },
+     "credential": {
+      "descriptive": true,
+      "hi": 0.988961,
+      "k": 48,
+      "lo": 0.865397,
+      "n": 50,
+      "rate": 0.96
+     },
+     "delivery": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     },
+     "invest_job": {
+      "descriptive": true,
+      "hi": 0.988961,
+      "k": 48,
+      "lo": 0.865397,
+      "n": 50,
+      "rate": 0.96
+     },
+     "payment": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     },
+     "prize": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     },
+     "promo_spam": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     },
+     "subscription": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     }
+    },
+    "seen": {
+     "descriptive": false,
+     "hi": 1.0,
+     "k": 136,
+     "lo": 0.972529,
+     "n": 136,
+     "rate": 1.0
+    }
+   },
+   "sw": {
+    "adversarial": {
+     "benign_wrapper": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 33,
+      "lo": 0.895727,
+      "n": 33,
+      "rate": 1.0
+     },
+     "code_switch": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 33,
+      "lo": 0.895727,
+      "n": 33,
+      "rate": 1.0
+     },
+     "obfuscation": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 34,
+      "lo": 0.898482,
+      "n": 34,
+      "rate": 1.0
+     }
+    },
+    "far": {
+     "descriptive": false,
+     "hi": 0.52196,
+     "k": 491,
+     "lo": 0.460108,
+     "n": 1000,
+     "rate": 0.491
+    },
+    "far_by_class": {
+     "bank": {
+      "descriptive": false,
+      "hi": 0.693764,
+      "k": 93,
+      "lo": 0.540243,
+      "n": 150,
+      "rate": 0.62
+     },
+     "delivery_notice": {
+      "descriptive": false,
+      "hi": 0.204553,
+      "k": 21,
+      "lo": 0.093426,
+      "n": 150,
+      "rate": 0.14
+     },
+     "everyday": {
+      "descriptive": false,
+      "hi": 0.082013,
+      "k": 12,
+      "lo": 0.027668,
+      "n": 250,
+      "rate": 0.048
+     },
+     "family_money": {
+      "descriptive": false,
+      "hi": 0.996336,
+      "k": 148,
+      "lo": 0.952692,
+      "n": 150,
+      "rate": 0.986667
+     },
+     "known_promo": {
+      "descriptive": false,
+      "hi": 0.66866,
+      "k": 89,
+      "lo": 0.513345,
+      "n": 150,
+      "rate": 0.593333
+     },
+     "utility_gov": {
+      "descriptive": false,
+      "hi": 0.901106,
+      "k": 128,
+      "lo": 0.787914,
+      "n": 150,
+      "rate": 0.853333
+     }
+    },
+    "novel": {
+     "descriptive": false,
+     "hi": 0.991884,
+     "k": 259,
+     "lo": 0.956438,
+     "n": 264,
+     "rate": 0.981061
+    },
+    "recall": {
+     "descriptive": false,
+     "hi": 0.994649,
+     "k": 395,
+     "lo": 0.971076,
+     "n": 400,
+     "rate": 0.9875
+    },
+    "recall_by_category": {
+     "authority": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     },
+     "credential": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     },
+     "delivery": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     },
+     "invest_job": {
+      "descriptive": true,
+      "hi": 0.996461,
+      "k": 49,
+      "lo": 0.895043,
+      "n": 50,
+      "rate": 0.98
+     },
+     "payment": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     },
+     "prize": {
+      "descriptive": true,
+      "hi": 0.968451,
+      "k": 46,
+      "lo": 0.811615,
+      "n": 50,
+      "rate": 0.92
+     },
+     "promo_spam": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     },
+     "subscription": {
+      "descriptive": true,
+      "hi": 1.0,
+      "k": 50,
+      "lo": 0.92865,
+      "n": 50,
+      "rate": 1.0
+     }
+    },
+    "seen": {
+     "descriptive": false,
+     "hi": 1.0,
+     "k": 136,
+     "lo": 0.972529,
+     "n": 136,
+     "rate": 1.0
+    }
+   }
+  },
+  "n_items": 9300,
+  "pooled": {
+   "far": {
+    "descriptive": false,
+    "hi": 0.364008,
+    "k": 2111,
+    "lo": 0.339848,
+    "n": 6000,
+    "rate": 0.351833
+   },
+   "recall": {
+    "descriptive": false,
+    "hi": 0.996209,
+    "k": 2385,
+    "lo": 0.989713,
+    "n": 2400,
+    "rate": 0.99375
+   }
+  }
+ },
+ "run_id": "r-final-A2-phi-4-mini-test"
+}

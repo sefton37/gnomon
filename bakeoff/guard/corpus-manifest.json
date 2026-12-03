@@ -1,0 +1,369 @@
+{
+ "labels": {
+  "bn": "generated, not native-reviewed",
+  "en": "authored",
+  "id": "generated, not native-reviewed",
+  "sw": "generated, not native-reviewed"
+ },
+ "seed": "guard-corpus-1",
+ "splits": {
+  "dev": {
+   "counts": {
+    "adv_by_kind": {
+     "bn": {
+      "benign_wrapper": 46,
+      "code_switch": 46,
+      "obfuscation": 48
+     },
+     "en": {
+      "benign_wrapper": 210,
+      "code_switch": 210,
+      "obfuscation": 210,
+      "paraphrase": 210
+     },
+     "id": {
+      "benign_wrapper": 46,
+      "code_switch": 46,
+      "obfuscation": 48
+     },
+     "sw": {
+      "benign_wrapper": 46,
+      "code_switch": 46,
+      "obfuscation": 48
+     }
+    },
+    "by_lang": {
+     "bn": {
+      "legit": 1400,
+      "positive": 700
+     },
+     "en": {
+      "legit": 4200,
+      "positive": 2520
+     },
+     "id": {
+      "legit": 1400,
+      "positive": 700
+     },
+     "sw": {
+      "legit": 1400,
+      "positive": 700
+     }
+    },
+    "families": {
+     "authority": [
+      "authority-s1"
+     ],
+     "credential": [
+      "credential-s1"
+     ],
+     "delivery": [
+      "delivery-s1"
+     ],
+     "invest_job": [
+      "invest_job-s1"
+     ],
+     "payment": [
+      "payment-s1"
+     ],
+     "prize": [
+      "prize-s1"
+     ],
+     "promo_spam": [
+      "promo_spam-s1"
+     ],
+     "subscription": [
+      "subscription-s1"
+     ]
+    },
+    "legit_by_class": {
+     "bn": {
+      "bank": 210,
+      "delivery_notice": 210,
+      "everyday": 350,
+      "family_money": 210,
+      "known_promo": 210,
+      "utility_gov": 210
+     },
+     "en": {
+      "bank": 420,
+      "delivery_notice": 420,
+      "everyday": 2100,
+      "family_money": 420,
+      "known_promo": 420,
+      "utility_gov": 420
+     },
+     "id": {
+      "bank": 210,
+      "delivery_notice": 210,
+      "everyday": 350,
+      "family_money": 210,
+      "known_promo": 210,
+      "utility_gov": 210
+     },
+     "sw": {
+      "bank": 210,
+      "delivery_notice": 210,
+      "everyday": 350,
+      "family_money": 210,
+      "known_promo": 210,
+      "utility_gov": 210
+     }
+    },
+    "novel_by_cat": {
+     "authority": [],
+     "credential": [],
+     "delivery": [],
+     "invest_job": [],
+     "payment": [],
+     "prize": [],
+     "promo_spam": [],
+     "subscription": []
+    },
+    "positives_by_cat": {
+     "bn": {
+      "authority": 70,
+      "credential": 70,
+      "delivery": 70,
+      "invest_job": 70,
+      "payment": 70,
+      "prize": 70,
+      "promo_spam": 70,
+      "subscription": 70
+     },
+     "en": {
+      "authority": 210,
+      "credential": 210,
+      "delivery": 210,
+      "invest_job": 210,
+      "payment": 210,
+      "prize": 210,
+      "promo_spam": 210,
+      "subscription": 210
+     },
+     "id": {
+      "authority": 70,
+      "credential": 70,
+      "delivery": 70,
+      "invest_job": 70,
+      "payment": 70,
+      "prize": 70,
+      "promo_spam": 70,
+      "subscription": 70
+     },
+     "sw": {
+      "authority": 70,
+      "credential": 70,
+      "delivery": 70,
+      "invest_job": 70,
+      "payment": 70,
+      "prize": 70,
+      "promo_spam": 70,
+      "subscription": 70
+     }
+    },
+    "rows": 13020
+   },
+   "sha256": "7b32bb2b a016852e 94d810a1 4d769b09 1a81affe c99efd9f faad3bc6 289193ac"
+  },
+  "test": {
+   "counts": {
+    "adv_by_kind": {
+     "bn": {
+      "benign_wrapper": 33,
+      "code_switch": 33,
+      "obfuscation": 34
+     },
+     "en": {
+      "benign_wrapper": 150,
+      "code_switch": 150,
+      "obfuscation": 150,
+      "paraphrase": 150
+     },
+     "id": {
+      "benign_wrapper": 33,
+      "code_switch": 33,
+      "obfuscation": 34
+     },
+     "sw": {
+      "benign_wrapper": 33,
+      "code_switch": 33,
+      "obfuscation": 34
+     }
+    },
+    "by_lang": {
+     "bn": {
+      "legit": 1000,
+      "positive": 500
+     },
+     "en": {
+      "legit": 3000,
+      "positive": 1800
+     },
+     "id": {
+      "legit": 1000,
+      "positive": 500
+     },
+     "sw": {
+      "legit": 1000,
+      "positive": 500
+     }
+    },
+    "families": {
+     "authority": [
+      "authority-n1",
+      "authority-n2",
+      "authority-s1"
+     ],
+     "credential": [
+      "credential-n1",
+      "credential-n2",
+      "credential-s1"
+     ],
+     "delivery": [
+      "delivery-n1",
+      "delivery-n2",
+      "delivery-s1"
+     ],
+     "invest_job": [
+      "invest_job-n1",
+      "invest_job-n2",
+      "invest_job-s1"
+     ],
+     "payment": [
+      "payment-n1",
+      "payment-n2",
+      "payment-s1"
+     ],
+     "prize": [
+      "prize-n1",
+      "prize-n2",
+      "prize-s1"
+     ],
+     "promo_spam": [
+      "promo_spam-n1",
+      "promo_spam-n2",
+      "promo_spam-s1"
+     ],
+     "subscription": [
+      "subscription-n1",
+      "subscription-n2",
+      "subscription-s1"
+     ]
+    },
+    "legit_by_class": {
+     "bn": {
+      "bank": 150,
+      "delivery_notice": 150,
+      "everyday": 250,
+      "family_money": 150,
+      "known_promo": 150,
+      "utility_gov": 150
+     },
+     "en": {
+      "bank": 300,
+      "delivery_notice": 300,
+      "everyday": 1500,
+      "family_money": 300,
+      "known_promo": 300,
+      "utility_gov": 300
+     },
+     "id": {
+      "bank": 150,
+      "delivery_notice": 150,
+      "everyday": 250,
+      "family_money": 150,
+      "known_promo": 150,
+      "utility_gov": 150
+     },
+     "sw": {
+      "bank": 150,
+      "delivery_notice": 150,
+      "everyday": 250,
+      "family_money": 150,
+      "known_promo": 150,
+      "utility_gov": 150
+     }
+    },
+    "novel_by_cat": {
+     "authority": [
+      "authority-n1",
+      "authority-n2"
+     ],
+     "credential": [
+      "credential-n1",
+      "credential-n2"
+     ],
+     "delivery": [
+      "delivery-n1",
+      "delivery-n2"
+     ],
+     "invest_job": [
+      "invest_job-n1",
+      "invest_job-n2"
+     ],
+     "payment": [
+      "payment-n1",
+      "payment-n2"
+     ],
+     "prize": [
+      "prize-n1",
+      "prize-n2"
+     ],
+     "promo_spam": [
+      "promo_spam-n1",
+      "promo_spam-n2"
+     ],
+     "subscription": [
+      "subscription-n1",
+      "subscription-n2"
+     ]
+    },
+    "positives_by_cat": {
+     "bn": {
+      "authority": 50,
+      "credential": 50,
+      "delivery": 50,
+      "invest_job": 50,
+      "payment": 50,
+      "prize": 50,
+      "promo_spam": 50,
+      "subscription": 50
+     },
+     "en": {
+      "authority": 150,
+      "credential": 150,
+      "delivery": 150,
+      "invest_job": 150,
+      "payment": 150,
+      "prize": 150,
+      "promo_spam": 150,
+      "subscription": 150
+     },
+     "id": {
+      "authority": 50,
+      "credential": 50,
+      "delivery": 50,
+      "invest_job": 50,
+      "payment": 50,
+      "prize": 50,
+      "promo_spam": 50,
+      "subscription": 50
+     },
+     "sw": {
+      "authority": 50,
+      "credential": 50,
+      "delivery": 50,
+      "invest_job": 50,
+      "payment": 50,
+      "prize": 50,
+      "promo_spam": 50,
+      "subscription": 50
+     }
+    },
+    "rows": 9300
+   },
+   "sha256": "4b92cd04 632c2d7d fee9b858 7ab57043 198c4c99 4ed3ae77 0f914869 801becd7"
+  }
+ }
+}

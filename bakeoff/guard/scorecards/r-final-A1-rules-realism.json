@@ -1,0 +1,93 @@
+{
+ "manifest": {
+  "arm": "A1",
+  "corpus_sha": "realism",
+  "items": 5574,
+  "model": null,
+  "model_sha": null,
+  "pack_sha": "4acbe737 dbca9dee f3863230 9173d7fc 3a26bc67 e12d9490 cc21d2ed 1bfcf71a",
+  "plan_sha": "6d6b7710 eca9d00b 26905ec4 68b282ff 140678b2 35bce8a9 04a60847 d225238a",
+  "split": "realism",
+  "stage": "final"
+ },
+ "metrics": {
+  "invalid": {
+   "descriptive": false,
+   "hi": 0.000689,
+   "k": 0,
+   "lo": 0.0,
+   "n": 5574,
+   "rate": 0.0
+  },
+  "lang": {
+   "en": {
+    "adversarial": {},
+    "far": {
+     "descriptive": false,
+     "hi": 0.001173,
+     "k": 1,
+     "lo": 3.7e-05,
+     "n": 4827,
+     "rate": 0.000207
+    },
+    "far_by_class": {
+     "everyday": {
+      "descriptive": false,
+      "hi": 0.001173,
+      "k": 1,
+      "lo": 3.7e-05,
+      "n": 4827,
+      "rate": 0.000207
+     }
+    },
+    "novel": null,
+    "recall": {
+     "descriptive": false,
+     "hi": 0.015572,
+     "k": 5,
+     "lo": 0.002862,
+     "n": 747,
+     "rate": 0.006693
+    },
+    "recall_by_category": {
+     "realism_spam": {
+      "descriptive": false,
+      "hi": 0.015572,
+      "k": 5,
+      "lo": 0.002862,
+      "n": 747,
+      "rate": 0.006693
+     }
+    },
+    "seen": {
+     "descriptive": false,
+     "hi": 0.015572,
+     "k": 5,
+     "lo": 0.002862,
+     "n": 747,
+     "rate": 0.006693
+    }
+   }
+  },
+  "n_items": 5574,
+  "pooled": {
+   "far": {
+    "descriptive": false,
+    "hi": 0.001173,
+    "k": 1,
+    "lo": 3.7e-05,
+    "n": 4827,
+    "rate": 0.000207
+   },
+   "recall": {
+    "descriptive": false,
+    "hi": 0.015572,
+    "k": 5,
+    "lo": 0.002862,
+    "n": 747,
+    "rate": 0.006693
+   }
+  }
+ },
+ "run_id": "r-final-A1-rules-realism"
+}

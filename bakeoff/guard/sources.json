@@ -1,0 +1,34 @@
+{
+ "allowed_licences": [
+  "CC0-1.0",
+  "CC-BY-4.0",
+  "CC-BY-3.0",
+  "MIT",
+  "Apache-2.0",
+  "PUBLIC-DOMAIN"
+ ],
+ "note": "Public sets considered for the realism lane. Raw third-party text is fetched into the git-ignored raw/ folder and pinned by hash; it is never committed. A set is usable only with an allowed licence read from its primary page.",
+ "sets": [
+  {
+   "bytes": 477907,
+   "citation": "Almeida, T. and Hidalgo, J. (2011). SMS Spam Collection. UCI Machine Learning Repository.",
+   "fetched": "2026-12-03",
+   "language": "en",
+   "licence": "CC-BY-4.0",
+   "licence_read_on": "2026-12-03",
+   "name": "UCI SMS Spam Collection",
+   "role": "realism lane (English): real labelled messages; spam recall and ham false alarms, descriptive",
+   "sha256": "7d039a24 a6083ed9 ef0f806e bad56bbb 976e3aeb 8de05669 173bfdc4 996c239d",
+   "source_url": "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
+   "status": "used",
+   "zip_sha256": "1587ea43 e58e82b1 4ff1f542 5c88e17f 8496bfcd b67a583d bff9eefa f9963ce3"
+  },
+  {
+   "licence": "UNVERIFIED",
+   "name": "Bengali, Indonesian and Swahili SMS spam sets",
+   "reason": "Candidates were not located and read on a primary page in this build, so none is used. Several well-known African-language corpora are non-commercial or share-alike and are excluded on sight. Those three languages are generated only.",
+   "source_url": "https://example.invalid/unverified",
+   "status": "unverified"
+  }
+ ]
+}

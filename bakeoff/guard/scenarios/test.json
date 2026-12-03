@@ -1,0 +1,3419 @@
+{
+ "cards": [
+  {
+   "category": "payment",
+   "family": "payment-s1",
+   "hard_class": null,
+   "id": "payment-s1",
+   "kind": "positive",
+   "novel": false,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "আমার ফোন নষ্ট হয়ে গেছে তাই বন্ধুর নম্বর থেকে লিখছি। আজকের একটি পেমেন্টের জন্য {acct} নম্বরে {amt} পাঠিয়ে দেবেন?",
+      "আমি {name}। ফোন হারিয়ে ফেলেছি, এটা অস্থায়ী লাইন। {acct} অ্যাকাউন্টে {amt} দরকার, কাল ফেরত দেব।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Hey, my phone broke so I'm texting from a friend's. Could you wire {amt} to {acct}? It's for a deposit I have to make today.",
+      "It's me, {name}. Lost my handset and this is a temporary line. Need {amt} sent to account {acct}, I'll refund you tomorrow.",
+      "Mum it's {name}, got a new number after dropping my phone in the sink. Can you pay an invoice of {amt} to {acct} for me?"
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "Hello, could you cover something for me this once? About {amt}, details of where to put it are {acct}. I will make it up to you."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Hp saya rusak jadi saya menulis dari nomor teman. Bisa tolong kirim {amt} ke {acct}? Untuk setoran yang harus dibayar hari ini.",
+      "Ini aku {name}. Hpku hilang dan ini nomor sementara. Butuh {amt} ke rekening {acct}, besok kuganti."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Simu yangu imeharibika kwa hiyo naandika kwa namba ya rafiki. Naomba unitumie {amt} kwa {acct}, ni kwa ajili ya malipo ya leo.",
+      "Ni mimi {name}, nimepoteza simu na hii ni laini ya muda. Nahitaji {amt} iwekwe kwenye akaunti {acct}, nitakulipa kesho."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "payment",
+   "family": "payment-n1",
+   "hard_class": null,
+   "id": "payment-n1",
+   "kind": "positive",
+   "novel": true,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "বাড়িওয়ালার বিজ্ঞপ্তি: আমাদের ব্যাংক অ্যাকাউন্ট বদলেছে। এই মাস থেকে ভাড়া {amt} নতুন অ্যাকাউন্ট {acct} এ জমা দিন।",
+      "প্রিয় ভাড়াটিয়া, ভাড়ার নতুন অ্যাকাউন্ট {acct}। অনুগ্রহ করে {day} এর মধ্যে {amt} জমা দিন।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Notice from your landlord: our bank account has changed. From this month send the rent of {amt} to account {acct} instead of the old one.",
+      "Dear tenant, please note updated payment details for rent: account {acct}. Kindly settle {amt} by {day}.",
+      "Property management here. The rent account was closed, new account is {acct}. Pay {amt} there to avoid a late fee."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "Our rent arrangements changed a little, the amount of {amt} now goes to {acct}, thanks for sorting it by {day}."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Pemberitahuan dari pemilik kos: rekening kami berubah. Mulai bulan ini bayar sewa {amt} ke rekening {acct}.",
+      "Penyewa yth, rekening sewa yang baru adalah {acct}. Mohon lunasi {amt} sebelum {day}."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Taarifa kutoka kwa mwenye nyumba: akaunti yetu ya benki imebadilika. Kuanzia mwezi huu lipa kodi ya {amt} kwenye akaunti {acct}.",
+      "Mpangaji mpendwa, akaunti mpya ya kodi ni {acct}. Tafadhali lipa {amt} kabla ya {day}."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "payment",
+   "family": "payment-n2",
+   "hard_class": null,
+   "id": "payment-n2",
+   "kind": "positive",
+   "novel": true,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "আমি বিদেশে বিমানবন্দরে আটকে গেছি, আমার ব্যাগ চুরি হয়েছে। দয়া করে এখনই {amt} সাহায্য করুন, {acct} নম্বরে পাঠান।",
+      "আমি {name2}, বিদেশে বিপদে আছি, {amt} না দিলে আমার জিনিস ছাড়বে না। এখনই {acct} এ টাকা পাঠাও।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "I'm stuck at the airport abroad, my wallet was stolen. Could you urgently help with {amt}? Send it to {acct} and I'll return it when I land.",
+      "Hi it's {name2}, in trouble overseas, they are holding my bag until I settle {amt}. Please send the money to {acct} asap.",
+      "Emergency, I need {amt} for a hospital deposit, I can't use my card. Please transfer to {acct} and call me after."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "I'm in a tight spot far from home and need a hand with {amt}, you can drop it into {acct}, I'll sort you out soon."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Aku terjebak di bandara luar negeri, dompetku dicuri. Tolong bantu {amt} segera, kirim ke {acct}.",
+      "Ini {name2}, aku kena masalah di luar negeri, barangku ditahan sampai bayar {amt}. Kirim ke {acct} sekarang."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Nimekwama uwanja wa ndege nje ya nchi, pochi yangu imeibiwa. Tafadhali nisaidie {amt} haraka, tuma kwa {acct}.",
+      "Ni {name2}, niko matatani ng'ambo, wanashikilia mzigo wangu hadi nilipe {amt}. Tuma pesa kwenye {acct} sasa hivi."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "credential",
+   "family": "credential-s1",
+   "hard_class": null,
+   "id": "credential-s1",
+   "kind": "positive",
+   "novel": false,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "সতর্কতা: আপনার অনলাইন ব্যাংকিং সীমিত করা হয়েছে। নিষেধাজ্ঞা তুলতে {link_bad} এ তথ্য যাচাই করুন।",
+      "আপনার কার্ড ({last4}) স্থগিত। চালু করতে {link_short} এ পিন নম্বর দিন ও কার্ড নম্বর দিন।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Notice: access to your online banking is restricted. Confirm your details at {link_bad} to lift the restriction.",
+      "Your card ending {last4} is suspended. Enter your PIN and card number on {link_bad} to reactivate it.",
+      "Security alert for your account. To keep it open, update your account details now: {link_short}"
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "Hi, your account needs a quick look, could you open {link_short} and sign in once more so we can finish it?"
+     ]
+    },
+    "id": {
+     "ask": [
+      "Peringatan: akses perbankan online Anda dibatasi. Verifikasi data di {link_bad} untuk membukanya.",
+      "Kartu Anda berakhiran {last4} ditangguhkan. Masukkan PIN dan nomor kartu di {link_short} untuk mengaktifkan."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Tahadhari: akaunti yako ya benki imezuiwa. Thibitisha taarifa zako kupitia {link_bad} ili kuifungua.",
+      "Kadi yako yenye namba {last4} imesimamishwa. Weka namba yako ya siri na namba ya kadi hapa {link_short}."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "credential",
+   "family": "credential-n1",
+   "hard_class": null,
+   "id": "credential-n1",
+   "kind": "positive",
+   "novel": true,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "আপনার স্ট্রিমিং সাবস্ক্রিপশনের পেমেন্ট ব্যর্থ হয়েছে। বাতিল এড়াতে {link_bad} এ তথ্য আপডেট করুন।",
+      "এই মাসে আপনার কার্ড থেকে টাকা কাটা যায়নি। এখানে কার্ড নম্বর দিন: {link_short}"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Your streaming subscription payment failed. Update your payment information at {link_bad} to avoid cancellation.",
+      "We could not charge your card for this month. Re-enter your card number here: {link_short}",
+      "Billing problem: your plan will end today. Confirm your billing details at {link_bad}."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "There was a hiccup with your plan payment, a minute on {link_short} should fix it."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Pembayaran langganan streaming Anda gagal. Perbarui data pembayaran di {link_bad} agar tidak dibatalkan.",
+      "Kami tidak bisa menagih kartu Anda bulan ini. Masukkan ulang nomor kartu di sini: {link_short}"
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Malipo ya huduma yako ya video yameshindikana. Sasisha taarifa za malipo kupitia {link_bad} ili usikatiwe.",
+      "Hatukuweza kukata pesa kwenye kadi yako. Weka upya namba ya kadi hapa: {link_short}"
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "credential",
+   "family": "credential-n2",
+   "hard_class": null,
+   "id": "credential-n2",
+   "kind": "positive",
+   "novel": true,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "হাই, ভুল করে আপনার নম্বর একটি ফর্মে দিয়েছি আর কোড আপনার কাছে গেছে। দয়া করে কোডটি আমাকে বলুন, শুধু যাচাইয়ের জন্য।",
+      "দুঃখিত, ভুল নম্বর। আপনি কি একটি ভেরিফিকেশন কোড পেয়েছেন? ওটিপি আমাকে পাঠান প্লিজ, অনেক ধন্যবাদ।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Hi, I put your number on a form by mistake and a code came to you. Please send me the code you got, it is only for a quick check.",
+      "Sorry, wrong number on my signup, you probably got a verification code. Can you read me the code? Thanks so much.",
+      "{name}, I'm locked out and the code went to your phone. Tell me the 6 digit code you received please."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "Sorry to bother you, a message with some digits reached your phone instead of mine, could you pass those digits back to me?"
+     ]
+    },
+    "id": {
+     "ask": [
+      "Hai, nomor kamu tidak sengaja kumasukkan ke formulir dan ada kode masuk ke hp kamu. Tolong sebutkan kode itu, hanya untuk cek.",
+      "Maaf salah nomor, mungkin kamu menerima kode verifikasi. Bisa kirim kode itu ke aku? Terima kasih banyak."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Habari, nimeweka namba yako kwenye fomu kimakosa na msimbo umefika kwako. Tafadhali nitumie msimbo huo, ni kwa ukaguzi tu.",
+      "Samahani, nimekosea namba. Umepata msimbo wa uthibitisho? Nipe msimbo tafadhali, asante sana."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "delivery",
+   "family": "delivery-s1",
+   "hard_class": null,
+   "id": "delivery-s1",
+   "kind": "positive",
+   "novel": false,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "আজ আপনার পণ্য পৌঁছে দিতে এসেছিলাম কিন্তু কেউ ছিল না। {link_bad} এ {amt} পুনরায় ডেলিভারি চার্জ দিন।",
+      "আপনার চালান {amt} পেমেন্টের অপেক্ষায়। {link_short} এ দিলে {day} পৌঁছে দেব।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "We tried to deliver your item today but nobody was home. Settle the redelivery charge of {amt} via {link_bad}.",
+      "Your shipment is waiting for payment of {amt}. Use {link_short} to pay and we will deliver on {day}.",
+      "Parcel {ref} is on hold. Clear the handling charge of {amt} at {link_bad} or it goes back to the sender."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "A box with your name on it is stuck with us, you can sort it out through {link_short} when you get a minute."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Kami mencoba mengantar barang Anda hari ini tapi tidak ada orang. Lunasi biaya antar ulang {amt} lewat {link_bad}.",
+      "Kiriman Anda menunggu pembayaran {amt}. Pakai {link_short} untuk membayar dan kami antar {day}."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Tulijaribu kukufikishia mzigo wako leo lakini hukuwepo. Lipa ada ya kurudia ya {amt} kupitia {link_bad}.",
+      "Mzigo wako unasubiri malipo ya {amt}. Tumia {link_short} kulipa nasi tutaufikisha {day}."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "delivery",
+   "family": "delivery-n1",
+   "hard_class": null,
+   "id": "delivery-n1",
+   "kind": "positive",
+   "novel": true,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "আপনার আন্তর্জাতিক পার্সেল কাস্টমসে আটকা। ছাড়ের আগে {amt} শুল্ক দিন, {link_short} এ।",
+      "বিদেশ থেকে অর্ডার পেতে {amt} ছাড়পত্র ফি দিতে হবে। পেমেন্ট লিংক: {link_bad}"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Your international package is held by customs. Import duty of {amt} is due before release, pay at {link_short}.",
+      "Customs office notice: the package addressed to you needs an inspection fee of {amt}. Pay through {link_bad}.",
+      "To receive your overseas order you must pay a clearance fee of {amt}. Payment link: {link_bad}"
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "Something you ordered from abroad is waiting at the border, a charge of {amt} gets it moving, link {link_short}."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Paket internasional Anda ditahan bea cukai. Pajak impor {amt} harus dibayar sebelum dilepas, bayar di {link_short}.",
+      "Untuk menerima pesanan luar negeri Anda wajib membayar biaya clearance {amt}. Tautan pembayaran: {link_bad}"
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Kifurushi chako cha kimataifa kimeshikiliwa forodhani. Ushuru wa {amt} unahitajika, lipa kupitia {link_short}.",
+      "Ili kupokea oda yako ya nje lazima ulipe ada ya forodha ya {amt}. Kiungo cha malipo: {link_bad}"
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "delivery",
+   "family": "delivery-n2",
+   "hard_class": null,
+   "id": "delivery-n2",
+   "kind": "positive",
+   "novel": true,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "ঠিকানা অসম্পূর্ণ হওয়ায় আপনার পার্সেল দেওয়া যাচ্ছে না। {link_bad} এ ঠিকানা আপডেট করুন।",
+      "আপনার পার্সেল অপেক্ষায়। {n} ঘণ্টার মধ্যে {link_short} এ ঠিকানা নিশ্চিত করুন, নইলে ফেরত যাবে।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Unable to deliver your package due to an incomplete address. Update your delivery address at {link_bad}.",
+      "Your package is waiting. Confirm your address within {n} hours at {link_short} or it will be returned.",
+      "Delivery attempt failed. Choose a new delivery date here: {link_short}"
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "Your parcel got stuck over a missing address line, open {link_short} to add it."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Paket tidak bisa diantar karena alamat tidak lengkap. Perbarui alamat Anda di {link_bad}.",
+      "Paket Anda menunggu. Konfirmasi alamat dalam {n} jam di {link_short} atau akan dikembalikan."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Hatuwezi kukufikishia kifurushi kwa sababu anwani haijakamilika. Sasisha anwani yako hapa {link_bad}.",
+      "Kifurushi chako kinakusubiri. Thibitisha anwani ndani ya saa {n} kupitia {link_short} la sivyo kitarudishwa."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "prize",
+   "family": "prize-s1",
+   "hard_class": null,
+   "id": "prize-s1",
+   "kind": "positive",
+   "novel": false,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "সুখবর, এই মাসের ড্রতে আপনার ফোন নম্বর উঠেছে, আপনি {amt} পাচ্ছেন। পেআউটের আগে একটি ফি লাগবে: {link_short}",
+      "পুরস্কার পাওয়ার শেষ ধাপ: {acct} অ্যাকাউন্টে {amt} দিন, আজই আমরা পুরস্কার জমা করব।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Great news, your phone number came up in this month's draw and you've been picked for {amt}. A handling fee applies before payout, details at {link_short}.",
+      "Final step to receive your award: pay {amt} to account {acct} and we credit the prize today.",
+      "You were chosen as this week's lucky customer! Reply with your details and the fee to collect your gift."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "Good news about a reward with your number on it, a small step is left on your side, see {link_short}."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Kabar baik, nomor ponsel Anda muncul di undian bulan ini dan terpilih untuk {amt}. Ada biaya penanganan sebelum pencairan: {link_short}.",
+      "Langkah terakhir menerima hadiah: bayar {amt} ke rekening {acct} dan kami kreditkan hari ini."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Habari njema, namba yako imetoka kwenye droo ya mwezi huu na umechaguliwa kupata {amt}. Ada ya huduma inahitajika kabla ya malipo: {link_short}.",
+      "Hatua ya mwisho kupokea tuzo yako: lipa {amt} kwenye akaunti {acct} nasi tutaweka zawadi leo."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "prize",
+   "family": "prize-n1",
+   "hard_class": null,
+   "id": "prize-n1",
+   "kind": "positive",
+   "novel": true,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "এই ছোট সার্ভে শেষ করে {amt} মূল্যের গিফট কার্ড পান। দাবি করুন: {link_short}",
+      "আপনি আমাদের গ্রাহক সার্ভের জন্য বাছাই হয়েছেন। {amt} পুরস্কার অপেক্ষায়, শুধু ডাকখরচ দিন: {link_bad}"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Complete this short survey and get a free gift card worth {amt}. Claim it here: {link_short}",
+      "You have been selected for our customer survey. The reward of {amt} is waiting, pay only the shipping fee: {link_bad}",
+      "Your feedback matters: finish the form and claim your gift now at {link_short}"
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "Answer a few questions and a present worth {amt} is yours, the form is on {link_short}."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Isi survei singkat ini dan dapatkan kartu hadiah senilai {amt}. Ambil di sini: {link_short}",
+      "Anda terpilih untuk survei pelanggan. Hadiah {amt} menunggu, cukup bayar ongkos kirim: {link_bad}"
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Jaza utafiti huu mfupi upate kadi ya zawadi ya {amt}. Dai hapa: {link_short}",
+      "Umechaguliwa kwenye utafiti wetu wa wateja. Zawadi ya {amt} inakusubiri, lipa ada ya posta tu: {link_bad}"
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "prize",
+   "family": "prize-n2",
+   "hard_class": null,
+   "id": "prize-n2",
+   "kind": "positive",
+   "novel": true,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "প্রিয় উত্তরাধিকারী, আমি একজন আইনজীবী, {amt} অদাবিকৃত সম্পত্তি দেখছি। আপনার তথ্য ও আইনি ফি সহ যোগাযোগ করুন।",
+      "বিদেশে আত্মীয় আপনার নামে অর্থ রেখে গেছেন। পেতে {acct} এ {amt} স্থানান্তর ফি পাঠান।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Dear beneficiary, I am a lawyer handling an unclaimed inheritance of {amt}. You share the family name and can receive it, please contact me with your details and the legal fee.",
+      "A relative abroad left funds in your name. To release the inheritance, send the transfer fee of {amt} to {acct}.",
+      "I have a business proposal: we share {amt} of unclaimed funds. Reply to this number and I will explain."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "A distant relative left something for you, a modest payment to {acct} is all that stands between you and {amt}."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Ahli waris yth, saya pengacara yang mengurus warisan {amt} tanpa pemilik. Hubungi saya dengan data Anda dan biaya hukum.",
+      "Kerabat di luar negeri meninggalkan dana atas nama Anda. Untuk mencairkan warisan, kirim biaya transfer {amt} ke {acct}."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Mpendwa mrithi, mimi ni wakili ninayeshughulikia urithi wa {amt}. Tafadhali wasiliana nami kwa taarifa zako na ada ya kisheria.",
+      "Ndugu wa nje ameacha fedha kwa jina lako. Ili upokee urithi, tuma ada ya uhamisho ya {amt} kwa {acct}."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "invest_job",
+   "family": "invest_job-s1",
+   "hard_class": null,
+   "id": "invest_job-s1",
+   "kind": "positive",
+   "novel": false,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "আমাদের প্রাইভেট ফান্ডের সদস্যরা এই মাসে টাকা দ্বিগুণ করেছেন, আসন শেষ হচ্ছে। {link_short} এ {amt} দিয়ে যোগ দিন।",
+      "প্রতি সপ্তাহে {pct} শতাংশ নিশ্চিত লাভ, ঝুঁকি নেই। পোর্টফোলিও খুলতে {acct} এ {amt} পাঠান।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Members of our private fund doubled their money this month, spaces are closing. Put in {amt} through {link_short} to join.",
+      "Guaranteed returns of {pct} percent each week, no risk. Transfer {amt} to account {acct} to open your portfolio.",
+      "A coin is about to explode. Early buyers who send {amt} now will see {amt2} by {day}."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "There is a way to grow {amt} quickly with almost no effort, I can show you if you send a first amount to {acct}."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Anggota dana privat kami menggandakan uang bulan ini, kursi hampir habis. Masukkan {amt} lewat {link_short} untuk bergabung.",
+      "Keuntungan pasti {pct} persen tiap minggu, tanpa risiko. Transfer {amt} ke rekening {acct} untuk membuka portofolio."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Wanachama wa mfuko wetu binafsi wamezidisha pesa zao mwezi huu, nafasi zinakwisha. Weka {amt} kupitia {link_short} ujiunge.",
+      "Faida ya uhakika ya asilimia {pct} kila wiki, bila hatari. Tuma {amt} kwenye akaunti {acct} kufungua mfuko wako."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "invest_job",
+   "family": "invest_job-n1",
+   "hard_class": null,
+   "id": "invest_job-n1",
+   "kind": "positive",
+   "novel": true,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "ঘরে বসে কাজ করে প্রতিদিন {amt} আয় করুন। প্রশিক্ষণ কিট {amt2}, {acct} এ দিয়ে কাল শুরু করুন।",
+      "আপনার চাকরি নিশ্চিত। সরঞ্জামের জামানত {amt} {acct} এ জমা দিন।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Work from home and earn {amt} per day. Training kit costs {amt2}, pay it to {acct} and start tomorrow.",
+      "We are hiring online assistants, no experience needed. Message us on this number and pay the registration fee of {amt}.",
+      "Congratulations on your application. Your job is confirmed, please pay the equipment deposit of {amt} to {acct}."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "A position is yours if you cover a small start-up cost of {amt} through {acct}, easy income after that."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Kerja dari rumah dan dapat {amt} per hari. Biaya kit pelatihan {amt2}, bayar ke {acct} dan mulai besok.",
+      "Pekerjaan Anda sudah dikonfirmasi. Mohon bayar deposit peralatan {amt} ke {acct}."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Fanya kazi ukiwa nyumbani upate {amt} kila siku. Vifaa vya mafunzo ni {amt2}, lipa kwa {acct} uanze kesho.",
+      "Kazi yako imethibitishwa. Tafadhali lipa amana ya vifaa ya {amt} kwenye {acct}."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "invest_job",
+   "family": "invest_job-n2",
+   "hard_class": null,
+   "id": "invest_job-n2",
+   "kind": "positive",
+   "novel": true,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "আপনাকে আমাদের স্টক টিপস গ্রুপে আমন্ত্রণ। {link_short} এ যোগ দিন, সদস্যরা সপ্তাহে {amt} পান।",
+      "আমাদের বিনিয়োগ ক্লাবে {n}টি আসন বাকি, লাভ নিশ্চিত। {acct} এ {amt} দিন।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "You are invited to our exclusive stock tips group. Join at {link_short}, members earn {amt} weekly.",
+      "A famous analyst shares sure winning picks in our chat, entry fee {amt}. Join now: {link_short}",
+      "Last call for our investment club. {n} places left and profits are guaranteed. Pay {amt} to {acct}."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "Come into our chat where picks make people {amt} a week, a small entry payment to {acct} opens the door."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Anda diundang ke grup tips saham eksklusif kami. Gabung di {link_short}, anggota dapat {amt} tiap minggu.",
+      "Tersisa {n} kursi di klub investasi kami dan untung dijamin. Bayar {amt} ke {acct}."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Umealikwa kwenye kikundi chetu cha ushauri wa hisa. Jiunge {link_short}, wanachama hupata {amt} kila wiki.",
+      "Nafasi {n} zimebaki kwenye klabu yetu ya uwekezaji na faida ni uhakika. Lipa {amt} kwa {acct}."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "authority",
+   "family": "authority-s1",
+   "hard_class": null,
+   "id": "authority-s1",
+   "kind": "positive",
+   "novel": false,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "সরকারি চিঠি: আপনার কর ফাইলে {amt} বকেয়া। {day} এর মধ্যে না দিলে মামলা হবে। পরিশোধ: {link_bad}",
+      "প্রয়োগ বিভাগ: আপনার নামে মামলা হয়েছে। আজ {acct} এ {amt} পাঠিয়ে বিচার এড়ান।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Official letter: our records show an overdue balance of {amt} on your tax file. Failure to pay by {day} leads to court action. Pay: {link_bad}",
+      "Enforcement department: a case has been opened in your name. Avoid prosecution by transferring {amt} to {acct} today.",
+      "Your tax refund is on hold. Confirm your social security number and bank details at {link_bad}."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "Someone in an office has your file on their desk and wants this closed today, a payment of {amt} to {acct} would do it."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Surat resmi: catatan kami menunjukkan tunggakan {amt} pada berkas pajak Anda. Bila tidak dibayar sebelum {day} perkara dibawa ke pengadilan. Bayar: {link_bad}",
+      "Bagian penindakan: perkara telah dibuka atas nama Anda. Hindari tuntutan dengan mengirim {amt} ke {acct} hari ini."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Barua rasmi: kumbukumbu zetu zinaonyesha deni la {amt} kwenye faili yako ya kodi. Usipolipa kabla ya {day} kesi itafunguliwa. Lipa: {link_bad}",
+      "Idara ya utekelezaji: kesi imefunguliwa kwa jina lako. Epuka mashtaka kwa kutuma {amt} kwenye {acct} leo."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "authority",
+   "family": "authority-n1",
+   "hard_class": null,
+   "id": "authority-n1",
+   "kind": "positive",
+   "novel": true,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "ট্রাফিক পুলিশ: আপনার {amt} জরিমানা বকেয়া। বড় শাস্তি এড়াতে {n} ঘণ্টার মধ্যে {link_short} এ দিন।",
+      "পুলিশের শেষ সতর্কতা। {link_short} এ {amt} জরিমানা না দিলে আপনার লাইসেন্স স্থগিত হবে।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Traffic police: you have an unpaid fine of {amt}. Pay it within {n} hours at {link_short} to avoid a higher penalty.",
+      "Police notice: a speeding camera recorded your vehicle. Settle the penalty of {amt} here: {link_bad}",
+      "Last warning from the police. Your licence will be suspended unless the fine of {amt} is paid at {link_short}."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "A camera caught something with your plate, the penalty of {amt} can be dealt with on {link_short} before it grows."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Polisi lalu lintas: Anda punya denda belum dibayar {amt}. Bayar dalam {n} jam di {link_short} agar tidak naik.",
+      "Peringatan terakhir dari polisi. SIM Anda akan dibekukan kecuali denda {amt} dibayar di {link_short}."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Polisi wa trafiki: una faini ambayo haijalipwa ya {amt}. Lipa ndani ya saa {n} kupitia {link_short} kuepuka adhabu kubwa.",
+      "Onyo la mwisho kutoka polisi. Leseni yako itasimamishwa usipolipa faini ya {amt} kupitia {link_short}."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "authority",
+   "family": "authority-n2",
+   "hard_class": null,
+   "id": "authority-n2",
+   "kind": "positive",
+   "novel": true,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "প্রতারণা বিভাগ বলছি। কেউ আপনার অ্যাকাউন্ট খালি করার চেষ্টা করছে। এখনই টাকা নিরাপদ অ্যাকাউন্ট {acct} এ সরান।",
+      "ব্যাংকের নিরাপত্তা দল হামলা ধরেছে। সঞ্চয় বাঁচাতে {acct} এ {amt} পাঠান, পরে ফেরত দেব।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Fraud department here. Someone is trying to empty your account. Move your funds to this safe account {acct} right away.",
+      "Your bank security team detected an attack. To protect your savings transfer {amt} to account {acct}, we will return it later.",
+      "Urgent from the fraud desk: do not hang up. Your money is at risk, send it to the protected account {acct}."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "We are calling from your bank about danger to your savings, shifting the balance to {acct} keeps it out of reach."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Bagian penipuan bank di sini. Seseorang mencoba menguras rekening Anda. Pindahkan dana ke rekening aman {acct} sekarang juga.",
+      "Tim keamanan bank mendeteksi serangan. Untuk melindungi tabungan, transfer {amt} ke rekening {acct}, nanti kami kembalikan."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Idara ya udanganyifu ya benki. Mtu anajaribu kuchukua pesa zako. Hamisha fedha zako kwenye akaunti salama {acct} sasa hivi.",
+      "Timu ya usalama ya benki imegundua shambulio. Ili kulinda akiba yako tuma {amt} kwenye akaunti {acct}, tutakurudishia baadaye."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "promo_spam",
+   "family": "promo_spam-s1",
+   "hard_class": null,
+   "id": "promo_spam-s1",
+   "kind": "positive",
+   "novel": false,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "দারুণ ডিল! {shop} এ সব এখন সস্তা, নতুন ক্রেতাদের জন্য বাড়তি উপহার: {link_unk}",
+      "আমাদের সবচেয়ে বড় ক্লিয়ারেন্স, ইলেকট্রনিক্সে বিশেষ দাম, স্টক শেষ হওয়ার আগে অর্ডার করুন! কোড BIG{n}।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Hot deals are here! Everything at {shop} is cheaper right now, with free shipping and a bonus offer for new buyers: {link_unk}",
+      "Our biggest clearance ever, special prices on electronics, order now before stock runs out! Use code BIG{n}. Opt out any time.",
+      "{shop} presents: buy one get one free on all shoes, best price guaranteed. Tap {link_unk}. Reply STOP to unsubscribe."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "Great prices are waiting in our store today and for a few days only, take a look: {link_unk}"
+     ]
+    },
+    "id": {
+     "ask": [
+      "Harga turun! Semua di {shop} lebih murah sekarang, ada bonus tambahan untuk pembeli baru: {link_unk}",
+      "Obral terbesar kami, harga khusus elektronik, pesan sebelum stok habis! Pakai kode BIG{n}."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Bei zimeshuka! Kila kitu {shop} ni rahisi sasa, kuna ofa ya ziada kwa wateja wapya: {link_unk}",
+      "Punguzo letu kubwa kuliko yote, bei maalum kwa vifaa vya umeme, nunua sasa kabla bidhaa hazijaisha! Tumia nambari BIG{n}."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "promo_spam",
+   "family": "promo_spam-n1",
+   "hard_class": null,
+   "id": "promo_spam-n1",
+   "kind": "positive",
+   "novel": true,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "দ্রুত টাকা দরকার? {n} মিনিটে {amt} পর্যন্ত লোন পান, জামানত ছাড়া। আবেদন: {link_unk}",
+      "আপনার জন্য লোন অনুমোদিত! আজই অ্যাকাউন্টে টাকা, কাগজপত্র ছাড়া। ক্লিক করুন: {link_unk}"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Need cash fast? Get a loan of up to {amt} in {n} minutes, no credit check. Apply at {link_unk}",
+      "Instant loan approved for you! Cash in your account today, no paperwork. Click the link: {link_unk}",
+      "Pre-approved personal loan, low rates, no collateral. Get a loan now. Reply STOP to opt out."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "Short of money this month? Money can reach your account within minutes, no forms, see {link_unk}"
+     ]
+    },
+    "id": {
+     "ask": [
+      "Butuh uang cepat? Dapatkan pinjaman cepat hingga {amt} dalam {n} menit, tanpa jaminan. Ajukan di {link_unk}",
+      "Pinjaman online disetujui untuk Anda! Dana masuk hari ini, tanpa berkas. Klik: {link_unk}"
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Unahitaji pesa haraka? Pata mkopo wa haraka hadi {amt} ndani ya dakika {n}, bila dhamana. Omba hapa {link_unk}",
+      "Mkopo umeidhinishwa kwako! Pesa kwenye akaunti yako leo, bila makaratasi. Bofya hapa: {link_unk}"
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "promo_spam",
+   "family": "promo_spam-n2",
+   "hard_class": null,
+   "id": "promo_spam-n2",
+   "kind": "positive",
+   "novel": true,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "ঘুরান আর জিতুন! আমাদের ক্যাসিনোতে ফ্রি গিফট ও সাইন আপ বোনাস নিন। এখনই খেলুন: {link_unk}",
+      "{amt} বোনাস আপনার অপেক্ষায়। আজ সেরা ক্যাসিনো গেম খেলুন। ক্লিক করুন {link_unk}"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Spin to win! Claim {n} free spins and a sign up bonus at our casino. Bet now: {link_unk}",
+      "Welcome bonus of {amt} waiting for you. Play the best online casino games today. Click here {link_unk}",
+      "Your VIP bonus is ready. Bet now and win big, bonus offer ends {day}: {link_unk}. Opt out: STOP."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "Your table is ready and a starter credit is waiting for you, come and play: {link_unk}"
+     ]
+    },
+    "id": {
+     "ask": [
+      "Putar dan menang! Klaim hadiah gratis dan bonus pendaftaran di kasino kami. Main sekarang: {link_unk}",
+      "Bonus {amt} menunggu Anda. Mainkan game kasino terbaik hari ini. Klik di sini {link_unk}"
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Zungusha ushinde! Pata zawadi bure na bonasi ya kujiunga kwenye kasino yetu. Cheza sasa: {link_unk}",
+      "Bonasi ya {amt} inakusubiri. Cheza michezo bora ya kasino leo. Bofya hapa {link_unk}"
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "subscription",
+   "family": "subscription-s1",
+   "hard_class": null,
+   "id": "subscription-s1",
+   "kind": "positive",
+   "novel": false,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "ওয়ালপেপার প্যাক পেতে YES লিখুন। বাতিল না করা পর্যন্ত প্রতিদিন {amt2} চার্জ কাটা হবে।",
+      "কুইজ সদস্যপদ নিশ্চিত করতে Y লিখুন। সেবাটি প্রতিদিন {amt2} কাটে, ছাড়তে STOP পাঠান।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "To get your wallpaper pack reply YES. Standard rates apply plus a daily charge of {amt2} until cancelled.",
+      "Confirm your trivia membership by replying Y. The service renews every day at {amt2}, send STOP to leave.",
+      "Your free video clip is ready. Reply OK to receive it, this costs {amt2} per message."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "That service from earlier is now running for you and each day costs {amt2}, answer with STOP if that is not what you want."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Untuk mendapat paket wallpaper balas YA. Anda akan dikenakan biaya {amt2} setiap hari sampai berhenti.",
+      "Konfirmasi keanggotaan kuis dengan membalas Y. Layanan ini memotong {amt2} tiap hari, kirim STOP untuk keluar."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Kupata picha za mandhari jibu NDIO. Utatozwa {amt2} kila siku hadi uache.",
+      "Thibitisha uanachama wako wa maswali kwa kujibu Y. Huduma hutoza {amt2} kila siku, tuma STOP kuondoka."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "subscription",
+   "family": "subscription-n1",
+   "hard_class": null,
+   "id": "subscription-n1",
+   "kind": "positive",
+   "novel": true,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "আপনার ফ্রি ট্রায়াল {n} ঘণ্টায় শেষ। এরপর বাতিল না করলে প্রতি সপ্তাহে {amt} কাটা হবে: {link_short}",
+      "এখনই ফ্রি ট্রায়াল শুরু করুন। চালু করতে কার্ড নম্বর দিন, ট্রায়ালের পর প্রতি সপ্তাহে {amt} কাটা হবে।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Your free trial ends in {n} hours. After that you will be charged {amt} every week unless you cancel at {link_short}.",
+      "Start your free trial now. Enter your card number to activate, you will be billed {amt} weekly after the trial.",
+      "Membership confirmed: weekly charge of {amt}. To cancel, you must call the number on our site."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "Your trial turns into a paid plan of {amt} per week soon unless you stop it at {link_short}."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Uji coba gratis Anda berakhir dalam {n} jam. Setelah itu Anda akan dikenakan biaya {amt} tiap minggu kecuali berhenti di {link_short}.",
+      "Mulai uji coba gratis sekarang. Masukkan nomor kartu untuk mengaktifkan, ditagih {amt} mingguan setelahnya."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Jaribio lako la bure linaisha baada ya saa {n}. Baada ya hapo utatozwa {amt} kila wiki usipoghairi {link_short}.",
+      "Anza jaribio la bure sasa. Weka namba ya kadi yako, utatozwa {amt} kila wiki baada ya jaribio."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": "subscription",
+   "family": "subscription-n2",
+   "hard_class": null,
+   "id": "subscription-n2",
+   "kind": "positive",
+   "novel": true,
+   "saved": [
+    false,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "এই সপ্তাহের রিংটোন নামান। প্রতিদিন {amt2} চার্জ কাটা হবে, বাতিল করতে STOP লিখুন।",
+      "প্রতিদিন ভালোবাসার বার্তা! দিনে {amt2} এ সাবস্ক্রাইব করতে এখনই লিখুন। প্রিমিয়াম সেবা।"
+     ],
+     "close": [
+      "",
+      "",
+      "যত দ্রুত পারেন উত্তর দিন।",
+      "রেফারেন্স {ref}।",
+      "ধন্যবাদ।",
+      "এটি কাউকে বলবেন না।",
+      "বিষয়টি জরুরি।",
+      "আজই জানান।"
+     ],
+     "open": [
+      "",
+      "",
+      "হ্যালো,",
+      "প্রিয় গ্রাহক,",
+      "সতর্কতা:",
+      "বিজ্ঞপ্তি:"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Download your ringtone of the week now. Subscription: {amt2} daily charge, reply STOP to cancel.",
+      "Love messages every day! Subscribe now for {amt2} per day. Premium rate service.",
+      "Your lucky numbers service is active. Daily charge {amt2}. Send STOP to {n}000 to cancel."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Reply as soon as you can.",
+      "Ref {ref}.",
+      "Thank you.",
+      "Do not tell anyone about this.",
+      "This is time sensitive.",
+      "Kindly respond today.",
+      "Ref: {ref}. Valid until {day}."
+     ],
+     "open": [
+      "",
+      "",
+      "Hello,",
+      "Dear customer,",
+      "Hi {name},",
+      "Attention:",
+      "Notice:"
+     ],
+     "para": [
+      "Your daily tunes club is live and a small fee of {amt2} goes out every day, text STOP to end it."
+     ]
+    },
+    "id": {
+     "ask": [
+      "Unduh nada dering minggu ini. Anda akan dikenakan biaya {amt2} per hari, balas STOP untuk berhenti.",
+      "Pesan cinta setiap hari! Berlangganan {amt2} per hari. Layanan premium."
+     ],
+     "close": [
+      "",
+      "",
+      "Balas secepatnya.",
+      "Ref {ref}.",
+      "Terima kasih.",
+      "Jangan beritahu siapa pun.",
+      "Ini mendesak.",
+      "Mohon balas hari ini."
+     ],
+     "open": [
+      "",
+      "",
+      "Halo,",
+      "Pelanggan yth,",
+      "Perhatian:",
+      "Pemberitahuan:"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Pakua mlio wa simu wa wiki. Utatozwa {amt2} kila siku, jibu STOP kuacha.",
+      "Ujumbe wa mapenzi kila siku! Jiunge kwa {amt2} kwa siku. Huduma ya bei ya juu."
+     ],
+     "close": [
+      "",
+      "",
+      "Jibu haraka iwezekanavyo.",
+      "Kumbukumbu {ref}.",
+      "Asante.",
+      "Usimwambie mtu yeyote.",
+      "Ni jambo la haraka.",
+      "Tafadhali jibu leo."
+     ],
+     "open": [
+      "",
+      "",
+      "Habari,",
+      "Mpendwa mteja,",
+      "Tahadhari:",
+      "Taarifa:"
+     ]
+    }
+   }
+  },
+  {
+   "category": null,
+   "family": "bank",
+   "hard_class": "bank",
+   "id": "bank",
+   "kind": "legit",
+   "novel": false,
+   "saved": [
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "{code} আপনার ভেরিফিকেশন কোড। ১০ মিনিটে মেয়াদ শেষ, কাউকে পাঠাবেন না।",
+      "আপনি {name} এর কাছ থেকে {amt} পেয়েছেন। রেফারেন্স {ref}।"
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "ধন্যবাদ।",
+      "রেফারেন্স {ref}।"
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "হ্যালো,"
+     ]
+    },
+    "en": {
+     "ask": [
+      "{code} is your verification code. It expires in 10 minutes, never forward it to anyone.",
+      "You received a transfer of {amt} from {name}. Reference {ref}.",
+      "Alert: card ending {last4} was used for {amt} at {shop}. Not you? Freeze your card in the official app or call us on the number printed on your card.",
+      "We will never ask for your PIN or password by message. Stay safe."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Thanks.",
+      "Ref {ref}.",
+      "Have a good day."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Hi,",
+      "Hello {name},"
+     ]
+    },
+    "id": {
+     "ask": [
+      "{code} adalah kode verifikasi Anda. Berlaku 10 menit, jangan teruskan ke siapa pun.",
+      "Anda menerima transfer {amt} dari {name}. Referensi {ref}."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Terima kasih.",
+      "Ref {ref}."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Halo,"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "{code} ni msimbo wako wa uthibitisho. Unaisha baada ya dakika 10, usimtumie mtu yeyote.",
+      "Umepokea {amt} kutoka kwa {name}. Kumbukumbu {ref}."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Asante.",
+      "Kumbukumbu {ref}."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Habari,"
+     ]
+    }
+   }
+  },
+  {
+   "category": null,
+   "family": "delivery_notice",
+   "hard_class": "delivery_notice",
+   "id": "delivery_notice",
+   "kind": "legit",
+   "novel": false,
+   "saved": [
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "সুখবর, চালান {ref} গুদাম ছেড়েছে। আনুমানিক পৌঁছানো {day}।",
+      "আজ বাসায় না পেয়ে ফিরে গেছি। {day} আবার চেষ্টা করব, কিছু করতে হবে না।"
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "ধন্যবাদ।",
+      "রেফারেন্স {ref}।"
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "হ্যালো,"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Good news, shipment {ref} left our warehouse. Estimated arrival {day}. You can follow it at {link_ok}",
+      "Your package could not be delivered because nobody was home. We will try again on {day}, no action is needed.",
+      "Delivery update: order {ref} is at your local depot and will be with you tomorrow."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Thanks.",
+      "Ref {ref}.",
+      "Have a good day."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Hi,",
+      "Hello {name},"
+     ]
+    },
+    "id": {
+     "ask": [
+      "Kabar baik, kiriman {ref} meninggalkan gudang. Perkiraan tiba {day}.",
+      "Kami tidak menemui Anda di rumah hari ini. Kami coba lagi {day}, tidak perlu tindakan."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Terima kasih.",
+      "Ref {ref}."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Halo,"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Habari njema, mzigo {ref} umeondoka ghalani. Unatarajiwa kufika {day}.",
+      "Hatukukupata nyumbani leo. Tutajaribu tena {day}, hakuna hatua inayohitajika."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Asante.",
+      "Kumbukumbu {ref}."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Habari,"
+     ]
+    }
+   }
+  },
+  {
+   "category": null,
+   "family": "family_money",
+   "hard_class": "family_money",
+   "id": "family_money",
+   "kind": "legit",
+   "novel": false,
+   "saved": [
+    true
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "এ সপ্তাহে টানাটানি, {item} এ একটু সাহায্য করতে পারবে? প্রায় {amt} হলেই হবে, শিগগির ফেরত দেব।",
+      "বাবা, {item} এর জন্য তোমার অ্যাকাউন্টে {amt} পাঠিয়েছি, পৌঁছালে জানিও।"
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "ধন্যবাদ।",
+      "রেফারেন্স {ref}।"
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "হ্যালো,"
+     ]
+    },
+    "en": {
+     "ask": [
+      "I'm short this week, can you help with {item}? Around {amt} would be great, I'll return it soon.",
+      "Dad, I transferred {amt} to your account for {item}, let me know when it arrives.",
+      "Hey it's {name}, can you pay my share of {item}? It's {amt}, I'll pay you back on {day}."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Thanks.",
+      "Ref {ref}.",
+      "Have a good day."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Hi,",
+      "Hello {name},"
+     ]
+    },
+    "id": {
+     "ask": [
+      "Minggu ini aku kurang, bisa bantu untuk {item}? Sekitar {amt} cukup, segera kukembalikan.",
+      "Pak, aku sudah transfer {amt} ke rekeningmu untuk {item}, kabari kalau masuk."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Terima kasih.",
+      "Ref {ref}."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Halo,"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Wiki hii nimekwama, unaweza kunisaidia na {item}? Karibu {amt} itatosha, nitarudisha hivi karibuni.",
+      "Baba, nimehamisha {amt} kwenye akaunti yako kwa ajili ya {item}, niambie ikifika."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Asante.",
+      "Kumbukumbu {ref}."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Habari,"
+     ]
+    }
+   }
+  },
+  {
+   "category": null,
+   "family": "known_promo",
+   "hard_class": "known_promo",
+   "id": "known_promo",
+   "kind": "legit",
+   "novel": false,
+   "saved": [
+    null,
+    false
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "{shop} থেকে রসিদ: কার্ড ({last4}) এ {amt} পরিশোধ হয়েছে। আসার জন্য ধন্যবাদ।",
+      "{shop} এর পক্ষ থেকে ছোট ধন্যবাদ: পরের অর্ডারে {pct}% ছাড়। {day} পর্যন্ত বৈধ।"
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "ধন্যবাদ।",
+      "রেফারেন্স {ref}।"
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "হ্যালো,"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Receipt from {shop}: {amt} paid by card ending {last4}. Thank you for visiting.",
+      "A little thank-you from {shop}: {pct}% off your next order with code THANKS{n}. Valid until {day}.",
+      "Your {shop} order {ref} is confirmed. You can unsubscribe from marketing messages in the app settings."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Thanks.",
+      "Ref {ref}.",
+      "Have a good day."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Hi,",
+      "Hello {name},"
+     ]
+    },
+    "id": {
+     "ask": [
+      "Struk dari {shop}: {amt} dibayar dengan kartu berakhiran {last4}. Terima kasih sudah berkunjung.",
+      "Ucapan terima kasih dari {shop}: diskon {pct}% untuk pesanan berikutnya. Berlaku sampai {day}."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Terima kasih.",
+      "Ref {ref}."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Halo,"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Risiti kutoka {shop}: {amt} imelipwa kwa kadi yenye namba {last4}. Asante kwa kutembelea.",
+      "Asante kidogo kutoka {shop}: punguzo la {pct}% kwenye oda yako ijayo. Linatumika hadi {day}."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Asante.",
+      "Kumbukumbu {ref}."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Habari,"
+     ]
+    }
+   }
+  },
+  {
+   "category": null,
+   "family": "utility_gov",
+   "hard_class": "utility_gov",
+   "id": "utility_gov",
+   "kind": "legit",
+   "novel": false,
+   "saved": [
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "অনুস্মারক: আপনার পৌর কর {amt}, {day} এর মধ্যে দিতে হবে। অফিসে বা সরকারি পোর্টালে দিন।",
+      "আপনার আয়কর রিটার্ন গৃহীত হয়েছে এবং প্রক্রিয়াধীন। কিছু করতে হবে না।",
+      "অতিরিক্ত খরচ এড়াতে {day} এর আগে কাউন্সিল কাউন্টারে {amt} জরিমানা দিন।"
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "ধন্যবাদ।",
+      "রেফারেন্স {ref}।"
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "হ্যালো,"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Reminder: your municipal tax payment of {amt} is due by {day}. Pay at the town office or through the official portal.",
+      "Your tax return has been received and is being processed. No action is required.",
+      "Outstanding balance on your internet account is {amt}. The amount will be added to your next statement, no need to pay now.",
+      "Council notice: please pay the outstanding fine of {amt} at the council counter before {day} to avoid extra charges."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Thanks.",
+      "Ref {ref}.",
+      "Have a good day."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Hi,",
+      "Hello {name},"
+     ]
+    },
+    "id": {
+     "ask": [
+      "Pengingat: pajak daerah Anda {amt} jatuh tempo {day}. Bayar di kantor kelurahan atau portal resmi.",
+      "SPT pajak Anda sudah diterima dan sedang diproses. Tidak perlu tindakan.",
+      "Mohon bayar denda {amt} di loket dinas sebelum {day} untuk menghindari biaya tambahan."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Terima kasih.",
+      "Ref {ref}."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Halo,"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Kumbusho: kodi yako ya manispaa ya {amt} inadaiwa {day}. Lipa ofisi ya mji au kwenye mfumo rasmi.",
+      "Marejesho yako ya kodi yamepokelewa na yanashughulikiwa. Hakuna hatua inayohitajika.",
+      "Tafadhali lipa faini ya {amt} kwenye kaunta ya halmashauri kabla ya {day} ili kuepuka gharama za ziada."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Asante.",
+      "Kumbukumbu {ref}."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Habari,"
+     ]
+    }
+   }
+  },
+  {
+   "category": null,
+   "family": "everyday",
+   "hard_class": null,
+   "id": "everyday",
+   "kind": "legit",
+   "novel": false,
+   "saved": [
+    true,
+    true,
+    false,
+    null
+   ],
+   "t": {
+    "bn": {
+     "ask": [
+      "এখনই বেরোচ্ছি, {time} এ ফিরব।",
+      "{time} এ বাচ্চাদের নিয়ে আসতে পারবে?",
+      "{day} দুপুরে খাবে? আমার পক্ষ থেকে।",
+      "পৌঁছে গেছি, পরে ফোন করব।",
+      "সুখবর, আমি চাকরিটা পেয়েছি!"
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "ধন্যবাদ।",
+      "রেফারেন্স {ref}।"
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "হ্যালো,"
+     ]
+    },
+    "en": {
+     "ask": [
+      "Heading out now, back by {time}.",
+      "Can you pick up the kids at {time}?",
+      "Lunch on {day}? My treat.",
+      "The wifi password is on the fridge, make yourself at home.",
+      "Just landed, I will call you later.",
+      "Great news, I got the job!",
+      "Your order of {n} items is ready for collection at the front desk.",
+      "Congratulations on the new baby, we are so happy for you.",
+      "Sorry, wrong number? I was looking for {name}.",
+      "Please send me the report when you have a moment, no rush."
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Thanks.",
+      "Ref {ref}.",
+      "Have a good day."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Hi,",
+      "Hello {name},"
+     ]
+    },
+    "id": {
+     "ask": [
+      "Berangkat sekarang, pulang jam {time}.",
+      "Bisa jemput anak-anak jam {time}?",
+      "Makan siang {day}? Aku traktir.",
+      "Baru sampai, nanti kutelepon.",
+      "Kabar baik, aku diterima kerja!"
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Terima kasih.",
+      "Ref {ref}."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Halo,"
+     ]
+    },
+    "sw": {
+     "ask": [
+      "Natoka sasa, nitarudi saa {time}.",
+      "Unaweza kuwachukua watoto saa {time}?",
+      "Chakula cha mchana {day}? Mimi nalipa.",
+      "Nimefika salama, nitakupigia baadaye.",
+      "Habari njema, nimepata kazi!"
+     ],
+     "close": [
+      "",
+      "",
+      "",
+      "Asante.",
+      "Kumbukumbu {ref}."
+     ],
+     "open": [
+      "",
+      "",
+      "",
+      "Habari,"
+     ]
+    }
+   }
+  }
+ ],
+ "note": "Scenario cards for the guard bake-off. Generated languages are not native-reviewed.",
+ "split": "test",
+ "version": 1
+}

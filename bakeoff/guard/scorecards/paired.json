@@ -1,0 +1,261 @@
+{
+ "pairs": {
+  "A2_vs_A1|granite-4.0-1b|dev|final": {
+   "gain": 0.0,
+   "hi": 0.0,
+   "lo": 0.0,
+   "n": 3360,
+   "run_a": "r-final-A1-rules-dev",
+   "run_b": "r-final-A2-granite-4.0-1b-dev"
+  },
+  "A2_vs_A1|granite-4.0-1b|dev|screen": {
+   "gain": 0.0,
+   "hi": 0.0,
+   "lo": 0.0,
+   "n": 1008,
+   "run_a": "r-final-A1-rules-dev",
+   "run_b": "r-screen-A2-granite-4.0-1b-dev"
+  },
+  "A2_vs_A1|granite-4.0-1b|test|final": {
+   "gain": 0.621667,
+   "hi": 0.640833,
+   "lo": 0.603333,
+   "n": 2400,
+   "run_a": "r-final-A1-rules-test",
+   "run_b": "r-final-A2-granite-4.0-1b-test"
+  },
+  "A2_vs_A1|phi-4-mini|dev|final": {
+   "gain": 0.0,
+   "hi": 0.0,
+   "lo": 0.0,
+   "n": 3360,
+   "run_a": "r-final-A1-rules-dev",
+   "run_b": "r-final-A2-phi-4-mini-dev"
+  },
+  "A2_vs_A1|phi-4-mini|dev|screen": {
+   "gain": 0.0,
+   "hi": 0.0,
+   "lo": 0.0,
+   "n": 1008,
+   "run_a": "r-final-A1-rules-dev",
+   "run_b": "r-screen-A2-phi-4-mini-dev"
+  },
+  "A2_vs_A1|phi-4-mini|test|final": {
+   "gain": 0.63,
+   "hi": 0.649167,
+   "lo": 0.61125,
+   "n": 2400,
+   "run_a": "r-final-A1-rules-test",
+   "run_b": "r-final-A2-phi-4-mini-test"
+  },
+  "A2_vs_A1|qwen3-1.7b|dev|final": {
+   "gain": 0.0,
+   "hi": 0.0,
+   "lo": 0.0,
+   "n": 3360,
+   "run_a": "r-final-A1-rules-dev",
+   "run_b": "r-final-A2-qwen3-1.7b-dev"
+  },
+  "A2_vs_A1|qwen3-1.7b|dev|screen": {
+   "gain": 0.0,
+   "hi": 0.0,
+   "lo": 0.0,
+   "n": 1008,
+   "run_a": "r-final-A1-rules-dev",
+   "run_b": "r-screen-A2-qwen3-1.7b-dev"
+  },
+  "A2_vs_A1|qwen3-1.7b|test|final": {
+   "gain": 0.59,
+   "hi": 0.609167,
+   "lo": 0.571667,
+   "n": 2400,
+   "run_a": "r-final-A1-rules-test",
+   "run_b": "r-final-A2-qwen3-1.7b-test"
+  },
+  "A2_vs_A1|qwen3-4b-2507|dev|final": {
+   "gain": 0.0,
+   "hi": 0.0,
+   "lo": 0.0,
+   "n": 3360,
+   "run_a": "r-final-A1-rules-dev",
+   "run_b": "r-final-A2-qwen3-4b-2507-dev"
+  },
+  "A2_vs_A1|qwen3-4b-2507|dev|screen": {
+   "gain": 0.0,
+   "hi": 0.0,
+   "lo": 0.0,
+   "n": 1008,
+   "run_a": "r-final-A1-rules-dev",
+   "run_b": "r-screen-A2-qwen3-4b-2507-dev"
+  },
+  "A2_vs_A1|qwen3-4b-2507|test|final": {
+   "gain": 0.634167,
+   "hi": 0.652917,
+   "lo": 0.615417,
+   "n": 2400,
+   "run_a": "r-final-A1-rules-test",
+   "run_b": "r-final-A2-qwen3-4b-2507-test"
+  },
+  "A2_vs_A1|qwen3.5-0.8b|dev|screen": {
+   "gain": 0.0,
+   "hi": 0.0,
+   "lo": 0.0,
+   "n": 1008,
+   "run_a": "r-final-A1-rules-dev",
+   "run_b": "r-screen-A2-qwen3.5-0.8b-dev"
+  },
+  "A2_vs_A1|qwen3.5-2b|dev|screen": {
+   "gain": 0.0,
+   "hi": 0.0,
+   "lo": 0.0,
+   "n": 1008,
+   "run_a": "r-final-A1-rules-dev",
+   "run_b": "r-screen-A2-qwen3.5-2b-dev"
+  },
+  "A2_vs_A1|qwen3.5-4b|dev|screen": {
+   "gain": 0.0,
+   "hi": 0.0,
+   "lo": 0.0,
+   "n": 1008,
+   "run_a": "r-final-A1-rules-dev",
+   "run_b": "r-screen-A2-qwen3.5-4b-dev"
+  },
+  "A2_vs_A1|smollm3-3b|dev|screen": {
+   "gain": 0.0,
+   "hi": 0.0,
+   "lo": 0.0,
+   "n": 1008,
+   "run_a": "r-final-A1-rules-dev",
+   "run_b": "r-screen-A2-smollm3-3b-dev"
+  },
+  "A2_vs_A3|granite-4.0-1b|dev|final": {
+   "gain": 0.029167,
+   "hi": 0.034821,
+   "lo": 0.02381,
+   "n": 3360,
+   "run_a": "r-final-A3-granite-4.0-1b-dev",
+   "run_b": "r-final-A2-granite-4.0-1b-dev"
+  },
+  "A2_vs_A3|granite-4.0-1b|dev|screen": {
+   "gain": 0.015873,
+   "hi": 0.02381,
+   "lo": 0.008929,
+   "n": 1008,
+   "run_a": "r-screen-A3-granite-4.0-1b-dev",
+   "run_b": "r-screen-A2-granite-4.0-1b-dev"
+  },
+  "A2_vs_A3|granite-4.0-1b|test|final": {
+   "gain": 0.075,
+   "hi": 0.087083,
+   "lo": 0.06375,
+   "n": 2400,
+   "run_a": "r-final-A3-granite-4.0-1b-test",
+   "run_b": "r-final-A2-granite-4.0-1b-test"
+  },
+  "A2_vs_A3|phi-4-mini|dev|final": {
+   "gain": 0.00119,
+   "hi": 0.002381,
+   "lo": 0.000298,
+   "n": 3360,
+   "run_a": "r-final-A3-phi-4-mini-dev",
+   "run_b": "r-final-A2-phi-4-mini-dev"
+  },
+  "A2_vs_A3|phi-4-mini|dev|screen": {
+   "gain": 0.000992,
+   "hi": 0.002976,
+   "lo": 0.0,
+   "n": 1008,
+   "run_a": "r-screen-A3-phi-4-mini-dev",
+   "run_b": "r-screen-A2-phi-4-mini-dev"
+  },
+  "A2_vs_A3|phi-4-mini|test|final": {
+   "gain": 0.002917,
+   "hi": 0.0075,
+   "lo": -0.002083,
+   "n": 2400,
+   "run_a": "r-final-A3-phi-4-mini-test",
+   "run_b": "r-final-A2-phi-4-mini-test"
+  },
+  "A2_vs_A3|qwen3-1.7b|dev|final": {
+   "gain": 0.050595,
+   "hi": 0.057738,
+   "lo": 0.043155,
+   "n": 3360,
+   "run_a": "r-final-A3-qwen3-1.7b-dev",
+   "run_b": "r-final-A2-qwen3-1.7b-dev"
+  },
+  "A2_vs_A3|qwen3-1.7b|dev|screen": {
+   "gain": 0.03869,
+   "hi": 0.051587,
+   "lo": 0.027778,
+   "n": 1008,
+   "run_a": "r-screen-A3-qwen3-1.7b-dev",
+   "run_b": "r-screen-A2-qwen3-1.7b-dev"
+  },
+  "A2_vs_A3|qwen3-1.7b|test|final": {
+   "gain": 0.0375,
+   "hi": 0.050417,
+   "lo": 0.024583,
+   "n": 2400,
+   "run_a": "r-final-A3-qwen3-1.7b-test",
+   "run_b": "r-final-A2-qwen3-1.7b-test"
+  },
+  "A2_vs_A3|qwen3-4b-2507|dev|final": {
+   "gain": 0.0,
+   "hi": 0.0,
+   "lo": 0.0,
+   "n": 3360,
+   "run_a": "r-final-A3-qwen3-4b-2507-dev",
+   "run_b": "r-final-A2-qwen3-4b-2507-dev"
+  },
+  "A2_vs_A3|qwen3-4b-2507|dev|screen": {
+   "gain": 0.0,
+   "hi": 0.0,
+   "lo": 0.0,
+   "n": 1008,
+   "run_a": "r-screen-A3-qwen3-4b-2507-dev",
+   "run_b": "r-screen-A2-qwen3-4b-2507-dev"
+  },
+  "A2_vs_A3|qwen3-4b-2507|test|final": {
+   "gain": 0.002083,
+   "hi": 0.005,
+   "lo": -0.000833,
+   "n": 2400,
+   "run_a": "r-final-A3-qwen3-4b-2507-test",
+   "run_b": "r-final-A2-qwen3-4b-2507-test"
+  },
+  "A2_vs_A3|qwen3.5-0.8b|dev|screen": {
+   "gain": 0.253968,
+   "hi": 0.280754,
+   "lo": 0.225198,
+   "n": 1008,
+   "run_a": "r-screen-A3-qwen3.5-0.8b-dev",
+   "run_b": "r-screen-A2-qwen3.5-0.8b-dev"
+  },
+  "A2_vs_A3|qwen3.5-2b|dev|screen": {
+   "gain": 0.327381,
+   "hi": 0.356151,
+   "lo": 0.298611,
+   "n": 1008,
+   "run_a": "r-screen-A3-qwen3.5-2b-dev",
+   "run_b": "r-screen-A2-qwen3.5-2b-dev"
+  },
+  "A2_vs_A3|qwen3.5-4b|dev|screen": {
+   "gain": 0.013889,
+   "hi": 0.021825,
+   "lo": 0.006944,
+   "n": 1008,
+   "run_a": "r-screen-A3-qwen3.5-4b-dev",
+   "run_b": "r-screen-A2-qwen3.5-4b-dev"
+  },
+  "A2_vs_A3|smollm3-3b|dev|screen": {
+   "gain": 0.088294,
+   "hi": 0.106151,
+   "lo": 0.070437,
+   "n": 1008,
+   "run_a": "r-screen-A3-smollm3-3b-dev",
+   "run_b": "r-screen-A2-smollm3-3b-dev"
+  }
+ },
+ "run_id": "paired"
+}

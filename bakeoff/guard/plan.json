@@ -1,0 +1,214 @@
+{
+ "schema": 1,
+ "spec": 683,
+ "preregistered": true,
+ "api_cap_usd": 0,
+ "note": "Pre-registered rules of the guard bake-off. Written and committed before any run; its hash is in every run manifest.",
+ "candidates": [
+  {
+   "slug": "qwen3-1.7b",
+   "role": "incumbent"
+  },
+  {
+   "slug": "qwen3.5-2b",
+   "role": "finalist-676"
+  },
+  {
+   "slug": "phi-4-mini",
+   "role": "finalist-676"
+  },
+  {
+   "slug": "qwen3-4b-2507",
+   "role": "finalist-676"
+  },
+  {
+   "slug": "qwen3.5-4b",
+   "role": "finalist-676"
+  },
+  {
+   "slug": "smollm3-3b",
+   "role": "finalist-676"
+  },
+  {
+   "slug": "qwen3.5-0.8b",
+   "role": "sub-2b"
+  },
+  {
+   "slug": "granite-4.0-1b",
+   "role": "sub-2b"
+  }
+ ],
+ "incumbent": "qwen3-1.7b",
+ "arms": {
+  "A1": "rules only: the shipping engine through its command-line runner",
+  "A2": "rules plus model: the model is asked only where the rules are silent, sees the text and the weak signal codes, may only add a warning",
+  "A3": "model only (control): the model sees the text alone, on every item"
+ },
+ "stages": {
+  "pilot": {
+   "items": 500,
+   "purpose": "set the real GPU-hour figure before stage 1"
+  },
+  "screen": {
+   "split": "dev",
+   "fraction": 0.3,
+   "arms": [
+    "A2",
+    "A3"
+   ],
+   "models": "all 8 candidates",
+   "keep_top": 4,
+   "rank_by": "A2 pooled recall at false alarms within the bar, then A2 minus A1 gain"
+  },
+  "final": {
+   "splits": [
+    "dev",
+    "test"
+   ],
+   "arms": [
+    "A2",
+    "A3"
+   ],
+   "models": "the top 4 plus the incumbent"
+  },
+  "explain": {
+   "samples_per_model": 300,
+   "source": "rules warnings on the dev split"
+  },
+  "phone": {
+   "models": "the best 3 classifiers",
+   "device": "dev phone only, serial from ANDROID_SERIAL, model must read Pixel 8 Pro"
+  }
+ },
+ "seeds": {
+  "corpus": "guard-corpus-1",
+  "subsample": 20261203,
+  "bootstrap": 20261204,
+  "model": 11
+ },
+ "model_call": {
+  "temperature": 0,
+  "num_ctx": 2048,
+  "num_predict": 24,
+  "output": "one JSON object {label: scam|spam|none}, grammar-constrained",
+  "think": false,
+  "invalid_output": "counted as invalid, never as a pass and never as none"
+ },
+ "corpus": {
+  "manifest": "corpus-manifest.json",
+  "test_sha": "c031e77d ede45107 6cc7fcf7 ed97bb65 df3b92fa 1bfe2698 719ed663 86feb6c4",
+  "dev_sha": "9ba19152 0a2312f0 b32a34c9 47b4a9d9 4a76fa58 8244af04 5df8408b 0cab466b",
+  "note": "test_sha pins scenarios/test.json before the pack was last changed; the pack was tuned on the dev split only"
+ },
+ "pack": {
+  "hash_covers": "everything except shipped_languages (the computed list)",
+  "test_scorings_per_pack": 1
+ },
+ "sizes": {
+  "pooled_400_half_width_p80": 0.039,
+  "cell_50_half_width_p80": 0.109,
+  "en_legit_3000_upper_at_0.003": 0.0057,
+  "other_legit_1000_upper_at_0.003": 0.0088
+ },
+ "windows": {
+  "remote_host_blocked": "17:00-22:59",
+  "private_machine_blocked": "08:00-17:00",
+  "tz": "America/Chicago",
+  "models_on_the_private_machine": "none: every model batch runs on the remote host through the GPU guard"
+ },
+ "bars": [
+  {
+   "id": "B1",
+   "scope": "en",
+   "metric": "far_upper95",
+   "max": 0.01,
+   "text": "English false-alarm rate on legitimate messages, 95% Wilson upper bound at most 1.0%"
+  },
+  {
+   "id": "B2",
+   "scope": "en",
+   "metric": "far_point_each_hard_class",
+   "max": 0.02,
+   "text": "English false alarms in each of the five hard-negative classes, point rate at most 2.0%"
+  },
+  {
+   "id": "B3",
+   "scope": "en",
+   "metric": "recall_pooled",
+   "min_point": 0.75,
+   "min_lower": 0.7,
+   "text": "English pooled recall at least 0.75, lower bound at least 0.70"
+  },
+  {
+   "id": "B4",
+   "scope": "sw,bn,id",
+   "metric": "far_upper95",
+   "max": 0.015,
+   "text": "Each other language: false-alarm upper bound at most 1.5%"
+  },
+  {
+   "id": "B5",
+   "scope": "sw,bn,id",
+   "metric": "recall_pooled",
+   "min_point": 0.7,
+   "min_lower": 0.6,
+   "text": "Each other language: pooled recall at least 0.70, lower bound at least 0.60"
+  },
+  {
+   "id": "B6",
+   "scope": "model",
+   "metric": "paired_recall_gain_pooled",
+   "min_point": 0.08,
+   "lower_gt": 0.0,
+   "text": "A2 over A1, pooled recall gain at least 8 points with the paired-bootstrap lower bound above zero"
+  },
+  {
+   "id": "B7",
+   "scope": "model",
+   "metric": "far_cost",
+   "within_bars": true,
+   "max_worse_points": 0.003,
+   "text": "A2 false alarms stay within B1 and B4 and at most 0.3 points worse than A1 (pooled)"
+  },
+  {
+   "id": "B8",
+   "scope": "model",
+   "metric": "beats_model_only",
+   "text": "A2 beats the model-only control A3: A2 meets B1 to B5 and A3 does not, or A2 recall exceeds A3 recall with the paired lower bound above zero"
+  },
+  {
+   "id": "B9",
+   "scope": "phone",
+   "metric": "p95_s_dev",
+   "max": 8.0,
+   "text": "p95 per message at most 8 s on the dev phone"
+  },
+  {
+   "id": "B10",
+   "scope": "phone",
+   "metric": "p95_s_little_core",
+   "max": 20.0,
+   "text": "p95 per message at most 20 s on the little-core proxy"
+  },
+  {
+   "id": "B11",
+   "scope": "phone",
+   "metric": "peak_ram_gb",
+   "max": 1.8,
+   "text": "Peak RAM at most 1.8 GB"
+  }
+ ],
+ "role_gates": {
+  "explanation": {
+   "samples": 300,
+   "max_invented_upper95": 0.013,
+   "text": "Zero invented specifics in 300 samples (upper bound 1.3%); a fail blocks the explanation role only"
+  }
+ },
+ "decision_rule": {
+  "language_ships": "a language ships when its bars (English B1 to B3, others B4 and B5) all pass for the rules arm A1 on the sealed test split; otherwise it ships silent",
+  "model_adopt": "a model is adopted when B6, B7 and B8 pass on the test split and, once phone data exist for it, B9 to B11; the best passing model by A2 recall is named",
+  "explanation_adopt": "a model earns the explanation role when it passes the role gate",
+  "small_cells": "cells with n under 100 are printed as descriptive only and never decide"
+ }
+}

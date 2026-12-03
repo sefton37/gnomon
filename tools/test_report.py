@@ -2,6 +2,7 @@
 
 count            prints TESTS_PASSED=<n> (0 when any test failed or errored)
 names A B C ...  prints REQUIRED_TESTS wanted=<n> present=<n> passed=<n>
+--guard FIRST    reads the guard module's results (guard/build/test-results/test) instead of the app's
 
 Pattern from an earlier project by the same author (MIT).
 """
@@ -10,12 +11,13 @@ import sys
 import xml.etree.ElementTree as ET
 
 RESULTS = "app/build/test-results/testDebugUnitTest/*.xml"
+GUARD_RESULTS = "guard/build/test-results/test/*.xml"
 
 
-def load():
+def load(results=RESULTS):
     """(name, qualified name, passed) for every test case in the results."""
     cases = []
-    for path in sorted(glob.glob(RESULTS)):
+    for path in sorted(glob.glob(results)):
         for tc in ET.parse(path).getroot().iter("testcase"):
             bad = tc.find("failure") is not None or tc.find("error") is not None or tc.find("skipped") is not None
             short = (tc.get("classname") or "").rsplit(".", 1)[-1] + "." + tc.get("name")
@@ -24,7 +26,10 @@ def load():
 
 
 def main(argv):
-    cases = load()
+    results = RESULTS
+    if argv and argv[0] == "--guard":
+        results, argv = GUARD_RESULTS, argv[1:]
+    cases = load(results)
     if not cases:
         print("TESTS_PASSED=0 no results found")
         return 1

@@ -1,0 +1,6 @@
+raw/
+corpus/
+runs/
+__pycache__/
+*.pyc
+local.conf

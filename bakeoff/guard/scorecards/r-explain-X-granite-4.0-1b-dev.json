@@ -1,0 +1,32 @@
+{
+ "explain": {
+  "grader_ok": {
+   "descriptive": false,
+   "hi": 0.653836,
+   "k": 180,
+   "lo": 0.543636,
+   "n": 300,
+   "rate": 0.6
+  },
+  "invented": {
+   "descriptive": false,
+   "hi": 0.120122,
+   "k": 25,
+   "lo": 0.05708,
+   "n": 300,
+   "rate": 0.083333
+  },
+  "n": 300
+ },
+ "manifest": {
+  "arm": "X",
+  "items": 300,
+  "model": "granite-4.0-1b",
+  "model_sha": "22ec0f9c c99a9018 5312de3c 882c84e7 bd6789bd d0503898 44380a01 a831d7f1",
+  "pack_sha": "4acbe737 dbca9dee f3863230 9173d7fc 3a26bc67 e12d9490 cc21d2ed 1bfcf71a",
+  "plan_sha": "6d6b7710 eca9d00b 26905ec4 68b282ff 140678b2 35bce8a9 04a60847 d225238a",
+  "split": "dev",
+  "stage": "explain"
+ },
+ "run_id": "r-explain-X-granite-4.0-1b-dev"
+}

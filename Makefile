@@ -191,3 +191,34 @@ e2e-grid-device: build-debug
 # The real-device guard, proved with no device: six refusals, two accepts, and a weakened guard must be caught.
 e2e-guard-selftest:
 	@$(PYTHON) tools/e2e_guard_check.py
+
+# Guard engine (Spec 683): the pure Kotlin module guard/. The results folder is cleared so Gradle cannot skip the run.
+.PHONY: guard-test-run guard-test guard-test-names guard-run guard-mutants guard-pack-check guard-scan
+guard-test-run:
+	@rm -rf guard/build/test-results/test
+	@$(GRADLE) :guard:test
+
+guard-test: guard-test-run
+	@$(PYTHON) tools/test_report.py --guard count
+
+# make guard-test-names NAMES="a b c": each named engine test must exist and have passed.
+guard-test-names: guard-test-run
+	@$(PYTHON) tools/test_report.py --guard names $(NAMES)
+
+# The command-line runner: JSON lines on stdin, one verdict line per input on stdout. The bake-off measures this.
+# make guard-run GUARD_PACK=<pack.json> < inputs.jsonl > verdicts.jsonl
+GUARD_PACK ?= guard/pack/guard-pack-v1.json
+guard-run:
+	@$(GRADLE) -q :guard:guardCliJar > /dev/null
+	@java -jar guard/build/libs/guard-cli.jar $(GUARD_PACK)
+
+# Eight deliberate breakages of the engine in scratch copies; the engine tests must fail for each.
+guard-mutants:
+	@$(PYTHON) tools/guard_mutants.py
+
+guard-pack-check:
+	@$(PYTHON) tools/guard_pack_check.py
+
+# Public-repo scan over guard/ and bakeoff/guard/ (tree and history) with a planted control.
+guard-scan:
+	@$(PYTHON) tools/guard_scan.py

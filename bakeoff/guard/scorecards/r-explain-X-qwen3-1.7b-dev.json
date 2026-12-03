@@ -1,0 +1,32 @@
+{
+ "explain": {
+  "grader_ok": {
+   "descriptive": false,
+   "hi": 0.792551,
+   "k": 224,
+   "lo": 0.694545,
+   "n": 300,
+   "rate": 0.746667
+  },
+  "invented": {
+   "descriptive": false,
+   "hi": 0.068605,
+   "k": 12,
+   "lo": 0.023027,
+   "n": 300,
+   "rate": 0.04
+  },
+  "n": 300
+ },
+ "manifest": {
+  "arm": "X",
+  "items": 300,
+  "model": "qwen3-1.7b",
+  "model_sha": "b139949c 5bd74937 ad8ed8c8 cf3d9ffb 1e99c866 c823204d c42c0d91 fa181897",
+  "pack_sha": "4acbe737 dbca9dee f3863230 9173d7fc 3a26bc67 e12d9490 cc21d2ed 1bfcf71a",
+  "plan_sha": "6d6b7710 eca9d00b 26905ec4 68b282ff 140678b2 35bce8a9 04a60847 d225238a",
+  "split": "dev",
+  "stage": "explain"
+ },
+ "run_id": "r-explain-X-qwen3-1.7b-dev"
+}
