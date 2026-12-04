@@ -28,7 +28,8 @@ export DEBUG_APK RELEASE_APK BUILD_TOOLS SDK GNOMON_GRADLE_FLAGS
         i18n-check lint-i18n i18n-mutants e2e-i18n i18n-shots-check \
         rank-score rank-corpus-check elo-golden-check rank-mutants e2e-rank \
         pinned-mutants e2e-pinned e2e-pinned-a11y pinned-shots-check pinned-perf \
-        e2e-grid e2e-grid-a11y e2e-grid-device e2e-guard-selftest
+        e2e-grid e2e-grid-a11y e2e-grid-device e2e-guard-selftest \
+        sky-mutants astro-fuzz e2e-sky sky-shots-check gen-places gen-astro-reference
 
 build-debug:
 	@$(GRADLE) assembleDebug
@@ -227,3 +228,29 @@ guard-pack-check-v2:
 # Public-repo scan over guard/ and bakeoff/guard/ (tree and history) with a planted control.
 guard-scan:
 	@$(PYTHON) tools/guard_scan.py
+
+# Sky truth (spec 658). Seven deliberate sun, moon, place and cache breakages in scratch copies; the unit tests must fail for every one.
+sky-mutants:
+	@$(PYTHON) tools/sky_mutants.py
+
+# The property test over seeded instants and places. Prints one FUZZ_HITS line: the sample count and a hit count for every shape.
+astro-fuzz:
+	@$(GRADLE) cleanTestDebugUnitTest testDebugUnitTest --tests 'ai.talkingrock.gnomon.AstroFuzzTest' > /dev/null
+	@sed -n 's/.*\(FUZZ_HITS samples=.*\)$$/\1/p' app/build/test-results/testDebugUnitTest/TEST-ai.talkingrock.gnomon.AstroFuzzTest.xml | head -1
+
+# Emulator end to end for the real sky: eight scenarios with the device clock and time zone set, the place picked through the screen.
+e2e-sky: build-debug
+	@$(PYTHON) e2e/run_sky.py run
+
+# Judge the sky screenshots of the last e2e-sky run in pixels against an independent sun and moon, then prove the judge rejects six bad inputs.
+sky-shots-check:
+	@$(PYTHON) tools/sky_truth_check.py run
+	@$(PYTHON) tools/sky_truth_check.py selftest
+
+# Rebuild the two bundled place tables (needs the Natural Earth zip: make gen-places NE_ZIP=<path>).
+gen-places:
+	@$(PYTHON) tools/gen_places.py --naturalearth "$(NE_ZIP)" --out app/src/main/assets
+
+# Rebuild the reference table (needs Skyfield and the DE421 file: make gen-astro-reference EPHEMERIS=<de421.bsp>).
+gen-astro-reference:
+	@$(PYTHON) tools/gen_astro_reference.py --ephemeris "$(EPHEMERIS)" --out app/src/test/resources/astro_reference.tsv

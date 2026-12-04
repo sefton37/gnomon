@@ -117,6 +117,12 @@ object EraConsole8 : Era {
             }
         }
 
+        paintLand(px, width, height, day)
+        return px
+    }
+
+    /** Hills, ground, foreground and cacti as tile patterns, then the four-colour tile limit over the whole frame. */
+    private fun paintLand(px: IntArray, width: Int, height: Int, day: Boolean) {
         // Hills: tile patterns over two ridge lines. The far hill carries diagonal rock lines, the near hill dots.
         val far = ridgeTops(width, height, 0.73, 0.10, 11, 2.4)
         val near = ridgeTops(width, height, 0.80, 0.06, 5, 1.8)
@@ -144,6 +150,48 @@ object EraConsole8 : Era {
         cactus(width * 52 / 100, (height * 0.88).toInt(), maxOf(4, height / 25))
 
         limitTiles(px, width, height)
+    }
+
+    // Colour stops per band, top to horizon, from the era's own night, day and glow colours.
+    private fun stops(band: SkyBand): IntArray = when (band) {
+        SkyBand.NIGHT -> NIGHT
+        SkyBand.ASTRONOMICAL -> intArrayOf(NB, NC, ND, GA)
+        SkyBand.NAUTICAL -> intArrayOf(NC, ND, GA, GB)
+        SkyBand.CIVIL -> GLOW
+        SkyBand.GOLDEN -> intArrayOf(DA, DB, GD, GE)
+        SkyBand.DAY -> DAY
+    }
+
+    /** The real sky: flat tile-row bands by solar elevation, sun and moon as small sprites (the moon in two colours). */
+    override fun skyReal(width: Int, height: Int, scene: SkyScene): IntArray {
+        val px = IntArray(width * height)
+        val skyEnd = ((height * 0.80).toInt() / TILE * TILE).coerceIn(minOf(height, TILE), height)
+        val bands = stops(scene.band)
+        val tileRows = (skyEnd / TILE).coerceAtLeast(1)
+        for (y in 0 until skyEnd) {
+            val band = (y / TILE * bands.size / tileRows).coerceAtMost(bands.size - 1)
+            for (x in 0 until width) px[y * width + x] = bands[band]
+        }
+        val r = maxOf(5, width / 13)
+        SkyReal.drawSun(px, width, height, skyEnd, scene, r) { dx, dy ->
+            val d = dx * dx + dy * dy
+            if (d > (r - 1) * (r - 1)) SO else if (dx + dy < -r / 2 && d < r * r * 4 / 9) SH else SB
+        }
+        SkyReal.drawMoon(px, width, height, skyEnd, scene, r) { dx, dy ->
+            val crater = (dx + r / 2) * (dx + r / 2) + (dy - r / 3) * (dy - r / 3) <= r * r / 12 ||
+                (dx - r / 3) * (dx - r / 3) + (dy + r / 3) * (dy + r / 3) <= r * r / 20
+            if (crater) MS else MB
+        }
+        if (SkyReal.starsShown(scene)) {
+            val next = lcg(7)
+            repeat(width * height / 400 + 8) {
+                val x = (next() * width).toInt().coerceIn(0, width - 1)
+                val y = (next() * height * 0.5).toInt().coerceIn(0, skyEnd - 1)
+                if (px[y * width + x] in bands) px[y * width + x] = STAR
+            }
+        }
+        val band = scene.band
+        paintLand(px, width, height, band == SkyBand.DAY || band == SkyBand.GOLDEN)
         return px
     }
 

@@ -55,6 +55,12 @@ interface Era {
 
     /** One sky frame, [width] by [height] ARGB ints, for the time of day. */
     fun sky(width: Int, height: Int, minuteOfDay: Int): IntArray
+
+    /**
+     * One sky frame for a real sun and moon: the sky bands, the sun disc and the lit part of the moon follow [scene],
+     * drawn in this era's palette and style. The landscape is the era's own.
+     */
+    fun skyReal(width: Int, height: Int, scene: SkyScene): IntArray
 }
 
 object Eras {
@@ -79,22 +85,44 @@ fun skyGrid(era: Era, widthPx: Int, heightPx: Int): SkyGrid {
     return SkyGrid(cell, ceil(widthPx / cell.toFloat()).toInt(), ceil(heightPx / cell.toFloat()).toInt())
 }
 
-/** A small least-recently-used cache of finished frames. [builds] counts how many frames were actually drawn. */
+/**
+ * A small least-recently-used cache of finished frames. [builds] counts how many frames were actually drawn and
+ * [astroRuns] how many of them ran the astronomy: the sun and moon are computed on a cache miss and nowhere else.
+ */
 class EraFrameCache(private val capacity: Int = 3) {
-    private data class Key(val era: String, val width: Int, val height: Int, val step: Int)
+    private data class Key(val era: String, val width: Int, val height: Int, val step: Int, val place: String?, val day: Long)
 
     var builds = 0
+        private set
+    var astroRuns = 0
         private set
     private val frames = object : LinkedHashMap<Key, IntArray>(8, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Key, IntArray>): Boolean = size > capacity
     }
 
+    /** The clock-mapped sky (the first phase's), used when no place resolves. */
     fun frame(era: Era, width: Int, height: Int, minuteOfDay: Int): IntArray {
         val step = era.frameKey(minuteOfDay)
-        val key = Key(era.id, width, height, step)
+        val key = Key(era.id, width, height, step, null, 0L)
         frames[key]?.let { return it }
         builds++
         return era.sky(width, height, step).also { frames[key] = it }
+    }
+
+    /**
+     * The sky for [moment]. With a [place] it is the real sky, keyed by era, size, place, date and the ten-minute step,
+     * so a day holds at most 144 frames; without one it is the clock-mapped fallback.
+     */
+    fun frame(era: Era, width: Int, height: Int, moment: SkyMoment, place: Place?): IntArray {
+        if (place == null) return frame(era, width, height, moment.minuteOfDay)
+        val step = era.frameKey(moment.minuteOfDay)
+        val key = Key(era.id, width, height, step, place.key, moment.localDay)
+        frames[key]?.let { return it }
+        builds++
+        astroRuns++
+        // The sun and moon are drawn for the start of the step, so every instant in a step shares one frame.
+        val stepStart = moment.utcMillis - (moment.minuteOfDay - step) * 60_000L - Math.floorMod(moment.utcMillis, 60_000L)
+        return era.skyReal(width, height, SkyScene.at(place, stepStart)).also { frames[key] = it }
     }
 }
 

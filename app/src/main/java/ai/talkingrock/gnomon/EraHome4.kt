@@ -95,6 +95,12 @@ object EraHome4 : Era {
             fillDisc(px, width, skyEnd, body.cx, body.cy, r - 1, WHITE)
         }
 
+        paintLand(px, width, height, phase)
+        return px
+    }
+
+    /** Ridges, ground, foreground and cacti; the far ridge colour follows the light. */
+    private fun paintLand(px: IntArray, width: Int, height: Int, phase: SkyPhase) {
         val farColour = when (phase) {
             SkyPhase.DAY -> BROWN
             SkyPhase.DAWN, SkyPhase.DUSK -> RED
@@ -119,6 +125,44 @@ object EraHome4 : Era {
         cactus(width * 14 / 100, (height * 0.90).toInt(), maxOf(6, height / 15), LGREEN)
         cactus(width * 82 / 100, (height * 0.93).toInt(), maxOf(8, height / 11), LGREEN)
         cactus(width * 52 / 100, (height * 0.88).toInt(), maxOf(4, height / 25), GREEN)
+    }
+
+    // Colour stops per band, top to horizon, from the 16 standard colours.
+    private fun stops(band: SkyBand): IntArray = when (band) {
+        SkyBand.NIGHT -> NIGHT
+        SkyBand.ASTRONOMICAL -> intArrayOf(BLACK, BLUE, MAGENTA)
+        SkyBand.NAUTICAL -> intArrayOf(BLUE, MAGENTA, LMAGENTA)
+        SkyBand.CIVIL -> GLOW
+        SkyBand.GOLDEN -> intArrayOf(BLUE, LBLUE, LRED, YELLOW)
+        SkyBand.DAY -> DAY
+    }
+
+    /** The real sky: hard colour bands by solar elevation, a yellow sun with a white core, the lit pixels of the moon in white. */
+    override fun skyReal(width: Int, height: Int, scene: SkyScene): IntArray {
+        val px = IntArray(width * height)
+        val skyEnd = (height * 0.80).toInt().coerceIn(minOf(2, height), height)
+        val bands = stops(scene.band)
+        val n = bands.size
+        for (y in 0 until skyEnd) {
+            val band = (y * n / skyEnd).coerceAtMost(n - 1)
+            val bandEnd = ((band + 1) * skyEnd + n - 1) / n
+            val mix = band < n - 1 && bandEnd - y <= 4
+            for (x in 0 until width) {
+                px[y * width + x] = if (mix && ((x / 2) + (y / 2)) % 2 == 0) bands[band + 1] else bands[band]
+            }
+        }
+        val r = maxOf(3, width / 14)
+        SkyReal.drawSun(px, width, height, skyEnd, scene, r) { dx, dy -> if (dx * dx + dy * dy <= (r - 1) * (r - 1)) WHITE else YELLOW }
+        SkyReal.drawMoon(px, width, height, skyEnd, scene, r) { _, _ -> WHITE }
+        if (SkyReal.starsShown(scene)) {
+            val next = lcg(7)
+            repeat(width * height / 400 + 8) {
+                val x = (next() * width).toInt().coerceIn(0, width - 1)
+                val y = (next() * height * 0.5).toInt().coerceIn(0, skyEnd - 1)
+                if (px[y * width + x] == BLACK || px[y * width + x] == BLUE) px[y * width + x] = WHITE
+            }
+        }
+        paintLand(px, width, height, SkyReal.phaseOf(scene.band))
         return px
     }
 }

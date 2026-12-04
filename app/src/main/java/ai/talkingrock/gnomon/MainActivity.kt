@@ -47,7 +47,11 @@ class MainActivity : ComponentActivity() {
     private var drawerOpen by mutableStateOf(false)
     private var eraOpen by mutableStateOf(false)
     private var learnedOpen by mutableStateOf(false)
+    private var placeOpen by mutableStateOf(false)
     private lateinit var eraStore: EraStore
+    private lateinit var placeStore: PlaceStore
+    private val zones: ZoneTable by lazy { ZoneTable.parse(assets.open("places_zones.tsv").bufferedReader().use { it.readText() }) }
+    private val cities: CityTable by lazy { CityTable.parse(assets.open("places_cities.tsv").bufferedReader().use { it.readText() }) }
     private lateinit var layoutStore: LayoutStore
     private lateinit var appIcons: AppIcons
     private var homeRequests by mutableIntStateOf(0)
@@ -117,11 +121,18 @@ class MainActivity : ComponentActivity() {
         layoutStore.save(next)
     }
 
+    /** The place the sky is drawn for: a stored pick, else the time zone's point, else none (the clock sky). */
+    private fun loadPlace() {
+        SkyPlace.current = Places.resolve(java.util.TimeZone.getDefault().id, placeStore.load(), zones)
+    }
+
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The era is read once, before anything is drawn, so the first frame is already in the chosen era.
         eraStore = EraStore.forContext(this)
+        placeStore = PlaceStore(EraStore.settingsFor(this))
+        loadPlace()
         layoutStore = LayoutStore.forContext(this)
         layout = layoutStore.load()
         appIcons = AppIcons(this)
@@ -165,6 +176,7 @@ class MainActivity : ComponentActivity() {
             // A home app is the bottom of the stack and should never close on Back. Back only closes the drawer.
             BackHandler(enabled = true) {
                 if (learnedOpen) learnedOpen = false
+                else if (placeOpen) placeOpen = false
                 else if (eraOpen) eraOpen = false
                 else if (drawerOpen) drawerOpen = false
                 else if (pager.currentPage != HOME_PAGE) scope.launch { pager.scrollToPage(HOME_PAGE) }
@@ -228,6 +240,22 @@ class MainActivity : ComponentActivity() {
                             eraStore.save(era)
                         },
                         onClose = { eraOpen = false },
+                        onOpenPlace = { placeOpen = true },
+                    )
+                }
+                if (placeOpen) {
+                    PlaceScreen(
+                        cities = cities,
+                        current = SkyPlace.current,
+                        onPick = { place ->
+                            placeStore.save(place)
+                            loadPlace()
+                        },
+                        onUseZone = {
+                            placeStore.clear()
+                            loadPlace()
+                        },
+                        onClose = { placeOpen = false },
                     )
                 }
                 if (learnedOpen) {
@@ -249,6 +277,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // A changed time zone is picked up on return, with no receiver.
+        loadPlace()
         refresh++
         if (listenerEnabled()) {
             // After install or a force stop the system may not have bound the listener yet; ask it to.
@@ -262,6 +292,7 @@ class MainActivity : ComponentActivity() {
         if (intent.hasCategory(Intent.CATEGORY_HOME)) {
             drawerOpen = false
             eraOpen = false
+            placeOpen = false
             learnedOpen = false
             homeRequests++
         }

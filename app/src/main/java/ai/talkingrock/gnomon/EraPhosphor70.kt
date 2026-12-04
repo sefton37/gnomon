@@ -71,6 +71,12 @@ object EraPhosphor70 : Era {
             }
         }
 
+        paintLand(px, width, height)
+        return px
+    }
+
+    /** Two ridges, ground speckle, the foreground line and cacti: the same in every sky. */
+    private fun paintLand(px: IntArray, width: Int, height: Int) {
         // Two ridges: a lit edge over a sparse fill, then a dark silhouette with its own lit edge.
         val far = ridgeTops(width, height, 0.73, 0.10, 11, 2.4)
         val near = ridgeTops(width, height, 0.80, 0.06, 5, 1.8)
@@ -94,6 +100,42 @@ object EraPhosphor70 : Era {
         cactus(width * 14 / 100, (height * 0.90).toInt(), maxOf(6, height / 15))
         cactus(width * 82 / 100, (height * 0.93).toInt(), maxOf(8, height / 11))
         cactus(width * 52 / 100, (height * 0.88).toInt(), maxOf(4, height / 25))
+    }
+
+    // Lit-dot density at the top and at the horizon, per band: more light low in the sky as the sun nears the horizon.
+    private fun density(band: SkyBand): Pair<Double, Double> = when (band) {
+        SkyBand.NIGHT -> 0.0 to 0.06
+        SkyBand.ASTRONOMICAL -> 0.0 to 0.14
+        SkyBand.NAUTICAL -> 0.03 to 0.38
+        SkyBand.CIVIL -> 0.05 to 0.70
+        SkyBand.GOLDEN -> 0.04 to 0.50
+        SkyBand.DAY -> 0.02 to 0.30
+    }
+
+    /** The real sky: a lit disc for the sun, only the lit pixels of the moon, dithered bands by solar elevation. */
+    override fun skyReal(width: Int, height: Int, scene: SkyScene): IntArray {
+        val px = IntArray(width * height) { OFF }
+        val skyEnd = (height * 0.80).toInt().coerceIn(minOf(2, height), height)
+        val (top, bottom) = density(scene.band)
+        for (y in 0 until skyEnd) {
+            val t = y.toDouble() / (skyEnd - 1).coerceAtLeast(1)
+            val d = top + (bottom - top) * t * t
+            for (x in 0 until width) if (d > (ERA_BAYER4[y and 3][x and 3] + 0.5) / 16.0) px[y * width + x] = LIT
+        }
+        val r = maxOf(3, width / 12)
+        SkyReal.drawSun(px, width, height, skyEnd, scene, r) { _, _ -> LIT }
+        SkyReal.drawMoon(px, width, height, skyEnd, scene, r) { _, _ -> LIT }
+        if (SkyReal.starsShown(scene)) {
+            val moonAt = SkyReal.moonCell(width, height, scene)
+            val next = lcg(7)
+            repeat(width * height / 400 + 8) {
+                val x = (next() * width).toInt().coerceIn(0, width - 1)
+                val y = (next() * height * 0.5).toInt().coerceIn(0, skyEnd - 1)
+                val clear = moonAt == null || (x - moonAt[0]) * (x - moonAt[0]) + (y - moonAt[1]) * (y - moonAt[1]) > r * r * 2
+                if (px[y * width + x] == OFF && clear) px[y * width + x] = LIT
+            }
+        }
+        paintLand(px, width, height)
         return px
     }
 }
