@@ -1,0 +1,21 @@
+{
+ "pairs": {
+  "A2_vs_A1|granite-4.0-1b|test2": {
+   "gain": 0.075,
+   "hi": 0.09,
+   "lo": 0.06,
+   "n": 1200,
+   "run_a": "r2-A1-rules-test2",
+   "run_b": "r2-A2-granite-4.0-1b-test2"
+  },
+  "A2_vs_A1|qwen3-1.7b|test2": {
+   "gain": 0.166667,
+   "hi": 0.1875,
+   "lo": 0.146667,
+   "n": 1200,
+   "run_a": "r2-A1-rules-test2",
+   "run_b": "r2-A2-qwen3-1.7b-test2"
+  }
+ },
+ "run_id": "r2-paired"
+}

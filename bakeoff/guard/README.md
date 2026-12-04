@@ -47,6 +47,28 @@ make gpu-audit api-audit
 make runs-verify scorecards-verify phone-verify decision-verify   # after the coordinator-run stages
 ```
 
+## Round 2 (Spec 701)
+
+English only, pack v2 (`guard/pack/guard-pack-v2.json`), on a fresh sealed test split. Round 1 files are frozen; round 2 adds
+`plan-r2.json`, `scenarios/test2.json`, `corpus-manifest-r2.json`, `lib/r2.py`, `tests/test_r2.py`, `ledger-r2/`,
+`scorecards/r2-*.json` and `docs/decision-r2.md`. Round 2 run folders (`runs/r2-*`) hold `manifest-r2.json`, never
+`manifest.json`, so the round 1 checks above stay green. After round 2 starts, `make scorecards` refuses to run (it deletes every
+scorecard); use `make scorecards-r2`.
+
+```
+make test-r2 corpus-check-r2 plan-r2-verify seal-check-r2 pack-check-r2 freeze-verify-r2 runs-verify-r2 model-verify-r2
+make scorecards-r2 scorecards-verify-r2 mutants-r2 gpu-budget-r2 decision-md-r2 decision-verify-r2
+make r2 ARGS="pin"                      # the ledger pin (refused once pack v2 exists)
+make r2 ARGS="pack-build <spec.json>"   # pack v2 = v1's other-language entries plus the English entries of the spec(s)
+make r2 ARGS="eval tune2a"              # free splits only: dev and tune2a
+make r2 ARGS="freeze"                   # one freeze attempt: opens tune2b and the real-message lane once for this pack hash
+make r2 ARGS="score-test2"              # the one rules-arm scoring of test2, only after a met gate
+```
+
+The ledger is a hash chain written by `lib/r2.py` at the moment each event happens; a clock reading earlier than the last entry is
+refused. Splits: `tune2a` and `tune2b` are the round 1 test split cut by `sha256(message id) mod 3` (class 0 is `tune2b`); the cut
+is by message, so they share families and `test2` is the only family-novel check.
+
 ## Coordinator-run stages
 
 ```

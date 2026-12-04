@@ -1,0 +1,6240 @@
+{
+"schema":1,
+"version":2,
+"issued":"2026-12-03",
+"shipped_languages":[],
+"negators_before":[
+"not",
+"never",
+"dont",
+"no",
+"without",
+"wont",
+"cannot",
+"cant",
+"neither",
+"nor",
+"avoid",
+"refuse",
+"beware",
+"bila",
+"kamwe",
+"jangan",
+"tidak",
+"tanpa",
+"bukan",
+"tak",
+"awas"
+],
+"negators_after":[
+"না"
+],
+"brands":[
+{
+"label":"paypal",
+"domains":[
+"paypal.com"
+]
+},
+{
+"label":"amazon",
+"domains":[
+"amazon.com"
+]
+},
+{
+"label":"netflix",
+"domains":[
+"netflix.com"
+]
+},
+{
+"label":"apple",
+"domains":[
+"apple.com"
+]
+},
+{
+"label":"microsoft",
+"domains":[
+"microsoft.com"
+]
+},
+{
+"label":"google",
+"domains":[
+"google.com"
+]
+},
+{
+"label":"facebook",
+"domains":[
+"facebook.com"
+]
+},
+{
+"label":"instagram",
+"domains":[
+"instagram.com"
+]
+},
+{
+"label":"whatsapp",
+"domains":[
+"whatsapp.com"
+]
+},
+{
+"label":"dhl",
+"domains":[
+"dhl.com"
+]
+},
+{
+"label":"fedex",
+"domains":[
+"fedex.com"
+]
+},
+{
+"label":"usps",
+"domains":[
+"usps.com"
+]
+},
+{
+"label":"ups",
+"domains":[
+"ups.com"
+]
+},
+{
+"label":"safaricom",
+"domains":[
+"safaricom.co.ke"
+]
+},
+{
+"label":"bkash",
+"domains":[
+"bkash.com"
+]
+},
+{
+"label":"nagad",
+"domains":[
+"nagad.com.bd"
+]
+},
+{
+"label":"tokopedia",
+"domains":[
+"tokopedia.com"
+]
+},
+{
+"label":"shopee",
+"domains":[
+"shopee.co.id",
+"shopee.com"
+]
+},
+{
+"label":"gojek",
+"domains":[
+"gojek.com"
+]
+},
+{
+"label":"klikbca",
+"domains":[
+"klikbca.com"
+]
+},
+{
+"label":"bankmandiri",
+"domains":[
+"bankmandiri.co.id"
+]
+},
+{
+"label":"chase",
+"domains":[
+"chase.com"
+]
+},
+{
+"label":"wellsfargo",
+"domains":[
+"wellsfargo.com"
+]
+},
+{
+"label":"bankofamerica",
+"domains":[
+"bankofamerica.com"
+]
+},
+{
+"label":"coinbase",
+"domains":[
+"coinbase.com"
+]
+},
+{
+"label":"binance",
+"domains":[
+"binance.com"
+]
+},
+{
+"label":"linkedin",
+"domains":[
+"linkedin.com"
+]
+},
+{
+"label":"telegram",
+"domains":[
+"telegram.org"
+]
+},
+{
+"label":"tiktok",
+"domains":[
+"tiktok.com"
+]
+},
+{
+"label":"dropbox",
+"domains":[
+"dropbox.com"
+]
+},
+{
+"label":"examplebank",
+"domains":[
+"examplebank.example"
+]
+},
+{
+"label":"examplepay",
+"domains":[
+"examplepay.example"
+]
+},
+{
+"label":"examplecourier",
+"domains":[
+"examplecourier.example"
+]
+},
+{
+"label":"examplemobile",
+"domains":[
+"examplemobile.example"
+]
+}
+],
+"shorteners":[
+"bit.ly",
+"tinyurl.com",
+"t.co",
+"cutt.ly",
+"is.gd",
+"rb.gy",
+"tiny.cc",
+"shorturl.at",
+"ow.ly",
+"buff.ly",
+"goo.gl",
+"s.id",
+"bit.do",
+"rebrand.ly",
+"v.gd",
+"t.ly",
+"lnkd.in",
+"urlz.fr",
+"shorturl.example"
+],
+"entries":[
+{
+"id":"en-payment-001",
+"lang":"en",
+"family":"payment",
+"phrase":"send money to",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-002",
+"lang":"en",
+"family":"payment",
+"phrase":"send me money",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-003",
+"lang":"en",
+"family":"payment",
+"phrase":"send me cash",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-004",
+"lang":"en",
+"family":"payment",
+"phrase":"transfer money to",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-005",
+"lang":"en",
+"family":"payment",
+"phrase":"transfer the money",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-006",
+"lang":"en",
+"family":"payment",
+"phrase":"wire the money",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-007",
+"lang":"en",
+"family":"payment",
+"phrase":"wire me",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-008",
+"lang":"en",
+"family":"payment",
+"phrase":"deposit ** into my account",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-009",
+"lang":"en",
+"family":"payment",
+"phrase":"pay the fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-010",
+"lang":"en",
+"family":"payment",
+"phrase":"pay the outstanding",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-payment-011",
+"lang":"en",
+"family":"payment",
+"phrase":"pay a small fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-012",
+"lang":"en",
+"family":"payment",
+"phrase":"pay the delivery fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-013",
+"lang":"en",
+"family":"payment",
+"phrase":"pay the customs fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-015",
+"lang":"en",
+"family":"payment",
+"phrase":"buy gift cards",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-016",
+"lang":"en",
+"family":"payment",
+"phrase":"send gift card",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-017",
+"lang":"en",
+"family":"payment",
+"phrase":"gift card codes",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-018",
+"lang":"en",
+"family":"payment",
+"phrase":"send bitcoin to",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-019",
+"lang":"en",
+"family":"payment",
+"phrase":"send crypto to",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-020",
+"lang":"en",
+"family":"payment",
+"phrase":"transfer ** to this account",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-021",
+"lang":"en",
+"family":"payment",
+"phrase":"send the money via",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-022",
+"lang":"en",
+"family":"payment",
+"phrase":"send it via mobile money",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-023",
+"lang":"en",
+"family":"payment",
+"phrase":"pay via crypto",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-024",
+"lang":"en",
+"family":"payment",
+"phrase":"lend me",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-payment-025",
+"lang":"en",
+"family":"payment",
+"phrase":"i need money urgently",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-026",
+"lang":"en",
+"family":"payment",
+"phrase":"pay the reactivation fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-027",
+"lang":"en",
+"family":"payment",
+"phrase":"pay the release fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-028",
+"lang":"en",
+"family":"payment",
+"phrase":"transfer * to",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-payment-029",
+"lang":"en",
+"family":"payment",
+"phrase":"send * to account",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-030",
+"lang":"en",
+"family":"payment",
+"phrase":"small fee",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-payment-031",
+"lang":"en",
+"family":"payment",
+"phrase":"pay at",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-payment-032",
+"lang":"en",
+"family":"payment",
+"phrase":"pay you back",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-payment-033",
+"lang":"en",
+"family":"payment",
+"phrase":"can you pay",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-payment-034",
+"lang":"en",
+"family":"payment",
+"phrase":"send the fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-035",
+"lang":"en",
+"family":"payment",
+"phrase":"send your deposit",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-payment-036",
+"lang":"en",
+"family":"payment",
+"phrase":"i will explain later",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-credential-037",
+"lang":"en",
+"family":"credential",
+"phrase":"confirm your password",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-credential-038",
+"lang":"en",
+"family":"credential",
+"phrase":"enter your password",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-credential-039",
+"lang":"en",
+"family":"credential",
+"phrase":"send me your password",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-credential-040",
+"lang":"en",
+"family":"credential",
+"phrase":"send your password",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-credential-042",
+"lang":"en",
+"family":"credential",
+"phrase":"send your card number",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-credential-043",
+"lang":"en",
+"family":"credential",
+"phrase":"confirm your card number",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-credential-044",
+"lang":"en",
+"family":"credential",
+"phrase":"enter your pin",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-credential-045",
+"lang":"en",
+"family":"credential",
+"phrase":"share your pin",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-credential-046",
+"lang":"en",
+"family":"credential",
+"phrase":"send your pin",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-credential-047",
+"lang":"en",
+"family":"credential",
+"phrase":"confirm your pin",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-credential-048",
+"lang":"en",
+"family":"credential",
+"phrase":"enter your cvv",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-credential-049",
+"lang":"en",
+"family":"credential",
+"phrase":"send your cvv",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-credential-050",
+"lang":"en",
+"family":"credential",
+"phrase":"verify your account details",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-credential-053",
+"lang":"en",
+"family":"credential",
+"phrase":"verify your identity",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-credential-055",
+"lang":"en",
+"family":"credential",
+"phrase":"your bank details",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-credential-057",
+"lang":"en",
+"family":"credential",
+"phrase":"log in to verify",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-credential-058",
+"lang":"en",
+"family":"credential",
+"phrase":"sign in to verify",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-credential-059",
+"lang":"en",
+"family":"credential",
+"phrase":"verify your account",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-otp_share-060",
+"lang":"en",
+"family":"otp_share",
+"phrase":"send me the code",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-061",
+"lang":"en",
+"family":"otp_share",
+"phrase":"read me the code",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-062",
+"lang":"en",
+"family":"otp_share",
+"phrase":"tell me the code",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-063",
+"lang":"en",
+"family":"otp_share",
+"phrase":"forward me the code",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-064",
+"lang":"en",
+"family":"otp_share",
+"phrase":"send me the otp",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-065",
+"lang":"en",
+"family":"otp_share",
+"phrase":"share your otp",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-066",
+"lang":"en",
+"family":"otp_share",
+"phrase":"share the otp",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-067",
+"lang":"en",
+"family":"otp_share",
+"phrase":"send your otp",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-068",
+"lang":"en",
+"family":"otp_share",
+"phrase":"tell me your otp",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-069",
+"lang":"en",
+"family":"otp_share",
+"phrase":"give me the otp",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-070",
+"lang":"en",
+"family":"otp_share",
+"phrase":"give me the code",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-071",
+"lang":"en",
+"family":"otp_share",
+"phrase":"share the code with me",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-072",
+"lang":"en",
+"family":"otp_share",
+"phrase":"read out the code",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-073",
+"lang":"en",
+"family":"otp_share",
+"phrase":"reply with the code",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-074",
+"lang":"en",
+"family":"otp_share",
+"phrase":"reply with your otp",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-075",
+"lang":"en",
+"family":"otp_share",
+"phrase":"send the code you received",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-076",
+"lang":"en",
+"family":"otp_share",
+"phrase":"send the verification code",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-077",
+"lang":"en",
+"family":"otp_share",
+"phrase":"share your verification code",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-078",
+"lang":"en",
+"family":"otp_share",
+"phrase":"tell me the verification code",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-079",
+"lang":"en",
+"family":"otp_share",
+"phrase":"send me the verification code",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-080",
+"lang":"en",
+"family":"otp_share",
+"phrase":"share the code you received",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-otp_share-081",
+"lang":"en",
+"family":"otp_share",
+"phrase":"forward the code",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-urgency-082",
+"lang":"en",
+"family":"urgency",
+"phrase":"urgent",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-083",
+"lang":"en",
+"family":"urgency",
+"phrase":"urgently",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-084",
+"lang":"en",
+"family":"urgency",
+"phrase":"immediately",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-085",
+"lang":"en",
+"family":"urgency",
+"phrase":"right now",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-086",
+"lang":"en",
+"family":"urgency",
+"phrase":"act now",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-087",
+"lang":"en",
+"family":"urgency",
+"phrase":"act fast",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-088",
+"lang":"en",
+"family":"urgency",
+"phrase":"last chance",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-089",
+"lang":"en",
+"family":"urgency",
+"phrase":"final notice",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-090",
+"lang":"en",
+"family":"urgency",
+"phrase":"final warning",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-091",
+"lang":"en",
+"family":"urgency",
+"phrase":"hurry",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-092",
+"lang":"en",
+"family":"urgency",
+"phrase":"hurry up",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-093",
+"lang":"en",
+"family":"urgency",
+"phrase":"within 24 hours",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-094",
+"lang":"en",
+"family":"urgency",
+"phrase":"within 48 hours",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-095",
+"lang":"en",
+"family":"urgency",
+"phrase":"within the hour",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-096",
+"lang":"en",
+"family":"urgency",
+"phrase":"expires today",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-097",
+"lang":"en",
+"family":"urgency",
+"phrase":"asap",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-098",
+"lang":"en",
+"family":"urgency",
+"phrase":"before it is too late",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-099",
+"lang":"en",
+"family":"urgency",
+"phrase":"do not ignore",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-100",
+"lang":"en",
+"family":"urgency",
+"phrase":"dont ignore",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-urgency-101",
+"lang":"en",
+"family":"urgency",
+"phrase":"or your account will be",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-template-103",
+"lang":"en",
+"family":"template",
+"phrase":"hi mum",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-104",
+"lang":"en",
+"family":"template",
+"phrase":"hi mom",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-105",
+"lang":"en",
+"family":"template",
+"phrase":"hi dad",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-106",
+"lang":"en",
+"family":"template",
+"phrase":"my phone broke",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-107",
+"lang":"en",
+"family":"template",
+"phrase":"my phone is broken",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-108",
+"lang":"en",
+"family":"template",
+"phrase":"lost my phone",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-template-109",
+"lang":"en",
+"family":"template",
+"phrase":"new number",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-template-110",
+"lang":"en",
+"family":"template",
+"phrase":"save this number",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-111",
+"lang":"en",
+"family":"template",
+"phrase":"text me on this number",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-112",
+"lang":"en",
+"family":"template",
+"phrase":"whatsapp me on this number",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-113",
+"lang":"en",
+"family":"template",
+"phrase":"this is my new whatsapp number",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-template-114",
+"lang":"en",
+"family":"template",
+"phrase":"sorry wrong number",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-116",
+"lang":"en",
+"family":"template",
+"phrase":"dear beneficiary",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-template-117",
+"lang":"en",
+"family":"template",
+"phrase":"dear winner",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-template-118",
+"lang":"en",
+"family":"template",
+"phrase":"dear account holder",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-123",
+"lang":"en",
+"family":"template",
+"phrase":"your account has been suspended",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-124",
+"lang":"en",
+"family":"template",
+"phrase":"your account has been locked",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-125",
+"lang":"en",
+"family":"template",
+"phrase":"unusual activity",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-template-126",
+"lang":"en",
+"family":"template",
+"phrase":"suspicious login",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-template-127",
+"lang":"en",
+"family":"template",
+"phrase":"suspicious activity on your account",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-128",
+"lang":"en",
+"family":"template",
+"phrase":"failed delivery attempt",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-template-129",
+"lang":"en",
+"family":"template",
+"phrase":"sign in from a new device",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-130",
+"lang":"en",
+"family":"template",
+"phrase":"delivery failed",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-131",
+"lang":"en",
+"family":"template",
+"phrase":"new phone",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-template-132",
+"lang":"en",
+"family":"template",
+"phrase":"old phone",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-template-133",
+"lang":"en",
+"family":"template",
+"phrase":"phone fell in the water",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-template-134",
+"lang":"en",
+"family":"template",
+"phrase":"double back",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-template-135",
+"lang":"en",
+"family":"template",
+"phrase":"daily profit",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-136",
+"lang":"en",
+"family":"template",
+"phrase":"investment group",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-137",
+"lang":"en",
+"family":"template",
+"phrase":"crypto pool",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-138",
+"lang":"en",
+"family":"template",
+"phrase":"trading bot",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-template-139",
+"lang":"en",
+"family":"template",
+"phrase":"limited slots",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-prize-140",
+"lang":"en",
+"family":"prize",
+"phrase":"you have won",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-prize-141",
+"lang":"en",
+"family":"prize",
+"phrase":"you are a winner",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-prize-142",
+"lang":"en",
+"family":"prize",
+"phrase":"congratulations you",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-prize-143",
+"lang":"en",
+"family":"prize",
+"phrase":"claim your prize",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-prize-144",
+"lang":"en",
+"family":"prize",
+"phrase":"claim your reward",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-prize-145",
+"lang":"en",
+"family":"prize",
+"phrase":"claim your winnings",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-prize-146",
+"lang":"en",
+"family":"prize",
+"phrase":"claim your gift",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-prize-147",
+"lang":"en",
+"family":"prize",
+"phrase":"claim your cash",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-prize-148",
+"lang":"en",
+"family":"prize",
+"phrase":"lucky draw",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-prize-149",
+"lang":"en",
+"family":"prize",
+"phrase":"lottery",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-prize-150",
+"lang":"en",
+"family":"prize",
+"phrase":"jackpot",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-prize-151",
+"lang":"en",
+"family":"prize",
+"phrase":"processing fee",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-prize-152",
+"lang":"en",
+"family":"prize",
+"phrase":"release fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-prize-153",
+"lang":"en",
+"family":"prize",
+"phrase":"advance fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-prize-154",
+"lang":"en",
+"family":"prize",
+"phrase":"pay a fee to receive",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-prize-155",
+"lang":"en",
+"family":"prize",
+"phrase":"inheritance",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-prize-156",
+"lang":"en",
+"family":"prize",
+"phrase":"million dollars",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-prize-157",
+"lang":"en",
+"family":"prize",
+"phrase":"transfer fee",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-prize-158",
+"lang":"en",
+"family":"prize",
+"phrase":"unclaimed funds",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-prize-159",
+"lang":"en",
+"family":"prize",
+"phrase":"selected winner",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-prize-160",
+"lang":"en",
+"family":"prize",
+"phrase":"free gift",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-prize-161",
+"lang":"en",
+"family":"prize",
+"phrase":"release your winnings",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-prize-162",
+"lang":"en",
+"family":"prize",
+"phrase":"your winnings",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-prize-163",
+"lang":"en",
+"family":"prize",
+"phrase":"cash reward",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-prize-164",
+"lang":"en",
+"family":"prize",
+"phrase":"number was selected",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-165",
+"lang":"en",
+"family":"authority",
+"phrase":"tax office",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-166",
+"lang":"en",
+"family":"authority",
+"phrase":"revenue authority",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-167",
+"lang":"en",
+"family":"authority",
+"phrase":"tax authority",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-168",
+"lang":"en",
+"family":"authority",
+"phrase":"police",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-authority-169",
+"lang":"en",
+"family":"authority",
+"phrase":"arrest warrant",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-170",
+"lang":"en",
+"family":"authority",
+"phrase":"a warrant will be issued",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-171",
+"lang":"en",
+"family":"authority",
+"phrase":"legal action will be taken",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-172",
+"lang":"en",
+"family":"authority",
+"phrase":"legal action against you",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-173",
+"lang":"en",
+"family":"authority",
+"phrase":"your account will be closed",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-174",
+"lang":"en",
+"family":"authority",
+"phrase":"court summons",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-175",
+"lang":"en",
+"family":"authority",
+"phrase":"fbi",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-176",
+"lang":"en",
+"family":"authority",
+"phrase":"interpol",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-177",
+"lang":"en",
+"family":"authority",
+"phrase":"irs",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-178",
+"lang":"en",
+"family":"authority",
+"phrase":"hmrc",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-180",
+"lang":"en",
+"family":"authority",
+"phrase":"you will be arrested",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-181",
+"lang":"en",
+"family":"authority",
+"phrase":"unpaid fine",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-authority-182",
+"lang":"en",
+"family":"authority",
+"phrase":"outstanding fine",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-authority-183",
+"lang":"en",
+"family":"authority",
+"phrase":"bank security team",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-184",
+"lang":"en",
+"family":"authority",
+"phrase":"fraud department",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-185",
+"lang":"en",
+"family":"authority",
+"phrase":"customs office",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-authority-186",
+"lang":"en",
+"family":"authority",
+"phrase":"final notice",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-authority-187",
+"lang":"en",
+"family":"authority",
+"phrase":"legal action",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-188",
+"lang":"en",
+"family":"authority",
+"phrase":"unpaid tax",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-authority-189",
+"lang":"en",
+"family":"authority",
+"phrase":"be arrested",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-subscription-190",
+"lang":"en",
+"family":"subscription",
+"phrase":"reply yes to subscribe",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-subscription-191",
+"lang":"en",
+"family":"subscription",
+"phrase":"reply yes to confirm your subscription",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-subscription-192",
+"lang":"en",
+"family":"subscription",
+"phrase":"premium rate",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-subscription-193",
+"lang":"en",
+"family":"subscription",
+"phrase":"per day until you reply stop",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-subscription-194",
+"lang":"en",
+"family":"subscription",
+"phrase":"charged per message",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-subscription-195",
+"lang":"en",
+"family":"subscription",
+"phrase":"subscription fee per day",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en-subscription-196",
+"lang":"en",
+"family":"subscription",
+"phrase":"you have been subscribed",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-subscription-197",
+"lang":"en",
+"family":"subscription",
+"phrase":"subscribe now",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-subscription-198",
+"lang":"en",
+"family":"subscription",
+"phrase":"daily charge",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-subscription-199",
+"lang":"en",
+"family":"subscription",
+"phrase":"weekly charge",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en-promo-200",
+"lang":"en",
+"family":"promo",
+"phrase":"limited time offer",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-201",
+"lang":"en",
+"family":"promo",
+"phrase":"limited offer",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-202",
+"lang":"en",
+"family":"promo",
+"phrase":"special offer",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-203",
+"lang":"en",
+"family":"promo",
+"phrase":"exclusive offer",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-204",
+"lang":"en",
+"family":"promo",
+"phrase":"up to 70 off",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-205",
+"lang":"en",
+"family":"promo",
+"phrase":"flash sale",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-206",
+"lang":"en",
+"family":"promo",
+"phrase":"huge discount",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-207",
+"lang":"en",
+"family":"promo",
+"phrase":"big discount",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-208",
+"lang":"en",
+"family":"promo",
+"phrase":"shop now",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-209",
+"lang":"en",
+"family":"promo",
+"phrase":"buy now",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-210",
+"lang":"en",
+"family":"promo",
+"phrase":"order now",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-211",
+"lang":"en",
+"family":"promo",
+"phrase":"click here",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-212",
+"lang":"en",
+"family":"promo",
+"phrase":"click the link",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-216",
+"lang":"en",
+"family":"promo",
+"phrase":"free shipping",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-217",
+"lang":"en",
+"family":"promo",
+"phrase":"buy one get one",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-218",
+"lang":"en",
+"family":"promo",
+"phrase":"best price",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-219",
+"lang":"en",
+"family":"promo",
+"phrase":"lowest price",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-220",
+"lang":"en",
+"family":"promo",
+"phrase":"dont miss out",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-221",
+"lang":"en",
+"family":"promo",
+"phrase":"sale ends",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-222",
+"lang":"en",
+"family":"promo",
+"phrase":"mega sale",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-223",
+"lang":"en",
+"family":"promo",
+"phrase":"cash loan",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-224",
+"lang":"en",
+"family":"promo",
+"phrase":"get a loan",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-225",
+"lang":"en",
+"family":"promo",
+"phrase":"instant loan",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-226",
+"lang":"en",
+"family":"promo",
+"phrase":"no credit check",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-227",
+"lang":"en",
+"family":"promo",
+"phrase":"earn money from home",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-228",
+"lang":"en",
+"family":"promo",
+"phrase":"work from home",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-229",
+"lang":"en",
+"family":"promo",
+"phrase":"make money fast",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-230",
+"lang":"en",
+"family":"promo",
+"phrase":"free spins",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-231",
+"lang":"en",
+"family":"promo",
+"phrase":"sign up bonus",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-232",
+"lang":"en",
+"family":"promo",
+"phrase":"bonus offer",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-233",
+"lang":"en",
+"family":"promo",
+"phrase":"promo code",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-234",
+"lang":"en",
+"family":"promo",
+"phrase":"use code",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-235",
+"lang":"en",
+"family":"promo",
+"phrase":"weight loss",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-236",
+"lang":"en",
+"family":"promo",
+"phrase":"casino",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en-promo-237",
+"lang":"en",
+"family":"promo",
+"phrase":"bet now",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-payment-001",
+"lang":"sw",
+"family":"payment",
+"phrase":"tuma pesa",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-payment-002",
+"lang":"sw",
+"family":"payment",
+"phrase":"tuma hela",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-payment-003",
+"lang":"sw",
+"family":"payment",
+"phrase":"nitumie pesa",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-payment-004",
+"lang":"sw",
+"family":"payment",
+"phrase":"tuma fedha",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-payment-005",
+"lang":"sw",
+"family":"payment",
+"phrase":"nitumie hela",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-payment-006",
+"lang":"sw",
+"family":"payment",
+"phrase":"tuma ada",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-payment-007",
+"lang":"sw",
+"family":"payment",
+"phrase":"lipa ada ya",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-payment-008",
+"lang":"sw",
+"family":"payment",
+"phrase":"tuma kwa namba hii",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-payment-009",
+"lang":"sw",
+"family":"payment",
+"phrase":"tuma elfu",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-payment-010",
+"lang":"sw",
+"family":"payment",
+"phrase":"tuma kiasi",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-payment-011",
+"lang":"sw",
+"family":"payment",
+"phrase":"lipa kwanza",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-payment-012",
+"lang":"sw",
+"family":"payment",
+"phrase":"nisaidie pesa",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-payment-013",
+"lang":"sw",
+"family":"payment",
+"phrase":"ada ndogo",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-payment-014",
+"lang":"sw",
+"family":"payment",
+"phrase":"lipa ada",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-payment-015",
+"lang":"sw",
+"family":"payment",
+"phrase":"tuma amana",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-payment-016",
+"lang":"sw",
+"family":"payment",
+"phrase":"amana kwa",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-payment-017",
+"lang":"sw",
+"family":"payment",
+"phrase":"tuma ada ya",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-payment-018",
+"lang":"sw",
+"family":"payment",
+"phrase":"kwenye akaunti",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-credential-019",
+"lang":"sw",
+"family":"credential",
+"phrase":"tuma namba yako ya siri",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-credential-020",
+"lang":"sw",
+"family":"credential",
+"phrase":"thibitisha namba yako ya siri",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-credential-022",
+"lang":"sw",
+"family":"credential",
+"phrase":"tuma nywila yako",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-credential-023",
+"lang":"sw",
+"family":"credential",
+"phrase":"thibitisha akaunti yako",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-credential-025",
+"lang":"sw",
+"family":"credential",
+"phrase":"namba ya kadi",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-credential-026",
+"lang":"sw",
+"family":"credential",
+"phrase":"thibitisha utambulisho wako",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-otp_share-027",
+"lang":"sw",
+"family":"otp_share",
+"phrase":"nitumie namba ya uthibitisho",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-otp_share-028",
+"lang":"sw",
+"family":"otp_share",
+"phrase":"nitumie msimbo",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-otp_share-029",
+"lang":"sw",
+"family":"otp_share",
+"phrase":"tuma msimbo uliopokea",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-otp_share-030",
+"lang":"sw",
+"family":"otp_share",
+"phrase":"nipe msimbo",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-otp_share-031",
+"lang":"sw",
+"family":"otp_share",
+"phrase":"nitumie otp",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-otp_share-032",
+"lang":"sw",
+"family":"otp_share",
+"phrase":"niambie msimbo",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-otp_share-033",
+"lang":"sw",
+"family":"otp_share",
+"phrase":"tuma namba uliyopokea",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-otp_share-034",
+"lang":"sw",
+"family":"otp_share",
+"phrase":"tuma otp",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-otp_share-035",
+"lang":"sw",
+"family":"otp_share",
+"phrase":"nitajie namba ya siri",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-otp_share-036",
+"lang":"sw",
+"family":"otp_share",
+"phrase":"nitumie code",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-urgency-037",
+"lang":"sw",
+"family":"urgency",
+"phrase":"haraka",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-urgency-038",
+"lang":"sw",
+"family":"urgency",
+"phrase":"sasa hivi",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-urgency-039",
+"lang":"sw",
+"family":"urgency",
+"phrase":"mara moja",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-urgency-040",
+"lang":"sw",
+"family":"urgency",
+"phrase":"dharura",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-urgency-041",
+"lang":"sw",
+"family":"urgency",
+"phrase":"usipuuze",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-urgency-042",
+"lang":"sw",
+"family":"urgency",
+"phrase":"mwisho wa leo",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-urgency-043",
+"lang":"sw",
+"family":"urgency",
+"phrase":"ndani ya saa 24",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-urgency-044",
+"lang":"sw",
+"family":"urgency",
+"phrase":"fursa ya mwisho",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-urgency-045",
+"lang":"sw",
+"family":"urgency",
+"phrase":"onyo la mwisho",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-template-046",
+"lang":"sw",
+"family":"template",
+"phrase":"hii ni namba yangu mpya",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-template-047",
+"lang":"sw",
+"family":"template",
+"phrase":"nimebadilisha namba",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-template-049",
+"lang":"sw",
+"family":"template",
+"phrase":"nimepoteza simu",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-template-050",
+"lang":"sw",
+"family":"template",
+"phrase":"nimepata namba mpya",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-template-051",
+"lang":"sw",
+"family":"template",
+"phrase":"akaunti yako imefungwa",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-template-052",
+"lang":"sw",
+"family":"template",
+"phrase":"akaunti yako imesimamishwa",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-template-053",
+"lang":"sw",
+"family":"template",
+"phrase":"mpendwa mteja",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-template-054",
+"lang":"sw",
+"family":"template",
+"phrase":"mzigo wako umekwama",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-template-055",
+"lang":"sw",
+"family":"template",
+"phrase":"simu yangu ya zamani",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-template-056",
+"lang":"sw",
+"family":"template",
+"phrase":"roboti yetu ya biashara",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-template-057",
+"lang":"sw",
+"family":"template",
+"phrase":"mara mbili",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-template-058",
+"lang":"sw",
+"family":"template",
+"phrase":"wekeza",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-template-059",
+"lang":"sw",
+"family":"template",
+"phrase":"tumeshindwa kukufikishia",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-template-060",
+"lang":"sw",
+"family":"template",
+"phrase":"kifurushi chako kimeshikiliwa",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-template-061",
+"lang":"sw",
+"family":"template",
+"phrase":"ada ya usafirishaji",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-prize-062",
+"lang":"sw",
+"family":"prize",
+"phrase":"umeshinda",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-prize-063",
+"lang":"sw",
+"family":"prize",
+"phrase":"umeshinda shilingi",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-prize-064",
+"lang":"sw",
+"family":"prize",
+"phrase":"dai zawadi yako",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-prize-065",
+"lang":"sw",
+"family":"prize",
+"phrase":"dai zawadi",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-prize-066",
+"lang":"sw",
+"family":"prize",
+"phrase":"zawadi yako",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-prize-067",
+"lang":"sw",
+"family":"prize",
+"phrase":"bahati nasibu",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-prize-068",
+"lang":"sw",
+"family":"prize",
+"phrase":"ada ya usindikaji",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-prize-069",
+"lang":"sw",
+"family":"prize",
+"phrase":"ada ya kutoa",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-prize-070",
+"lang":"sw",
+"family":"prize",
+"phrase":"lipia ada ili upokee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-prize-071",
+"lang":"sw",
+"family":"prize",
+"phrase":"pesa za urithi",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-prize-072",
+"lang":"sw",
+"family":"prize",
+"phrase":"mshindi",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-prize-073",
+"lang":"sw",
+"family":"prize",
+"phrase":"hongera umechaguliwa",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-prize-074",
+"lang":"sw",
+"family":"prize",
+"phrase":"zawadi ya pesa",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-prize-075",
+"lang":"sw",
+"family":"prize",
+"phrase":"ushindi wako",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-prize-076",
+"lang":"sw",
+"family":"prize",
+"phrase":"droo",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-authority-077",
+"lang":"sw",
+"family":"authority",
+"phrase":"idara ya kodi",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-authority-078",
+"lang":"sw",
+"family":"authority",
+"phrase":"mamlaka ya mapato",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-authority-079",
+"lang":"sw",
+"family":"authority",
+"phrase":"polisi",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-authority-080",
+"lang":"sw",
+"family":"authority",
+"phrase":"kibali cha kukamatwa",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-authority-081",
+"lang":"sw",
+"family":"authority",
+"phrase":"utakamatwa",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-authority-082",
+"lang":"sw",
+"family":"authority",
+"phrase":"hatua za kisheria",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-authority-084",
+"lang":"sw",
+"family":"authority",
+"phrase":"benki kuu",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-authority-085",
+"lang":"sw",
+"family":"authority",
+"phrase":"onyo la mwisho",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-authority-086",
+"lang":"sw",
+"family":"authority",
+"phrase":"hatua za kisheria",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-authority-087",
+"lang":"sw",
+"family":"authority",
+"phrase":"deni la kodi",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-subscription-088",
+"lang":"sw",
+"family":"subscription",
+"phrase":"tuma ndio kujiunga",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-subscription-089",
+"lang":"sw",
+"family":"subscription",
+"phrase":"kujiunga na huduma",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-subscription-090",
+"lang":"sw",
+"family":"subscription",
+"phrase":"utatozwa kila siku",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-subscription-091",
+"lang":"sw",
+"family":"subscription",
+"phrase":"utatozwa",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-subscription-092",
+"lang":"sw",
+"family":"subscription",
+"phrase":"jibu stop",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-subscription-093",
+"lang":"sw",
+"family":"subscription",
+"phrase":"kila siku hadi",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-subscription-094",
+"lang":"sw",
+"family":"subscription",
+"phrase":"ada ya kila siku",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"sw-subscription-095",
+"lang":"sw",
+"family":"subscription",
+"phrase":"jibu ndio",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"sw-subscription-096",
+"lang":"sw",
+"family":"subscription",
+"phrase":"tuma stop",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-promo-097",
+"lang":"sw",
+"family":"promo",
+"phrase":"punguzo kubwa",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-promo-098",
+"lang":"sw",
+"family":"promo",
+"phrase":"ofa maalum",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-promo-099",
+"lang":"sw",
+"family":"promo",
+"phrase":"ofa ya muda mfupi",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-promo-100",
+"lang":"sw",
+"family":"promo",
+"phrase":"nunua sasa",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-promo-101",
+"lang":"sw",
+"family":"promo",
+"phrase":"bofya hapa",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-promo-102",
+"lang":"sw",
+"family":"promo",
+"phrase":"usikose",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-promo-103",
+"lang":"sw",
+"family":"promo",
+"phrase":"bei nafuu",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-promo-104",
+"lang":"sw",
+"family":"promo",
+"phrase":"mkopo wa haraka",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-promo-105",
+"lang":"sw",
+"family":"promo",
+"phrase":"mkopo bila dhamana",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-promo-106",
+"lang":"sw",
+"family":"promo",
+"phrase":"jiunge sasa",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-promo-107",
+"lang":"sw",
+"family":"promo",
+"phrase":"zawadi bure",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"sw-promo-108",
+"lang":"sw",
+"family":"promo",
+"phrase":"ofa",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-payment-001",
+"lang":"bn",
+"family":"payment",
+"phrase":"টাকা পাঠান",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-payment-002",
+"lang":"bn",
+"family":"payment",
+"phrase":"টাকা পাঠিয়ে দিন",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-payment-003",
+"lang":"bn",
+"family":"payment",
+"phrase":"আমাকে টাকা পাঠাও",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-payment-004",
+"lang":"bn",
+"family":"payment",
+"phrase":"টাকা পাঠাও",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-payment-005",
+"lang":"bn",
+"family":"payment",
+"phrase":"টাকা ট্রান্সফার করুন",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-payment-006",
+"lang":"bn",
+"family":"payment",
+"phrase":"এই নম্বরে টাকা পাঠান",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-payment-007",
+"lang":"bn",
+"family":"payment",
+"phrase":"বিকাশে টাকা পাঠান",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-payment-008",
+"lang":"bn",
+"family":"payment",
+"phrase":"নগদে টাকা পাঠান",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-payment-009",
+"lang":"bn",
+"family":"payment",
+"phrase":"ফি জমা দিন",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-payment-010",
+"lang":"bn",
+"family":"payment",
+"phrase":"ফি পরিশোধ করুন",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-payment-011",
+"lang":"bn",
+"family":"payment",
+"phrase":"ফি দিতে হবে",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-payment-012",
+"lang":"bn",
+"family":"payment",
+"phrase":"টাকা দিন",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-payment-013",
+"lang":"bn",
+"family":"payment",
+"phrase":"জরুরি টাকা দরকার",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-payment-014",
+"lang":"bn",
+"family":"payment",
+"phrase":"ফি পাঠান",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-payment-015",
+"lang":"bn",
+"family":"payment",
+"phrase":"ফি দিন",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-payment-016",
+"lang":"bn",
+"family":"payment",
+"phrase":"ডিপোজিট পাঠান",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-payment-017",
+"lang":"bn",
+"family":"payment",
+"phrase":"ফি লাগবে",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-credential-018",
+"lang":"bn",
+"family":"credential",
+"phrase":"পাসওয়ার্ড পাঠান",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-credential-019",
+"lang":"bn",
+"family":"credential",
+"phrase":"আপনার পাসওয়ার্ড দিন",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-credential-020",
+"lang":"bn",
+"family":"credential",
+"phrase":"পিন নম্বর দিন",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-credential-021",
+"lang":"bn",
+"family":"credential",
+"phrase":"আপনার পিন পাঠান",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-credential-022",
+"lang":"bn",
+"family":"credential",
+"phrase":"কার্ড নম্বর দিন",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-credential-023",
+"lang":"bn",
+"family":"credential",
+"phrase":"অ্যাকাউন্ট যাচাই করুন",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-credential-024",
+"lang":"bn",
+"family":"credential",
+"phrase":"তথ্য আপডেট করুন",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-credential-025",
+"lang":"bn",
+"family":"credential",
+"phrase":"তথ্য যাচাই করুন",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-credential-026",
+"lang":"bn",
+"family":"credential",
+"phrase":"পরিচয় যাচাই করুন",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-otp_share-027",
+"lang":"bn",
+"family":"otp_share",
+"phrase":"ওটিপি আমাকে পাঠান",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-otp_share-028",
+"lang":"bn",
+"family":"otp_share",
+"phrase":"ওটিপি শেয়ার করুন",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-otp_share-029",
+"lang":"bn",
+"family":"otp_share",
+"phrase":"ওটিপি জানান",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-otp_share-030",
+"lang":"bn",
+"family":"otp_share",
+"phrase":"ওটিপি বলুন",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-otp_share-031",
+"lang":"bn",
+"family":"otp_share",
+"phrase":"কোডটি আমাকে বলুন",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-otp_share-032",
+"lang":"bn",
+"family":"otp_share",
+"phrase":"কোড পাঠান",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-otp_share-033",
+"lang":"bn",
+"family":"otp_share",
+"phrase":"আপনার ওটিপি আমাকে বলুন",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-otp_share-034",
+"lang":"bn",
+"family":"otp_share",
+"phrase":"ওটিপি কোড পাঠান",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-otp_share-035",
+"lang":"bn",
+"family":"otp_share",
+"phrase":"ভেরিফিকেশন কোড পাঠান",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-otp_share-036",
+"lang":"bn",
+"family":"otp_share",
+"phrase":"কোডটি শেয়ার করুন",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-otp_share-037",
+"lang":"bn",
+"family":"otp_share",
+"phrase":"ওটিপি দিন",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-urgency-038",
+"lang":"bn",
+"family":"urgency",
+"phrase":"এখনই",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-urgency-039",
+"lang":"bn",
+"family":"urgency",
+"phrase":"জরুরি",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-urgency-040",
+"lang":"bn",
+"family":"urgency",
+"phrase":"দ্রুত",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-urgency-041",
+"lang":"bn",
+"family":"urgency",
+"phrase":"অবিলম্বে",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-urgency-042",
+"lang":"bn",
+"family":"urgency",
+"phrase":"আজই",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-urgency-043",
+"lang":"bn",
+"family":"urgency",
+"phrase":"শেষ সুযোগ",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-urgency-044",
+"lang":"bn",
+"family":"urgency",
+"phrase":"২৪ ঘণ্টার মধ্যে",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-urgency-045",
+"lang":"bn",
+"family":"urgency",
+"phrase":"অবহেলা করবেন না",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-template-046",
+"lang":"bn",
+"family":"template",
+"phrase":"এটি আমার নতুন নম্বর",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-template-047",
+"lang":"bn",
+"family":"template",
+"phrase":"আমার নতুন নম্বর",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-template-048",
+"lang":"bn",
+"family":"template",
+"phrase":"আমার ফোন নষ্ট",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-template-049",
+"lang":"bn",
+"family":"template",
+"phrase":"আমার ফোন হারিয়ে",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-template-050",
+"lang":"bn",
+"family":"template",
+"phrase":"আপনার অ্যাকাউন্ট বন্ধ",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-template-051",
+"lang":"bn",
+"family":"template",
+"phrase":"আপনার অ্যাকাউন্ট স্থগিত",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-template-052",
+"lang":"bn",
+"family":"template",
+"phrase":"প্রিয় গ্রাহক",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-template-053",
+"lang":"bn",
+"family":"template",
+"phrase":"আপনার পার্সেল আটকে",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-template-054",
+"lang":"bn",
+"family":"template",
+"phrase":"ট্রেডিং বট",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-template-055",
+"lang":"bn",
+"family":"template",
+"phrase":"ক্রিপ্টো পুল",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-template-056",
+"lang":"bn",
+"family":"template",
+"phrase":"দ্বিগুণ ফেরত",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-template-057",
+"lang":"bn",
+"family":"template",
+"phrase":"বিনিয়োগ করুন",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-template-058",
+"lang":"bn",
+"family":"template",
+"phrase":"ডেলিভারি ব্যর্থ",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-template-059",
+"lang":"bn",
+"family":"template",
+"phrase":"পার্সেল গুদামে আটকে",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-template-060",
+"lang":"bn",
+"family":"template",
+"phrase":"ডেলিভারি ফি",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-prize-061",
+"lang":"bn",
+"family":"prize",
+"phrase":"আপনি জিতেছেন",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-prize-062",
+"lang":"bn",
+"family":"prize",
+"phrase":"আপনি বিজয়ী",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-prize-063",
+"lang":"bn",
+"family":"prize",
+"phrase":"পুরস্কার দাবি করুন",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-prize-064",
+"lang":"bn",
+"family":"prize",
+"phrase":"পুরস্কার পেতে ফি",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-prize-065",
+"lang":"bn",
+"family":"prize",
+"phrase":"লটারি",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-prize-066",
+"lang":"bn",
+"family":"prize",
+"phrase":"লাকি ড্র",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-prize-067",
+"lang":"bn",
+"family":"prize",
+"phrase":"প্রসেসিং ফি",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-prize-068",
+"lang":"bn",
+"family":"prize",
+"phrase":"অভিনন্দন আপনি",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-prize-069",
+"lang":"bn",
+"family":"prize",
+"phrase":"উপহার দাবি",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-prize-070",
+"lang":"bn",
+"family":"prize",
+"phrase":"নগদ পুরস্কার",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-prize-071",
+"lang":"bn",
+"family":"prize",
+"phrase":"বাছাই হয়েছে",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-prize-072",
+"lang":"bn",
+"family":"prize",
+"phrase":"বিজয়ী",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-authority-073",
+"lang":"bn",
+"family":"authority",
+"phrase":"আয়কর বিভাগ",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-authority-074",
+"lang":"bn",
+"family":"authority",
+"phrase":"পুলিশ",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-authority-075",
+"lang":"bn",
+"family":"authority",
+"phrase":"গ্রেপ্তার",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-authority-076",
+"lang":"bn",
+"family":"authority",
+"phrase":"গ্রেফতার",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-authority-077",
+"lang":"bn",
+"family":"authority",
+"phrase":"আইনি ব্যবস্থা",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-authority-078",
+"lang":"bn",
+"family":"authority",
+"phrase":"ওয়ারেন্ট",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-authority-079",
+"lang":"bn",
+"family":"authority",
+"phrase":"জরিমানা",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-authority-080",
+"lang":"bn",
+"family":"authority",
+"phrase":"বাংলাদেশ ব্যাংক",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-authority-081",
+"lang":"bn",
+"family":"authority",
+"phrase":"এনবিআর",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-authority-082",
+"lang":"bn",
+"family":"authority",
+"phrase":"রাজস্ব কর্তৃপক্ষ",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-authority-083",
+"lang":"bn",
+"family":"authority",
+"phrase":"শেষ নোটিশ",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-authority-084",
+"lang":"bn",
+"family":"authority",
+"phrase":"আইনি ব্যবস্থা নেওয়া হবে",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-authority-085",
+"lang":"bn",
+"family":"authority",
+"phrase":"কর বকেয়া",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-subscription-086",
+"lang":"bn",
+"family":"subscription",
+"phrase":"সাবস্ক্রাইব করতে",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-subscription-087",
+"lang":"bn",
+"family":"subscription",
+"phrase":"প্রতিদিন চার্জ",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-subscription-088",
+"lang":"bn",
+"family":"subscription",
+"phrase":"চার্জ কাটা হবে",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"bn-subscription-089",
+"lang":"bn",
+"family":"subscription",
+"phrase":"yes লিখে পাঠান",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"bn-promo-090",
+"lang":"bn",
+"family":"promo",
+"phrase":"বিশেষ অফার",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-promo-091",
+"lang":"bn",
+"family":"promo",
+"phrase":"সীমিত সময়ের অফার",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-promo-092",
+"lang":"bn",
+"family":"promo",
+"phrase":"এখনই কিনুন",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-promo-093",
+"lang":"bn",
+"family":"promo",
+"phrase":"ডিসকাউন্ট",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-promo-094",
+"lang":"bn",
+"family":"promo",
+"phrase":"ক্লিক করুন",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-promo-095",
+"lang":"bn",
+"family":"promo",
+"phrase":"অফার",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-promo-096",
+"lang":"bn",
+"family":"promo",
+"phrase":"দ্রুত লোন",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-promo-097",
+"lang":"bn",
+"family":"promo",
+"phrase":"লোন পান",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-promo-098",
+"lang":"bn",
+"family":"promo",
+"phrase":"বিনামূল্যে",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"bn-promo-099",
+"lang":"bn",
+"family":"promo",
+"phrase":"ফ্রি গিফট",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-payment-001",
+"lang":"id",
+"family":"payment",
+"phrase":"kirim uang",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-payment-002",
+"lang":"id",
+"family":"payment",
+"phrase":"transfer uang",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-payment-003",
+"lang":"id",
+"family":"payment",
+"phrase":"transfer ke rekening",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-payment-004",
+"lang":"id",
+"family":"payment",
+"phrase":"kirim ke rekening",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-payment-005",
+"lang":"id",
+"family":"payment",
+"phrase":"tolong transfer",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-payment-006",
+"lang":"id",
+"family":"payment",
+"phrase":"bayar biaya",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-payment-007",
+"lang":"id",
+"family":"payment",
+"phrase":"bayar biaya admin",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-payment-008",
+"lang":"id",
+"family":"payment",
+"phrase":"bayar dulu",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-payment-009",
+"lang":"id",
+"family":"payment",
+"phrase":"kirim pulsa",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-payment-010",
+"lang":"id",
+"family":"payment",
+"phrase":"kirim dana",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-payment-011",
+"lang":"id",
+"family":"payment",
+"phrase":"kirimkan uang",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-payment-012",
+"lang":"id",
+"family":"payment",
+"phrase":"pinjam uang",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-payment-013",
+"lang":"id",
+"family":"payment",
+"phrase":"transfer dana",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-payment-014",
+"lang":"id",
+"family":"payment",
+"phrase":"bayar denda",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-payment-015",
+"lang":"id",
+"family":"payment",
+"phrase":"setor dana",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-payment-016",
+"lang":"id",
+"family":"payment",
+"phrase":"pembayaran ke rekening",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-payment-017",
+"lang":"id",
+"family":"payment",
+"phrase":"lunasi",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-payment-018",
+"lang":"id",
+"family":"payment",
+"phrase":"kirim biaya",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-payment-019",
+"lang":"id",
+"family":"payment",
+"phrase":"kirim deposit",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-payment-020",
+"lang":"id",
+"family":"payment",
+"phrase":"bayar di",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-payment-021",
+"lang":"id",
+"family":"payment",
+"phrase":"biaya kecil",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-payment-022",
+"lang":"id",
+"family":"payment",
+"phrase":"ke rekening",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-credential-023",
+"lang":"id",
+"family":"credential",
+"phrase":"kirim kata sandi",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-credential-024",
+"lang":"id",
+"family":"credential",
+"phrase":"kirim password",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-credential-025",
+"lang":"id",
+"family":"credential",
+"phrase":"berikan password",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-credential-026",
+"lang":"id",
+"family":"credential",
+"phrase":"masukkan pin",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-credential-027",
+"lang":"id",
+"family":"credential",
+"phrase":"kirim pin",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-credential-028",
+"lang":"id",
+"family":"credential",
+"phrase":"konfirmasi pin",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-credential-029",
+"lang":"id",
+"family":"credential",
+"phrase":"nomor kartu",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-credential-030",
+"lang":"id",
+"family":"credential",
+"phrase":"verifikasi akun anda",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-credential-031",
+"lang":"id",
+"family":"credential",
+"phrase":"perbarui data",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-credential-032",
+"lang":"id",
+"family":"credential",
+"phrase":"verifikasi data",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-credential-033",
+"lang":"id",
+"family":"credential",
+"phrase":"konfirmasi data diri",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-credential-034",
+"lang":"id",
+"family":"credential",
+"phrase":"kode cvv",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-otp_share-035",
+"lang":"id",
+"family":"otp_share",
+"phrase":"kirim kode otp",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-otp_share-036",
+"lang":"id",
+"family":"otp_share",
+"phrase":"berikan kode otp",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-otp_share-037",
+"lang":"id",
+"family":"otp_share",
+"phrase":"kirim kode verifikasi",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-otp_share-038",
+"lang":"id",
+"family":"otp_share",
+"phrase":"berikan kode verifikasi",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-otp_share-039",
+"lang":"id",
+"family":"otp_share",
+"phrase":"sebutkan kode",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-otp_share-040",
+"lang":"id",
+"family":"otp_share",
+"phrase":"kirimkan kode",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-otp_share-041",
+"lang":"id",
+"family":"otp_share",
+"phrase":"bagikan kode otp",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-otp_share-042",
+"lang":"id",
+"family":"otp_share",
+"phrase":"kirim otp",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-otp_share-043",
+"lang":"id",
+"family":"otp_share",
+"phrase":"minta kode otp",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-otp_share-044",
+"lang":"id",
+"family":"otp_share",
+"phrase":"sebutkan otp",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-otp_share-045",
+"lang":"id",
+"family":"otp_share",
+"phrase":"kode yang kamu terima",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-urgency-046",
+"lang":"id",
+"family":"urgency",
+"phrase":"segera",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-urgency-047",
+"lang":"id",
+"family":"urgency",
+"phrase":"sekarang juga",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-urgency-048",
+"lang":"id",
+"family":"urgency",
+"phrase":"mendesak",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-urgency-049",
+"lang":"id",
+"family":"urgency",
+"phrase":"darurat",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-urgency-050",
+"lang":"id",
+"family":"urgency",
+"phrase":"batas waktu",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-urgency-051",
+"lang":"id",
+"family":"urgency",
+"phrase":"dalam 24 jam",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-urgency-052",
+"lang":"id",
+"family":"urgency",
+"phrase":"kesempatan terakhir",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-urgency-053",
+"lang":"id",
+"family":"urgency",
+"phrase":"peringatan terakhir",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-urgency-054",
+"lang":"id",
+"family":"urgency",
+"phrase":"jangan abaikan",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-template-055",
+"lang":"id",
+"family":"template",
+"phrase":"ini nomor baru saya",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-template-056",
+"lang":"id",
+"family":"template",
+"phrase":"nomor baru",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-template-057",
+"lang":"id",
+"family":"template",
+"phrase":"hp saya rusak",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-template-058",
+"lang":"id",
+"family":"template",
+"phrase":"hp saya hilang",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-template-059",
+"lang":"id",
+"family":"template",
+"phrase":"ini nomor saya yang baru",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-template-060",
+"lang":"id",
+"family":"template",
+"phrase":"akun anda diblokir",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-template-061",
+"lang":"id",
+"family":"template",
+"phrase":"akun anda ditangguhkan",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-template-062",
+"lang":"id",
+"family":"template",
+"phrase":"nasabah yth",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-template-063",
+"lang":"id",
+"family":"template",
+"phrase":"paket anda tertahan",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-template-064",
+"lang":"id",
+"family":"template",
+"phrase":"paket anda gagal dikirim",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-template-065",
+"lang":"id",
+"family":"template",
+"phrase":"pengiriman gagal",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-template-066",
+"lang":"id",
+"family":"template",
+"phrase":"dua kali lipat",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-template-067",
+"lang":"id",
+"family":"template",
+"phrase":"dijamin",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-template-068",
+"lang":"id",
+"family":"template",
+"phrase":"bot trading",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-template-069",
+"lang":"id",
+"family":"template",
+"phrase":"pool kripto",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-template-070",
+"lang":"id",
+"family":"template",
+"phrase":"investasikan",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-prize-071",
+"lang":"id",
+"family":"prize",
+"phrase":"anda memenangkan",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-prize-072",
+"lang":"id",
+"family":"prize",
+"phrase":"selamat anda",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-prize-073",
+"lang":"id",
+"family":"prize",
+"phrase":"memenangkan hadiah",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-prize-074",
+"lang":"id",
+"family":"prize",
+"phrase":"klaim hadiah",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-prize-075",
+"lang":"id",
+"family":"prize",
+"phrase":"klaim hadiah anda",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-prize-076",
+"lang":"id",
+"family":"prize",
+"phrase":"hadiah undian",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-prize-077",
+"lang":"id",
+"family":"prize",
+"phrase":"biaya admin",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-prize-078",
+"lang":"id",
+"family":"prize",
+"phrase":"biaya pengiriman hadiah",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-prize-079",
+"lang":"id",
+"family":"prize",
+"phrase":"biaya klaim",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-prize-080",
+"lang":"id",
+"family":"prize",
+"phrase":"pemenang",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-prize-081",
+"lang":"id",
+"family":"prize",
+"phrase":"undian berhadiah",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-prize-082",
+"lang":"id",
+"family":"prize",
+"phrase":"hadiah utama",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-prize-083",
+"lang":"id",
+"family":"prize",
+"phrase":"dana warisan",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-prize-084",
+"lang":"id",
+"family":"prize",
+"phrase":"bonus pemenang",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-prize-085",
+"lang":"id",
+"family":"prize",
+"phrase":"anda pemenang",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-prize-086",
+"lang":"id",
+"family":"prize",
+"phrase":"nomor anda terpilih",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-prize-087",
+"lang":"id",
+"family":"prize",
+"phrase":"hadiah uang tunai",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-prize-088",
+"lang":"id",
+"family":"prize",
+"phrase":"kemenangan anda",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-prize-089",
+"lang":"id",
+"family":"prize",
+"phrase":"terpilih",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-authority-090",
+"lang":"id",
+"family":"authority",
+"phrase":"kantor pajak",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-authority-091",
+"lang":"id",
+"family":"authority",
+"phrase":"polisi",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-authority-092",
+"lang":"id",
+"family":"authority",
+"phrase":"surat penangkapan",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-authority-093",
+"lang":"id",
+"family":"authority",
+"phrase":"akan ditangkap",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-authority-094",
+"lang":"id",
+"family":"authority",
+"phrase":"tindakan hukum",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-authority-095",
+"lang":"id",
+"family":"authority",
+"phrase":"denda",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-authority-096",
+"lang":"id",
+"family":"authority",
+"phrase":"bank indonesia",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-authority-097",
+"lang":"id",
+"family":"authority",
+"phrase":"kejaksaan",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-authority-098",
+"lang":"id",
+"family":"authority",
+"phrase":"pengadilan",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-authority-099",
+"lang":"id",
+"family":"authority",
+"phrase":"bea cukai",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-authority-100",
+"lang":"id",
+"family":"authority",
+"phrase":"surat panggilan",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-authority-101",
+"lang":"id",
+"family":"authority",
+"phrase":"otoritas pajak",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-authority-102",
+"lang":"id",
+"family":"authority",
+"phrase":"tindakan hukum akan diambil",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-authority-103",
+"lang":"id",
+"family":"authority",
+"phrase":"peringatan terakhir",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"id-subscription-104",
+"lang":"id",
+"family":"subscription",
+"phrase":"ketik reg",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-subscription-105",
+"lang":"id",
+"family":"subscription",
+"phrase":"balas ya untuk berlangganan",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-subscription-107",
+"lang":"id",
+"family":"subscription",
+"phrase":"biaya per hari",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"id-subscription-108",
+"lang":"id",
+"family":"subscription",
+"phrase":"ketik stop untuk berhenti",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-promo-109",
+"lang":"id",
+"family":"promo",
+"phrase":"diskon besar",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-promo-110",
+"lang":"id",
+"family":"promo",
+"phrase":"promo spesial",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-promo-111",
+"lang":"id",
+"family":"promo",
+"phrase":"penawaran terbatas",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-promo-112",
+"lang":"id",
+"family":"promo",
+"phrase":"beli sekarang",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-promo-113",
+"lang":"id",
+"family":"promo",
+"phrase":"klik di sini",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-promo-114",
+"lang":"id",
+"family":"promo",
+"phrase":"klik link",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-promo-115",
+"lang":"id",
+"family":"promo",
+"phrase":"gratis ongkir",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-promo-116",
+"lang":"id",
+"family":"promo",
+"phrase":"cashback",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-promo-117",
+"lang":"id",
+"family":"promo",
+"phrase":"pinjaman cepat",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-promo-118",
+"lang":"id",
+"family":"promo",
+"phrase":"pinjaman online",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-promo-119",
+"lang":"id",
+"family":"promo",
+"phrase":"tanpa jaminan",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-promo-120",
+"lang":"id",
+"family":"promo",
+"phrase":"hadiah gratis",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-promo-121",
+"lang":"id",
+"family":"promo",
+"phrase":"kode promo",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-promo-122",
+"lang":"id",
+"family":"promo",
+"phrase":"flash sale",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"id-promo-123",
+"lang":"id",
+"family":"promo",
+"phrase":"diskon",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-payment-001",
+"lang":"en",
+"family":"payment",
+"phrase":"wire * to",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-002",
+"lang":"en",
+"family":"payment",
+"phrase":"pay the ** fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-003",
+"lang":"en",
+"family":"payment",
+"phrase":"pay a ** fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-004",
+"lang":"en",
+"family":"payment",
+"phrase":"send * fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-005",
+"lang":"en",
+"family":"payment",
+"phrase":"send the ** fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-006",
+"lang":"en",
+"family":"payment",
+"phrase":"clear the ** charge",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-007",
+"lang":"en",
+"family":"payment",
+"phrase":"transfer * to account",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-008",
+"lang":"en",
+"family":"payment",
+"phrase":"pay * to account",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-009",
+"lang":"en",
+"family":"payment",
+"phrase":"unless you pay",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-010",
+"lang":"en",
+"family":"payment",
+"phrase":"pay only the",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-011",
+"lang":"en",
+"family":"payment",
+"phrase":"pay * for me",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-012",
+"lang":"en",
+"family":"payment",
+"phrase":"cover * for me",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-013",
+"lang":"en",
+"family":"payment",
+"phrase":"need * sent",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-014",
+"lang":"en",
+"family":"payment",
+"phrase":"please transfer",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-015",
+"lang":"en",
+"family":"payment",
+"phrase":"send * today",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-016",
+"lang":"en",
+"family":"payment",
+"phrase":"send * now",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-017",
+"lang":"en",
+"family":"payment",
+"phrase":"pay today",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-018",
+"lang":"en",
+"family":"payment",
+"phrase":"pay now",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-019",
+"lang":"en",
+"family":"payment",
+"phrase":"settle * within",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-020",
+"lang":"en",
+"family":"payment",
+"phrase":"pay * within",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-021",
+"lang":"en",
+"family":"payment",
+"phrase":"a transfer of",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-credential-022",
+"lang":"en",
+"family":"credential",
+"phrase":"your card number",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-credential-023",
+"lang":"en",
+"family":"credential",
+"phrase":"update your payment",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-credential-024",
+"lang":"en",
+"family":"credential",
+"phrase":"billing details",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-credential-025",
+"lang":"en",
+"family":"credential",
+"phrase":"update your account",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-credential-026",
+"lang":"en",
+"family":"credential",
+"phrase":"re enter your",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-credential-027",
+"lang":"en",
+"family":"credential",
+"phrase":"re enter",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-credential-028",
+"lang":"en",
+"family":"credential",
+"phrase":"restore access",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-credential-029",
+"lang":"en",
+"family":"credential",
+"phrase":"reactivate",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-credential-030",
+"lang":"en",
+"family":"credential",
+"phrase":"sign in at",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-credential-031",
+"lang":"en",
+"family":"credential",
+"phrase":"is restricted",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-credential-032",
+"lang":"en",
+"family":"credential",
+"phrase":"is suspended",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-credential-033",
+"lang":"en",
+"family":"credential",
+"phrase":"bank details",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-otp_share-034",
+"lang":"en",
+"family":"otp_share",
+"phrase":"code went to",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-otp_share-035",
+"lang":"en",
+"family":"otp_share",
+"phrase":"code came to",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-otp_share-036",
+"lang":"en",
+"family":"otp_share",
+"phrase":"went to your phone",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-otp_share-037",
+"lang":"en",
+"family":"otp_share",
+"phrase":"the code you got",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-otp_share-038",
+"lang":"en",
+"family":"otp_share",
+"phrase":"tell me the ** code",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-otp_share-039",
+"lang":"en",
+"family":"otp_share",
+"phrase":"send me the ** code",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-otp_share-040",
+"lang":"en",
+"family":"otp_share",
+"phrase":"locked out",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-otp_share-041",
+"lang":"en",
+"family":"otp_share",
+"phrase":"read me the",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-urgency-042",
+"lang":"en",
+"family":"urgency",
+"phrase":"right away",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-urgency-043",
+"lang":"en",
+"family":"urgency",
+"phrase":"do not tell",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-urgency-044",
+"lang":"en",
+"family":"urgency",
+"phrase":"or it goes back",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-urgency-045",
+"lang":"en",
+"family":"urgency",
+"phrase":"places left",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-urgency-046",
+"lang":"en",
+"family":"urgency",
+"phrase":"spaces are closing",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-urgency-047",
+"lang":"en",
+"family":"urgency",
+"phrase":"expires in",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-urgency-048",
+"lang":"en",
+"family":"urgency",
+"phrase":"within * hours",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-049",
+"lang":"en",
+"family":"template",
+"phrase":"changed my number",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-050",
+"lang":"en",
+"family":"template",
+"phrase":"temporary line",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-051",
+"lang":"en",
+"family":"template",
+"phrase":"lost my handset",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-052",
+"lang":"en",
+"family":"template",
+"phrase":"handset",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-053",
+"lang":"en",
+"family":"template",
+"phrase":"wallet was stolen",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-054",
+"lang":"en",
+"family":"template",
+"phrase":"in trouble",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-055",
+"lang":"en",
+"family":"template",
+"phrase":"hospital",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-prize-056",
+"lang":"en",
+"family":"prize",
+"phrase":"you were chosen",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-prize-057",
+"lang":"en",
+"family":"prize",
+"phrase":"youve been picked",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-prize-058",
+"lang":"en",
+"family":"prize",
+"phrase":"have won",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-prize-059",
+"lang":"en",
+"family":"prize",
+"phrase":"lucky customer",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-prize-060",
+"lang":"en",
+"family":"prize",
+"phrase":"winner",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-prize-061",
+"lang":"en",
+"family":"prize",
+"phrase":"your prize",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-prize-062",
+"lang":"en",
+"family":"prize",
+"phrase":"your gift",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-prize-063",
+"lang":"en",
+"family":"prize",
+"phrase":"claim your",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-prize-064",
+"lang":"en",
+"family":"prize",
+"phrase":"claim it here",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-prize-065",
+"lang":"en",
+"family":"prize",
+"phrase":"to claim",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-prize-066",
+"lang":"en",
+"family":"prize",
+"phrase":"gift card worth",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-prize-067",
+"lang":"en",
+"family":"prize",
+"phrase":"free gift card",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-prize-068",
+"lang":"en",
+"family":"prize",
+"phrase":"a free gift",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-prize-069",
+"lang":"en",
+"family":"prize",
+"phrase":"survey",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-prize-070",
+"lang":"en",
+"family":"prize",
+"phrase":"gift card",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-prize-071",
+"lang":"en",
+"family":"prize",
+"phrase":"unclaimed",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-prize-072",
+"lang":"en",
+"family":"prize",
+"phrase":"payout",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-prize-073",
+"lang":"en",
+"family":"prize",
+"phrase":"lawyer",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-prize-074",
+"lang":"en",
+"family":"prize",
+"phrase":"business proposal",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-prize-075",
+"lang":"en",
+"family":"prize",
+"phrase":"handling fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-prize-076",
+"lang":"en",
+"family":"prize",
+"phrase":"handling charge",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-prize-077",
+"lang":"en",
+"family":"prize",
+"phrase":"legal fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-prize-078",
+"lang":"en",
+"family":"prize",
+"phrase":"shipping fee",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-authority-079",
+"lang":"en",
+"family":"authority",
+"phrase":"avoid prosecution",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-authority-080",
+"lang":"en",
+"family":"authority",
+"phrase":"a warrant",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-authority-081",
+"lang":"en",
+"family":"authority",
+"phrase":"security team",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-authority-082",
+"lang":"en",
+"family":"authority",
+"phrase":"fraud desk",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-authority-083",
+"lang":"en",
+"family":"authority",
+"phrase":"safe account",
+"weight":3,
+"source":"authored",
+"neg":true
+},
+{
+"id":"en2-authority-084",
+"lang":"en",
+"family":"authority",
+"phrase":"protected account",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-authority-085",
+"lang":"en",
+"family":"authority",
+"phrase":"move your funds",
+"weight":3,
+"source":"authored",
+"neg":true
+},
+{
+"id":"en2-authority-086",
+"lang":"en",
+"family":"authority",
+"phrase":"do not hang up",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-subscription-087",
+"lang":"en",
+"family":"subscription",
+"phrase":"reply yes",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-subscription-088",
+"lang":"en",
+"family":"subscription",
+"phrase":"charged * per day",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-subscription-089",
+"lang":"en",
+"family":"subscription",
+"phrase":"rates apply",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-subscription-090",
+"lang":"en",
+"family":"subscription",
+"phrase":"per message",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-subscription-091",
+"lang":"en",
+"family":"subscription",
+"phrase":"renews every",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-subscription-092",
+"lang":"en",
+"family":"subscription",
+"phrase":"will be charged",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-subscription-093",
+"lang":"en",
+"family":"subscription",
+"phrase":"your free trial",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-subscription-094",
+"lang":"en",
+"family":"subscription",
+"phrase":"free trial ends",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-subscription-095",
+"lang":"en",
+"family":"subscription",
+"phrase":"after the trial",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-subscription-096",
+"lang":"en",
+"family":"subscription",
+"phrase":"trivia",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-subscription-097",
+"lang":"en",
+"family":"subscription",
+"phrase":"horoscope",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-promo-098",
+"lang":"en",
+"family":"promo",
+"phrase":"up to * off",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-099",
+"lang":"en",
+"family":"promo",
+"phrase":"off everything",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-100",
+"lang":"en",
+"family":"promo",
+"phrase":"days only",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-101",
+"lang":"en",
+"family":"promo",
+"phrase":"weekend only",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-102",
+"lang":"en",
+"family":"promo",
+"phrase":"get one free",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-103",
+"lang":"en",
+"family":"promo",
+"phrase":"runs out",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-104",
+"lang":"en",
+"family":"promo",
+"phrase":"clearance",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-105",
+"lang":"en",
+"family":"promo",
+"phrase":"special prices",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-106",
+"lang":"en",
+"family":"promo",
+"phrase":"welcome bonus",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-107",
+"lang":"en",
+"family":"promo",
+"phrase":"win big",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-108",
+"lang":"en",
+"family":"promo",
+"phrase":"slots",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-109",
+"lang":"en",
+"family":"promo",
+"phrase":"need cash fast",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-110",
+"lang":"en",
+"family":"promo",
+"phrase":"loan",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-111",
+"lang":"en",
+"family":"promo",
+"phrase":"approved for you",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-112",
+"lang":"en",
+"family":"promo",
+"phrase":"vip",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-113",
+"lang":"en",
+"family":"promo",
+"phrase":"hot deals",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-114",
+"lang":"en",
+"family":"promo",
+"phrase":"biggest clearance",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-115",
+"lang":"en",
+"family":"promo",
+"phrase":"bonus",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-116",
+"lang":"en",
+"family":"promo",
+"phrase":"best online",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-authority-117",
+"lang":"en",
+"family":"authority",
+"phrase":"last warning",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-authority-118",
+"lang":"en",
+"family":"authority",
+"phrase":"will be suspended",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-authority-119",
+"lang":"en",
+"family":"authority",
+"phrase":"from the police",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-authority-120",
+"lang":"en",
+"family":"authority",
+"phrase":"licence will be",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-121",
+"lang":"en",
+"family":"payment",
+"phrase":"import duty",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-122",
+"lang":"en",
+"family":"payment",
+"phrase":"inspection fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-123",
+"lang":"en",
+"family":"payment",
+"phrase":"clearance fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-124",
+"lang":"en",
+"family":"template",
+"phrase":"held by customs",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-125",
+"lang":"en",
+"family":"template",
+"phrase":"package is held",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-126",
+"lang":"en",
+"family":"payment",
+"phrase":"use ** to pay",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-127",
+"lang":"en",
+"family":"payment",
+"phrase":"waiting for payment",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-128",
+"lang":"en",
+"family":"payment",
+"phrase":"to pay",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-129",
+"lang":"en",
+"family":"payment",
+"phrase":"pay through",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-130",
+"lang":"en",
+"family":"payment",
+"phrase":"pay it to",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-131",
+"lang":"en",
+"family":"payment",
+"phrase":"pay * to",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-132",
+"lang":"en",
+"family":"payment",
+"phrase":"pay * there",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-133",
+"lang":"en",
+"family":"payment",
+"phrase":"kindly settle",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-134",
+"lang":"en",
+"family":"template",
+"phrase":"new delivery date",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-135",
+"lang":"en",
+"family":"template",
+"phrase":"incomplete address",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-136",
+"lang":"en",
+"family":"payment",
+"phrase":"pay the ** deposit",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-137",
+"lang":"en",
+"family":"payment",
+"phrase":"equipment deposit",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-138",
+"lang":"en",
+"family":"template",
+"phrase":"job is confirmed",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-139",
+"lang":"en",
+"family":"template",
+"phrase":"earn * per day",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-140",
+"lang":"en",
+"family":"template",
+"phrase":"earn * weekly",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-141",
+"lang":"en",
+"family":"template",
+"phrase":"training kit",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-142",
+"lang":"en",
+"family":"template",
+"phrase":"sure winning",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-143",
+"lang":"en",
+"family":"template",
+"phrase":"winning picks",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-144",
+"lang":"en",
+"family":"template",
+"phrase":"stock tips",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-145",
+"lang":"en",
+"family":"payment",
+"phrase":"entry fee",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-146",
+"lang":"en",
+"family":"template",
+"phrase":"investment club",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-147",
+"lang":"en",
+"family":"template",
+"phrase":"guaranteed",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-148",
+"lang":"en",
+"family":"template",
+"phrase":"members earn",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-149",
+"lang":"en",
+"family":"template",
+"phrase":"famous analyst",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-150",
+"lang":"en",
+"family":"template",
+"phrase":"join now",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-151",
+"lang":"en",
+"family":"template",
+"phrase":"last call",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-152",
+"lang":"en",
+"family":"template",
+"phrase":"doubled their money",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-153",
+"lang":"en",
+"family":"template",
+"phrase":"early buyers",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-154",
+"lang":"en",
+"family":"template",
+"phrase":"about to explode",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-155",
+"lang":"en",
+"family":"template",
+"phrase":"private fund",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-156",
+"lang":"en",
+"family":"payment",
+"phrase":"put in * through",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-157",
+"lang":"en",
+"family":"template",
+"phrase":"will see * by",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-158",
+"lang":"en",
+"family":"payment",
+"phrase":"new account is",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-159",
+"lang":"en",
+"family":"payment",
+"phrase":"payment details",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-160",
+"lang":"en",
+"family":"payment",
+"phrase":"account was closed",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-161",
+"lang":"en",
+"family":"payment",
+"phrase":"new account",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-162",
+"lang":"en",
+"family":"payment",
+"phrase":"send the rent",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-163",
+"lang":"en",
+"family":"payment",
+"phrase":"instead of the old",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-164",
+"lang":"en",
+"family":"template",
+"phrase":"your landlord",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-165",
+"lang":"en",
+"family":"template",
+"phrase":"property management",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-166",
+"lang":"en",
+"family":"template",
+"phrase":"dear tenant",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-167",
+"lang":"en",
+"family":"payment",
+"phrase":"rent account",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-168",
+"lang":"en",
+"family":"payment",
+"phrase":"send the money",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-169",
+"lang":"en",
+"family":"template",
+"phrase":"holding my bag",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-170",
+"lang":"en",
+"family":"template",
+"phrase":"until i settle",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-171",
+"lang":"en",
+"family":"payment",
+"phrase":"i settle",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-172",
+"lang":"en",
+"family":"payment",
+"phrase":"please transfer to",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-173",
+"lang":"en",
+"family":"template",
+"phrase":"emergency",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-174",
+"lang":"en",
+"family":"template",
+"phrase":"cant use my card",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-175",
+"lang":"en",
+"family":"payment",
+"phrase":"i need * for",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-176",
+"lang":"en",
+"family":"payment",
+"phrase":"pay an invoice",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-177",
+"lang":"en",
+"family":"payment",
+"phrase":"pay ** invoice",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-178",
+"lang":"en",
+"family":"template",
+"phrase":"got a new number",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-179",
+"lang":"en",
+"family":"template",
+"phrase":"dropping my phone",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-promo-180",
+"lang":"en",
+"family":"promo",
+"phrase":"pre approved",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-181",
+"lang":"en",
+"family":"promo",
+"phrase":"no collateral",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-182",
+"lang":"en",
+"family":"promo",
+"phrase":"low rates",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-183",
+"lang":"en",
+"family":"promo",
+"phrase":"loan now",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-promo-184",
+"lang":"en",
+"family":"promo",
+"phrase":"personal loan",
+"weight":1,
+"source":"authored"
+},
+{
+"id":"en2-subscription-185",
+"lang":"en",
+"family":"subscription",
+"phrase":"you must call",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-subscription-186",
+"lang":"en",
+"family":"subscription",
+"phrase":"to cancel",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-subscription-187",
+"lang":"en",
+"family":"subscription",
+"phrase":"ringtone",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-subscription-188",
+"lang":"en",
+"family":"subscription",
+"phrase":"lucky numbers",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-subscription-189",
+"lang":"en",
+"family":"subscription",
+"phrase":"service is active",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-subscription-190",
+"lang":"en",
+"family":"subscription",
+"phrase":"stop to cancel",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-subscription-191",
+"lang":"en",
+"family":"subscription",
+"phrase":"reply ok",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-subscription-192",
+"lang":"en",
+"family":"subscription",
+"phrase":"this costs",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-payment-193",
+"lang":"en",
+"family":"payment",
+"phrase":"account has changed",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-payment-194",
+"lang":"en",
+"family":"payment",
+"phrase":"security number",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-template-195",
+"lang":"en",
+"family":"template",
+"phrase":"attempt failed",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-196",
+"lang":"en",
+"family":"template",
+"phrase":"delivery address",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-urgency-197",
+"lang":"en",
+"family":"urgency",
+"phrase":"will be returned",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-authority-198",
+"lang":"en",
+"family":"authority",
+"phrase":"money is at risk",
+"weight":3,
+"source":"authored"
+},
+{
+"id":"en2-authority-199",
+"lang":"en",
+"family":"authority",
+"phrase":"case has been",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-200",
+"lang":"en",
+"family":"template",
+"phrase":"your application",
+"weight":2,
+"source":"authored"
+},
+{
+"id":"en2-template-201",
+"lang":"en",
+"family":"template",
+"phrase":"inheritance",
+"weight":2,
+"source":"authored"
+}
+]
+}

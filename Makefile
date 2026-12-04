@@ -219,6 +219,11 @@ guard-mutants:
 guard-pack-check:
 	@$(PYTHON) tools/guard_pack_check.py
 
+# The same independent reading of pack v2 (Spec 701).
+.PHONY: guard-pack-check-v2
+guard-pack-check-v2:
+	@$(PYTHON) tools/guard_pack_check.py guard/pack/guard-pack-v2.json
+
 # Public-repo scan over guard/ and bakeoff/guard/ (tree and history) with a planted control.
 guard-scan:
 	@$(PYTHON) tools/guard_scan.py

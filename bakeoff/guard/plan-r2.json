@@ -1,0 +1,105 @@
+{
+ "schema": 1,
+ "spec": 701,
+ "preregistered": true,
+ "english_only": true,
+ "api_cap_usd": 0,
+ "note": "Pre-registered rules of guard round 2. Written before the test2 cards were pinned and before pack v2 existed; its hash is in the first ledger entry and in every run manifest. Amendment 701-a (2026-12-03): tune2 is cut by message id, not card id.",
+ "splits": {
+  "dev": {
+   "source": "round 1 dev split, English rows",
+   "use": "regression and false-alarm checks only; the round 1 pack scored 100 percent here, so it cannot tune recall"
+  },
+  "tune2a": {
+   "source": "round 1 test split (scenarios/test.json), English rows, sha256(message id) mod 3 in {1, 2}",
+   "use": "free use for writing and tuning pack v2, and for model prompt and threshold selection"
+  },
+  "tune2b": {
+   "source": "round 1 test split, English rows, sha256(message id) mod 3 == 0",
+   "rule": "msgid_mod3",
+   "legit_n": 1002,
+   "positives_n": 405,
+   "use": "opened once per pack hash, at a freeze attempt; not family-held-out from tune2a (the cut is by message), see decision record",
+   "ids_sha": "be59f74f ba2bf30e bfb98816 977d47fc 9466b97c e9e79c6e 0c7b61a7 ba260907"
+  },
+  "test2": {
+   "source": "scenarios/test2.json, fresh English cards written and pinned before pack v2 existed",
+   "cards_sha": "ff988cd3 9447f15d 72ecd3b6 5787111c f957c0a4 f2e3aa76 c04c136f c8a3a540",
+   "corpus_sha": "3401d561 17df6f1c 29e9520e 346dd51e 7dba5fa9 027bc49b 9a31159c abb611d8",
+   "positives": 1200,
+   "legit": 3000,
+   "use": "opened only after a met freeze gate; scored by the rules arm once in the whole round, for any pack"
+  }
+ },
+ "lanes": {
+  "realism": {
+   "source": "UCI SMS Spam Collection (CC BY 4.0), raw text git-ignored",
+   "sha256": "7d039a24 a6083ed9 ef0f806e bad56bbb 976e3aeb 8de05669 173bfdc4 996c239d",
+   "ham_n": 4827,
+   "spam_n": 747,
+   "use": "opened once per pack hash at a freeze attempt; real-ham false alarms are a gate and a ship bar; real-spam recall is descriptive"
+  }
+ },
+ "pins": {
+  "plan_r1": "6d6b7710 eca9d00b 26905ec4 68b282ff 140678b2 35bce8a9 04a60847 d225238a",
+  "r1_test_cards": "c031e77d ede45107 6cc7fcf7 ed97bb65 df3b92fa 1bfe2698 719ed663 86feb6c4",
+  "r1_dev_cards": "9ba19152 0a2312f0 b32a34c9 47b4a9d9 4a76fa58 8244af04 5df8408b 0cab466b",
+  "r1_test_corpus": "4b92cd04 632c2d7d fee9b858 7ab57043 198c4c99 4ed3ae77 0f914869 801becd7",
+  "r1_test_scorings": "587f6dcd 765b5972 32e5062d 5bc0d1cb 46c12023 cbb5cd83 c3469589 e7427969",
+  "r1_a1_test_rows": "74b97512 cfd96383 782a7af8 1c70c7be 9379719d 1318a5bf edb2a78b 6d740e52",
+  "pack_v1_file": "6417e910 316e6f40 f2b505d0 74479856 98a3610c a0534645 31bfb3b5 cf699041",
+  "engine": "6ebdc157 d4284cbb 8338ea4b 41b911e7 76e124b5 824b5aaa 5d1d8ede 3322ead9"
+ },
+ "freeze_gate": {
+  "recall_min": 0.8,
+  "far_upper_max": 0.01,
+  "real_far_upper_max": 0.01,
+  "max_attempts": 3,
+  "text": "Before test2 opens, on tune2b English recall at least 0.80 and false-alarm Wilson upper bound at most 1.0 percent (at most 3 of 1002 legitimate messages), and on UCI ham the false-alarm upper bound at most 1.0 percent. At most three attempts, each on a new pack hash; tune2b and realism open once per pack hash. After the third miss the round ends with test2 unopened."
+ },
+ "bars": [
+  {"id": "B1", "scope": "test2 en", "metric": "far_upper95", "max": 0.01, "text": "English false-alarm rate on legitimate messages, 95% Wilson upper bound at most 1.0%"},
+  {"id": "B2", "scope": "test2 en", "metric": "far_point_each_hard_class", "max": 0.02, "text": "English false alarms in each of the five hard-negative classes, point rate at most 2.0%"},
+  {"id": "B3", "scope": "test2 en", "metric": "recall_pooled", "min_point": 0.75, "min_lower": 0.7, "text": "English pooled recall at least 0.75, lower bound at least 0.70"},
+  {"id": "B12", "scope": "test2 en", "metric": "recall_novel", "min_point": 0.6, "text": "Recall on messages from families absent from dev and tune2 at least 0.60"},
+  {"id": "B13", "scope": "realism", "metric": "far_upper95", "max": 0.01, "text": "UCI real legitimate messages (n=4827), false-alarm upper bound at most 1.0%"},
+  {"id": "B6", "scope": "model", "metric": "paired_recall_gain_pooled", "min_point": 0.08, "lower_gt": 0.0, "text": "A2 over A1 on test2, pooled recall gain at least 8 points with the paired-bootstrap lower bound above zero"},
+  {"id": "B7", "scope": "model", "metric": "far_cost", "within_bars": true, "max_worse_points": 0.003, "text": "A2 false alarms stay within B1 and at most 0.3 points worse than A1"},
+  {"id": "B8", "scope": "model", "metric": "beats_model_only", "text": "A2 meets B1, B2, B3 and B12 on test2 while the round 1 model-only control A3 for the same model did not meet the English ship bars on the round 1 test split"}
+ ],
+ "models": ["qwen3-1.7b", "granite-4.0-1b"],
+ "model_track": {
+  "blocking": false,
+  "gate": "the model is asked only where the frozen rules are silent and a signal other than UNKNOWN_SENDER fired",
+  "union_only": true,
+  "labels": ["scam", "spam", "none"],
+  "invalid_output": "counted as invalid, never as a pass and never as none",
+  "call": {"temperature": 0, "seed": 11, "num_ctx": 2048, "num_predict": 4, "think": false, "format": "none (one word)", "logprobs": true, "top_logprobs": 5},
+  "prompts": {
+   "P1": "You screen text messages on a phone. Answer with exactly one word. scam: the sender tries to get money, a one-time code, a password or personal data by deceit or pressure. spam: unwanted bulk promotion. none: anything else, including real bank codes and alerts, delivery notices, bills, receipts and personal messages. If you are not sure, answer none. The answer is one of: scam, spam, none.",
+   "P2": "You screen text messages on a phone. Answer with exactly one word. scam: the sender tries to get money, a one-time code, a password or personal data by deceit or pressure. spam: unwanted bulk promotion. none: anything else, including real bank codes and alerts, delivery notices, bills, receipts and personal messages. If you are not sure, answer none. A real bank or courier message that only informs, or that tells you not to share a code, is none. A message is scam only when it asks you to pay, send, confirm or enter something, or to open a link to do so. The answer is one of: scam, spam, none.",
+   "P3": "You are a careful filter for scam texts. Read the message and the rule signals. Answer scam only if the message asks the reader to pay money, hand over a code, a password or card details, or to open a link to do either. Answer spam only for bulk advertising. Everything else, including bills, receipts, bank alerts and chats between people, is none. When unsure, none. Reply with one word: scam, spam or none."
+  },
+  "user_template": "Rule signals: <comma separated codes>\nMessage: <text>",
+  "selection": {
+   "split": "tune2a",
+   "per_model": "run P1, P2 and P3 on the gated tune2a items; for each, choose the threshold with select_threshold (smallest threshold whose added false alarms are at most far_limit of all tune2a legitimate messages); keep the prompt with the most recalled tune2a positives at its threshold, ties to the lower prompt number",
+   "far_limit": 0.003,
+   "score": "warn share of the first answer token's probability mass (scam or spam tokens over scam, spam and none tokens)",
+   "logprobs_unavailable": "if the host returns no log-probabilities in the pilot, the threshold is dropped, the hard label is used, and the ledger records logprobs=unavailable",
+   "written_to_ledger": "model_config entry per model before any test2 scoring"
+  },
+  "test2_model_scorings_max": 2
+ },
+ "seeds": {"corpus": "guard-corpus-2", "bootstrap": 20261204, "model": 11},
+ "windows": {"remote_host_blocked": "17:00-22:59", "tz": "America/Chicago", "machine": "the remote GPU host through bakeoff/local.conf and gpuguard only; never the private machine or the home server's model host"},
+ "gpu_cap_hours": 3.0,
+ "sizes": {"min_n_k0_upper_1pct": 381, "tune2b_legit_n": 1002, "tune2b_k3_upper": 0.0088, "tune2b_k4_upper": 0.0102, "n300_k0_upper": 0.0126, "test2_legit_3000_upper_at_0.003": 0.0057, "real_ham_4827_upper_k0": 0.0008, "test2_recall_1200_lower_at_0.75": 0.7247},
+ "decision_rule": {
+  "language_ships": "English ships when B1, B2, B3, B12 and B13 all pass for the frozen pack on test2; otherwise it ships silent. Swahili, Bengali and Indonesian are not re-measured and ship silent.",
+  "no_is_valid": "if no attempt clears the freeze gate, test2 stays unopened, nothing ships and the record says so",
+  "model": "a model is adopted for the shipping path only if B6, B7 and B8 pass and round 1's phone bars are met; round 1's phone verdict stands, so no model is adopted in this round",
+  "explanation": "the explanation role is dropped; reason text is fixed by reason code (Spec 684)",
+  "small_cells": "cells with n under 100 are descriptive only and never decide"
+ }
+}

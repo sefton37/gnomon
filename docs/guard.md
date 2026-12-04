@@ -79,6 +79,28 @@ The first measurement (Spec 683, `bakeoff/guard/docs/decision.md`) is the reason
 authored dev messages, caught about a third of the unseen test messages, so every language missed its bar and the version 1
 pack ships silent. The engine and the measurement are the deliverable of that spec; a better pack is a separate step.
 
+### Round 2 (Spec 701): `guard-pack-v2`, English only
+
+A second round tried to make English good enough to warn. Facts, so nobody reads more into it than it holds:
+
+- **English only.** The pack in `guard/pack/guard-pack-v2.json` replaces only the English entries; its Swahili, Bengali and
+  Indonesian entries are byte-identical to version 1 and those languages stay silent and are not re-measured. The engine and
+  the round 1 files are unchanged.
+- **The round 1 test split is spent.** It was scored once with the version 1 pack and shaped round 1's report, so it carries no
+  claim. It is reused as a tuning set, cut by `sha256(message id) mod 3` into a free part and a part opened once per pack.
+  The cut is by message, so the two parts share scenario families.
+- **A fresh sealed test split** (`bakeoff/guard/scenarios/test2.json`) was written and pinned by hash before the version 2
+  pack existed. At least half its positives come from scenario families absent from every earlier split. The rules arm scores
+  it once in the whole round, and only after the pack clears a pre-registered freeze gate (at most three attempts).
+- **A real-message lane.** The UCI SMS Spam Collection (real 2011 messages, CC BY 4.0; the raw text stays untracked) gives
+  a false-alarm bar on 4,827 real legitimate messages. Its spam recall is printed for information only: those are old
+  premium-rate spam texts, not modern scams.
+- The decision record is `bakeoff/guard/docs/decision-r2.md`; the sealing ledger is `bakeoff/guard/ledger-r2/ledger.jsonl`.
+  `shipped_languages` in the v2 pack is computed from that decision, so a pack that missed a bar ships silent.
+- **Result:** the pack cleared the freeze gate on the free-to-tune data but caught 44.5 percent of the fresh sealed split's
+  positives (40.4 percent of the novel families), against a bar of 75 percent. English does not ship; all four languages stay
+  silent. A capped model step added recall on the fresh split but did not meet its bars.
+
 ## The command-line runner
 
 `make guard-run` reads JSON lines on standard input (`text`, optional `title`, `saved`) and writes one JSON line per

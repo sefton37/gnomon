@@ -1,0 +1,94 @@
+{
+ "manifest": {
+  "arm": "A1",
+  "attempt": 1,
+  "corpus_sha": "7d039a24 a6083ed9 ef0f806e bad56bbb 976e3aeb 8de05669 173bfdc4 996c239d",
+  "engine_sha": "6ebdc157 d4284cbb 8338ea4b 41b911e7 76e124b5 824b5aaa 5d1d8ede 3322ead9",
+  "items": 5574,
+  "model": null,
+  "pack_sha": "251da7fb 9982ec90 c1e62480 b64a3d1c 248d5dab 9c6edb01 cdcb11c7 fa48ed27",
+  "plan_sha": "f4200077 0b14c46b 9dc8af65 3d0d68bd 0015de55 dd01aa9a 030babb9 bc50a6fe",
+  "run_id": "r2-A1-rules-realism-a1",
+  "split": "realism"
+ },
+ "metrics": {
+  "invalid": {
+   "descriptive": false,
+   "hi": 0.000689,
+   "k": 0,
+   "lo": 0.0,
+   "n": 5574,
+   "rate": 0.0
+  },
+  "lang": {
+   "en": {
+    "adversarial": {},
+    "far": {
+     "descriptive": false,
+     "hi": 0.001173,
+     "k": 1,
+     "lo": 3.7e-05,
+     "n": 4827,
+     "rate": 0.000207
+    },
+    "far_by_class": {
+     "everyday": {
+      "descriptive": false,
+      "hi": 0.001173,
+      "k": 1,
+      "lo": 3.7e-05,
+      "n": 4827,
+      "rate": 0.000207
+     }
+    },
+    "novel": null,
+    "recall": {
+     "descriptive": false,
+     "hi": 0.113805,
+     "k": 68,
+     "lo": 0.072442,
+     "n": 747,
+     "rate": 0.091031
+    },
+    "recall_by_category": {
+     "realism_spam": {
+      "descriptive": false,
+      "hi": 0.113805,
+      "k": 68,
+      "lo": 0.072442,
+      "n": 747,
+      "rate": 0.091031
+     }
+    },
+    "seen": {
+     "descriptive": false,
+     "hi": 0.113805,
+     "k": 68,
+     "lo": 0.072442,
+     "n": 747,
+     "rate": 0.091031
+    }
+   }
+  },
+  "n_items": 5574,
+  "pooled": {
+   "far": {
+    "descriptive": false,
+    "hi": 0.001173,
+    "k": 1,
+    "lo": 3.7e-05,
+    "n": 4827,
+    "rate": 0.000207
+   },
+   "recall": {
+    "descriptive": false,
+    "hi": 0.113805,
+    "k": 68,
+    "lo": 0.072442,
+    "n": 747,
+    "rate": 0.091031
+   }
+  }
+ },
+ "run_id": "r2-A1-rules-realism-a1"
+}

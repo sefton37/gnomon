@@ -99,8 +99,10 @@ def planted(pack):
     return bad
 
 
-def main():
-    with open(PACK, encoding="utf-8") as fh:
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    path = argv[0] if argv else PACK            # a pack path may be given (round 2 checks guard-pack-v2.json); the default is v1
+    with open(path, encoding="utf-8") as fh:
         raw = fh.read()
     found = problems(raw)
     if found:
