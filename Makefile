@@ -23,7 +23,9 @@ endif
 GRADLE      := ./gradlew $(GNOMON_GRADLE_FLAGS)
 export DEBUG_APK RELEASE_APK BUILD_TOOLS SDK GNOMON_GRADLE_FLAGS
 
-.PHONY: build-debug build-release build-bundle test-run test-count test-names apk-facts manifest-permissions-raw \
+.PHONY: fuzz-report mutants-chat purity-facts aab-facts fetch-model e2e-store e2e-chat shots-check-chat bench-phone \
+        battery-prompts battery-run battery-selftest battery-cases \
+        build-debug build-release build-bundle test-run test-count test-names apk-facts manifest-permissions-raw \
         mutants e2e e2e-selftest shots-check install-phone era-mutants e2e-eras eras-shots-check eras-perf \
         i18n-check lint-i18n i18n-mutants e2e-i18n i18n-shots-check \
         rank-score rank-corpus-check elo-golden-check rank-mutants e2e-rank \
@@ -254,3 +256,77 @@ gen-places:
 # Rebuild the reference table (needs Skyfield and the DE421 file: make gen-astro-reference EPHEMERIS=<de421.bsp>).
 gen-astro-reference:
 	@$(PYTHON) tools/gen_astro_reference.py --ephemeris "$(EPHEMERIS)" --out app/src/test/resources/astro_reference.tsv
+
+# ---- Chat and memory (spec 655, P3a) -------------------------------------------------------------------------------
+
+# The seeded fuzz of the turn budget and the recall query: one FUZZ line each, with the case count and the shape hits.
+fuzz-report:
+	@rm -rf app/build/test-results/testDebugUnitTest
+	@$(GRADLE) -q testDebugUnitTest --tests 'ai.talkingrock.gnomon.ChatFuzzTest' > /dev/null
+	@sed -n 's/.*\(FUZZ name=[A-Za-z]* cases=[0-9]* shape_hits=[0-9]* violations=[0-9]*\)$$/\1/p' app/build/test-results/testDebugUnitTest/TEST-ai.talkingrock.gnomon.ChatFuzzTest.xml | sort -u
+
+# Seven deliberate chat and memory breakages in a scratch copy; the chat unit tests must fail for every one.
+mutants-chat:
+	@$(PYTHON) tools/chat_mutants.py
+
+# The release APK's reach: no network symbol in the native library, no Google package in the dex.
+purity-facts: build-release
+	@$(PYTHON) tools/purity_facts.py $(RELEASE_APK)
+
+# The release bundle: the install-time model pack, the size limits, arm64 only, no Play libraries. A small stand-in model
+# is used when the real file is absent (and removed again).
+aab-facts:
+	@$(PYTHON) tools/aab_facts.py stage
+	@$(MAKE) --no-print-directory build-bundle > /dev/null 2>&1 || { $(PYTHON) tools/aab_facts.py unstage; echo "AAB_BUILD_FAILED"; exit 1; }
+	@$(PYTHON) tools/aab_facts.py facts; rc=$$?; $(PYTHON) tools/aab_facts.py unstage; exit $$rc
+
+# Put the pinned chat model in the asset pack folder (git-ignored). make fetch-model FROM=<file> checks and copies a local file.
+fetch-model:
+	@$(PYTHON) tools/fetch_model.py $(if $(FROM),--from "$(FROM)")
+
+# The battery cases are written by a script so they are the same every time.
+battery-cases:
+	@$(PYTHON) tools/battery_cases.py
+
+# Assemble every case with the real Kotlin assembler, counting tokens through the model's own tokenizer.
+battery-prompts:
+	@$(PYTHON) tools/battery.py prompts
+
+# Send the dumped prompts through llama.cpp and grade. Thresholds come from the caller.
+CASES_MIN ?= 60
+RECALL_MIN ?= 0.90
+RECALL_N_MIN ?= 20
+OVERFLOW_MIN ?= 0.80
+OVERFLOW_N_MIN ?= 6
+REFUSE_MIN ?= 0.90
+REFUSE_N_MIN ?= 16
+TOOLS_MIN ?= 1.0
+TOOLS_N_MIN ?= 10
+FORGET_MIN ?= 1.0
+FORGET_N_MIN ?= 10
+BUDGET_MIN ?= 1.0
+battery-run:
+	@$(PYTHON) tools/battery.py run --cases-min $(CASES_MIN) --recall-min $(RECALL_MIN) --recall-n-min $(RECALL_N_MIN) \
+	  --overflow-min $(OVERFLOW_MIN) --overflow-n-min $(OVERFLOW_N_MIN) --refuse-min $(REFUSE_MIN) --refuse-n-min $(REFUSE_N_MIN) \
+	  --tools-min $(TOOLS_MIN) --tools-n-min $(TOOLS_N_MIN) --forget-min $(FORGET_MIN) --forget-n-min $(FORGET_N_MIN) --budget-min $(BUDGET_MIN)
+
+# The grader must reject six bad transcripts and accept one faithful one.
+battery-selftest:
+	@$(PYTHON) tools/battery.py selftest
+
+# The encrypted memory on a real SQLCipher file, on the emulator (instrumented tests).
+e2e-store: build-debug
+	@$(PYTHON) e2e/run_chat_e2e.py store
+
+# The chat on the real app path on the emulator: cold start recall, a posted canary that must stay out, forget.
+e2e-chat: build-debug
+	@$(PYTHON) e2e/run_chat_e2e.py run
+
+# Judge the screenshots of the last e2e-chat run in pixels, then prove the judge rejects four bad inputs.
+shots-check-chat:
+	@$(PYTHON) tools/chat_shots.py run
+	@$(PYTHON) tools/chat_shots.py selftest
+
+# First-token time and decode speed at the full budget on the phone named by ANDROID_SERIAL. An emulator is refused.
+bench-phone:
+	@$(PYTHON) e2e/run_chat_e2e.py bench

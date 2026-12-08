@@ -40,6 +40,11 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.app.NotificationManagerCompat
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
+import ai.talkingrock.gnomon.memory.MemoryStore
+import ai.talkingrock.gnomon.ui.ChatController
+import ai.talkingrock.gnomon.ui.ChatScreen
+import ai.talkingrock.gnomon.ui.KnowsScreen
+import ai.talkingrock.gnomon.ui.LicencesScreen
 
 /** The one activity: the home screen and the app drawer. It is both the launcher icon and the HOME target. */
 class MainActivity : ComponentActivity() {
@@ -48,6 +53,10 @@ class MainActivity : ComponentActivity() {
     private var eraOpen by mutableStateOf(false)
     private var learnedOpen by mutableStateOf(false)
     private var placeOpen by mutableStateOf(false)
+    private var chatOpen by mutableStateOf(false)
+    private var knowsOpen by mutableStateOf(false)
+    private var licencesOpen by mutableStateOf(false)
+    private lateinit var chatController: ChatController
     private lateinit var eraStore: EraStore
     private lateinit var placeStore: PlaceStore
     private val zones: ZoneTable by lazy { ZoneTable.parse(assets.open("places_zones.tsv").bufferedReader().use { it.readText() }) }
@@ -136,6 +145,7 @@ class MainActivity : ComponentActivity() {
         layoutStore = LayoutStore.forContext(this)
         layout = layoutStore.load()
         appIcons = AppIcons(this)
+        chatController = ChatController(this)
         // The learner's encrypted file is opened here as well as in the listener, whichever starts first.
         NotificationHub.attach(applicationContext)
         Theme.current = eraStore.load()
@@ -175,7 +185,10 @@ class MainActivity : ComponentActivity() {
             val setup = remember(refresh, bound) { SetupState(homeHeld = homeHeld(), listenerEnabled = listenerEnabled(), connected = bound) }
             // A home app is the bottom of the stack and should never close on Back. Back only closes the drawer.
             BackHandler(enabled = true) {
-                if (learnedOpen) learnedOpen = false
+                if (licencesOpen) licencesOpen = false
+                else if (knowsOpen) knowsOpen = false
+                else if (chatOpen) chatOpen = false
+                else if (learnedOpen) learnedOpen = false
                 else if (placeOpen) placeOpen = false
                 else if (eraOpen) eraOpen = false
                 else if (drawerOpen) drawerOpen = false
@@ -202,6 +215,7 @@ class MainActivity : ComponentActivity() {
                         onOpenNotification = { NotificationHub.open(it) },
                         onOpenPinned = { scope.launch { pager.scrollToPage(PINNED_PAGE) } },
                         onDial = ::dial,
+                        onOpenChat = { chatOpen = true },
                     )
                         },
                         pinned = {
@@ -261,6 +275,28 @@ class MainActivity : ComponentActivity() {
                 if (learnedOpen) {
                     LearnedScreen(onClose = { learnedOpen = false })
                 }
+                if (chatOpen) {
+                    // The number the home screen shows for held-back notifications: the ranking's own heldBackCount.
+                    val held = rankNotifications(NotificationHub.items, System.currentTimeMillis(), NotificationHub.learner).heldBackCount
+                    ChatScreen(
+                        controller = chatController,
+                        heldBackCount = held,
+                        hasAccess = setup.hasAccess,
+                        is24Hour = is24Hour,
+                        onOpenKnows = { knowsOpen = true },
+                        onClose = { chatOpen = false },
+                    )
+                }
+                if (knowsOpen) {
+                    KnowsScreen(
+                        store = MemoryStore.forContext(this@MainActivity),
+                        onOpenLicences = { licencesOpen = true },
+                        onClose = { knowsOpen = false },
+                    )
+                }
+                if (licencesOpen) {
+                    LicencesScreen(onClose = { licencesOpen = false })
+                }
             }
         }
     }
@@ -294,6 +330,9 @@ class MainActivity : ComponentActivity() {
             eraOpen = false
             placeOpen = false
             learnedOpen = false
+            chatOpen = false
+            knowsOpen = false
+            licencesOpen = false
             homeRequests++
         }
     }

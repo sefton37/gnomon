@@ -14,7 +14,21 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        // Release ships arm64 only; the debug build below adds x86_64 for the emulator.
+        ndk { abiFilters += "arm64-v8a" }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+
+    ndkVersion = "27.2.12479018"
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+
+    // The chat model rides in one install-time asset pack: no permission, no library, no network.
+    assetPacks += listOf(":modelpack")
 
     buildTypes {
         release {
@@ -25,6 +39,7 @@ android {
         // a hard-coded string, a clipped label or a layout that does not mirror shows up on a test phone.
         debug {
             isPseudoLocalesEnabled = true
+            ndk { abiFilters += "x86_64" }
         }
     }
 
@@ -69,8 +84,14 @@ dependencies {
     implementation(libs.compose.foundation)
     implementation(libs.compose.activity)
     implementation(libs.core.ktx)
+    implementation(libs.sqlcipher.android)
+    implementation(libs.sqlite.ktx)
 
     testImplementation(libs.junit)
+    androidTestImplementation(libs.junit)
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:core:1.6.1")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
     // Test only: the plain JVM has no android.icu, which the word segmenter and the date line use.
     testImplementation(libs.robolectric)
 }

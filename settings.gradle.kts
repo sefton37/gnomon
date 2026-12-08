@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 rootProject.name = "gnomon"
 include(":app")
 include(":guard")
+include(":modelpack")

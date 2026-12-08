@@ -151,7 +151,10 @@ How much Gnomon may do for you, adapted to what Play policy and good manners all
 - **P1 (this phase).** Repository docs, the Compose launcher shell, the Field Terminal home, a deterministic needs-you list, unit tests, mutation checks and an emulator end to end. No INTERNET permission.
 - **P2 (learned ranking).** Learned ranking on the phone: structural cold-start priors, an Elo learner ported from an earlier project, reasons on every row, an Inner circle, a held-back list and "What Gnomon learned". It stores ratings and counts only, encrypted and left out of backup, and adds no permission. The connect-a-brain phase below moves to a later number.
 - **Later: connect a brain.** an optional, opt-in connection to any OpenAI-compatible endpoint or a Claude API key you supply. This is the first phase that needs the network, so it is the first to add the INTERNET permission, a prominent disclosure and an updated Data safety form. It stays off until you turn it on.
-- **P3.** Drafts (Rung 3) and a model-written Gnomon line, still showing you everything before anything is sent.
+- **P3a (Spec 655).** On-device chat with Qwen3-1.7B (Apache-2.0) run by llama.cpp, delivered as one install-time asset pack, with a fixed turn budget (the assembler is a pure, tested function), an encrypted SQLCipher memory with full-text recall, a core profile of at most 40 editable facts, a What Gnomon knows screen with forget one and forget everything, and tool-quoted time, date and held-back count. See chat-memory.md and MODELS.md.
+- **P3b.** Semantic recall (a second small model, same runtime), session-end summaries as recall units, consolidation while charging, "Keep that?" promotion by tap, decay of stale facts.
+- **P3c.** Patterns (reach and visit counts and times, never text), the anti-pull behaviours that use them, and an opt-in "tell me when I've been chatting a while".
+- **P3d.** Drafts (Rung 3) and a model-written Gnomon line, still showing you everything before anything is sent.
 - **P4.** Acting on a notification (Rung 4) with per-action confirmation.
 
 Out of scope for P1: any model, connect-a-brain, the assistant role, a Play listing or upload, Play signing keys, widgets, wallpaper changes, persistence of any kind. (P2 adds the one learned file described below; the rest stays out of scope.)

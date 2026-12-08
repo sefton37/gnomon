@@ -42,6 +42,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.LayoutModifier
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -70,6 +78,7 @@ fun HomeScreen(
     onOpenNotification: (String) -> Unit,
     onOpenPinned: () -> Unit = {},
     onDial: () -> Unit = {},
+    onOpenChat: () -> Unit = {},
 ) {
     val pm = LocalContext.current.packageManager
     val strings = rememberStrings()
@@ -176,7 +185,8 @@ fun HomeScreen(
                         }
                     }
                 }
-                BottomBar(strings, onOpenDrawer) {
+                // PHONE, PINNED and CHAT share this row with the bar; the bar may shrink to 112 dp before the row would wrap.
+                BottomBar(strings, onOpenDrawer, barMin = 112.dp) {
                     PixelButton(
                         strings.text(R.string.button_phone), "btn_dial", onDial, quiet = true,
                         description = strings.text(R.string.phone_description),
@@ -184,6 +194,10 @@ fun HomeScreen(
                     PixelButton(
                         strings.text(R.string.button_pinned), "btn_open_pinned", onOpenPinned, quiet = true,
                         description = strings.text(R.string.pinned_open_description),
+                    )
+                    PixelButton(
+                        strings.text(R.string.button_chat), "chat_button", onOpenChat, quiet = true,
+                        description = strings.text(R.string.chat_open_description),
                     )
                 }
             }
@@ -206,19 +220,19 @@ internal fun HomeBackdrop(minuteOfDay: Int) {
 
 /**
  * The bottom row of the home and pinned pages: the drawer bar, then the page's buttons. The bar takes the room that is
- * left, but never less than 200 dp; when the window is narrow or the text is large the buttons wrap to a second line
+ * left, but never less than [barMin] (200 dp, or less on the home page, whose row holds three buttons); when the window is narrow or the text is large the buttons wrap to a second line
  * instead of squeezing the bar into a tall, thin column.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun BottomBar(strings: Strings, onOpenDrawer: () -> Unit, buttons: @Composable () -> Unit) {
+internal fun BottomBar(strings: Strings, onOpenDrawer: () -> Unit, barMin: Dp = 200.dp, buttons: @Composable () -> Unit) {
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        PromptBar(strings, onOpenDrawer, Modifier.weight(1f).widthIn(min = 200.dp))
+        PromptBar(strings, onOpenDrawer, Modifier.weight(1f).widthIn(min = barMin))
         buttons()
     }
 }
@@ -241,9 +255,29 @@ internal fun PromptBar(strings: Strings, onOpenDrawer: () -> Unit, modifier: Mod
         PixelText(">", 2.dp, Color(Theme.SAGE), description = null)
         PixelText(strings.text(R.string.prompt_apps), 2.dp, Color(Theme.FG), description = null)
         // One line, cut with an ellipsis when the bar is narrow: the bar stays the same height whatever else shares its row.
-        BasicText(strings.text(R.string.prompt_hint), style = body(Theme.DIM, 12f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // The hint may shrink: it is cut with an ellipsis, and it reports no minimum width so the row can keep the buttons on one line.
+        BasicText(
+            strings.text(R.string.prompt_hint), style = body(Theme.DIM, 12f), maxLines = 1, softWrap = false,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).reportsNoMinimumWidth(),
+        )
     }
 }
+
+/**
+ * Measures its content as usual but reports a minimum intrinsic width of zero. A single-line text reports its whole line as its
+ * minimum, which makes a row that wraps by minimum width (FlowRow) break before the text has been asked to shrink.
+ */
+private fun Modifier.reportsNoMinimumWidth(): Modifier = this.then(object : LayoutModifier {
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val placeable = measurable.measure(constraints)
+        return layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int): Int = 0
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int): Int = measurable.maxIntrinsicWidth(height)
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int): Int = measurable.minIntrinsicHeight(width)
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int): Int = measurable.maxIntrinsicHeight(width)
+})
 
 @Composable
 private fun SetupRow(text: String, label: String, tag: String, onClick: () -> Unit) {

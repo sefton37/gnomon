@@ -420,4 +420,118 @@
     <!-- Spoken and shown state of the ring around the cell an icon is held over long enough: letting go now makes a folder or adds the app to one. -->
     <string name="drop_ring_description">Release to make a folder</string>
 
+    <!-- ===== Chat and memory (Spec 655, P3a). Everything here runs on the phone. No string may say or imply that a message left the phone. ===== -->
+
+    <!-- Answer to "what time is it". %1$s is the local time as the phone formats it, quoted from the phone's clock. -->
+    <string name="tool_time">It is %1$s.</string>
+
+    <!-- Answer to "what is the date". %1$s is today's date in the language's own order, quoted from the phone's calendar day. -->
+    <string name="tool_date">Today is %1$s.</string>
+
+    <!-- Answer to "what is held back". %1$d is the same number the home screen shows. They are only held back from the home list; they stay in the notification shade. -->
+    <plurals name="tool_held_back">
+        <item quantity="one">%1$d notification is held back from your list.</item>
+        <item quantity="other">%1$d notifications are held back from your list.</item>
+    </plurals>
+
+    <!-- Answer to "what is held back" when Gnomon cannot see notifications. Must say it cannot see them, and give no number. -->
+    <string name="tool_held_back_no_access">I can\'t see your notifications yet, so I can\'t say what is held back.</string>
+
+    <!-- Answer to any calendar question: Gnomon has no calendar access and must not guess. -->
+    <string name="tool_calendar_cannot_see">I can\'t see your calendar.</string>
+
+    <!-- Shown in place of an answer when the chat model has not been put on the phone yet. -->
+    <string name="model_missing">The chat model is not on this phone yet.</string>
+
+    <!-- Shown while the chat model is being copied into the app. %1$d is the percent done, 0 to 99. -->
+    <string name="model_preparing">Getting the chat model ready: %1$d%%</string>
+
+    <!-- Shown when the phone has too little free storage for the chat model. %1$d is how many megabytes are needed. -->
+    <string name="model_low_storage">Not enough storage for the chat model. Free up about %1$d MB, then open chat again.</string>
+
+    <!-- Shown when the chat model is ready. -->
+    <string name="model_ready">The chat model is ready.</string>
+
+    <!-- Shown when the chat model could not start. Must not say anything was sent anywhere. -->
+    <string name="model_failed">The chat model could not start on this phone.</string>
+
+    <!-- Shown when the model returned no usable text for a message. -->
+    <string name="chat_empty_answer">I don\'t have an answer for that.</string>
+
+    <!-- Title of the chat screen, drawn in the pixel font. -->
+    <string name="chat_title">Chat</string>
+
+    <!-- The button on the home screen that opens chat. -->
+    <string name="button_chat">Chat</string>
+    <string name="chat_open_description">Open chat with Gnomon</string>
+
+    <!-- Reminder under the chat title. Must be true: chat runs on the phone and the messages are kept on the phone, encrypted. -->
+    <string name="chat_local_note">Chat runs on this phone. What you say is kept here, encrypted.</string>
+
+    <!-- Hint inside the empty message box. -->
+    <string name="chat_hint">Say something</string>
+    <string name="chat_input_description">Message to Gnomon</string>
+
+    <string name="button_send">Send</string>
+    <string name="send_description">Send this message to Gnomon</string>
+    <string name="button_stop">Stop</string>
+    <string name="stop_description">Stop the answer</string>
+
+    <!-- Every chat screen ends with a visible way out. -->
+    <string name="button_done">Done</string>
+
+    <!-- Shown while the model is writing an answer. -->
+    <string name="chat_thinking">Thinking</string>
+
+    <!-- Labels in the message list: who said it. -->
+    <string name="chat_you">You</string>
+    <string name="chat_gnomon">Gnomon</string>
+
+    <!-- A source under an answer: the day a remembered message was said (%1$s) and the title of that chat (%2$s). -->
+    <string name="chat_source">From %1$s, in \"%2$s\"</string>
+
+    <!-- Button under a message that adds it to what Gnomon knows. -->
+    <string name="button_remember">Remember</string>
+    <string name="remember_description">Remember this: %1$s</string>
+    <string name="chat_remembered">Remembered. You can see it in What Gnomon knows.</string>
+    <string name="chat_profile_full">Gnomon already holds the most facts it keeps. Forget one to add another.</string>
+
+    <!-- Opens the screen that lists everything Gnomon knows. -->
+    <string name="button_knows">What Gnomon knows</string>
+    <string name="knows_title">What Gnomon knows</string>
+    <string name="knows_intro">Everything here is kept on this phone. Edit it, or forget any of it.</string>
+    <string name="knows_empty">Nothing here yet. Tap Remember under a message, or add a fact yourself.</string>
+    <string name="knows_facts_heading">Facts</string>
+    <plurals name="knows_fact_count">
+        <item quantity="one">%1$d of %2$d facts</item>
+        <item quantity="other">%1$d of %2$d facts</item>
+    </plurals>
+    <string name="knows_chats_heading">Chats</string>
+    <string name="knows_chats_empty">No saved chats.</string>
+    <string name="knows_chat_line">%1$s, %2$s</string>
+    <string name="source_typed">You typed this</string>
+    <string name="source_chat">From a chat</string>
+    <string name="source_edited">You edited this</string>
+
+    <string name="button_edit">Edit</string>
+    <string name="edit_description">Edit this fact: %1$s</string>
+    <string name="button_save">Save</string>
+    <string name="button_forget">Forget</string>
+    <string name="forget_description">Forget this: %1$s</string>
+    <string name="button_add_fact">Add a fact</string>
+    <string name="knows_add_hint">Write one short fact</string>
+    <string name="button_show_messages">Messages</string>
+    <string name="button_hide_messages">Hide messages</string>
+    <string name="button_forget_chat">Forget chat</string>
+    <string name="button_forget_everything">Forget everything</string>
+    <string name="forget_everything_confirm">This erases every chat and every fact on this phone, and the key that locks them. It cannot be undone.</string>
+    <string name="button_confirm_forget_everything">Erase everything</string>
+    <string name="knows_forgotten">Forgotten.</string>
+
+    <!-- Opens the licences screen. -->
+    <string name="button_licences">Licences</string>
+    <string name="licences_title">Licences</string>
+    <!-- Legal notices, kept in English as the licences require. -->
+    <string name="licences_body" translatable="false">Gnomon uses these open-source parts.\n\nSQLCipher Community Edition, by Zetetic LLC, encrypts the chat memory on this phone. Copyright (c) Zetetic LLC. All rights reserved. Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met: redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer; redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and other materials provided with the distribution; neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS AS IS AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.\n\nllama.cpp, by the ggml authors, runs the chat model on this phone. MIT License.\n\nQwen3-1.7B, by the Qwen team at Alibaba Cloud, is the chat model. Apache License 2.0.\n\nThe JNI bridge is adapted from Lithium, by Talking Rock. MIT License.</string>
+
 </resources>

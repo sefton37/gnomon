@@ -20,3 +20,7 @@ google-services.json
 service-account*.json
 secrets.properties
 id_rsa*
+
+# The chat model weights are fetched on the developer machine and never committed (docs/MODELS.md).
+modelpack/src/main/assets/
+.cxx/

@@ -4,6 +4,7 @@ kotlin      = "2.1.20"
 compose-bom = "2025.05.00"
 junit       = "4.13.2"
 robolectric = "4.12.2"
+sqlcipher   = "4.6.1"
 
 [libraries]
 compose-bom        = { group = "androidx.compose", name = "compose-bom", version.ref = "compose-bom" }
@@ -13,6 +14,9 @@ compose-activity   = { group = "androidx.activity", name = "activity-compose", v
 core-ktx           = { group = "androidx.core", name = "core-ktx", version = "1.16.0" }
 junit              = { group = "junit", name = "junit", version.ref = "junit" }
 robolectric        = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+# Encrypted chat memory (BSD-style licence, attribution shown in the app).
+sqlcipher-android  = { group = "net.zetetic", name = "sqlcipher-android", version.ref = "sqlcipher" }
+sqlite-ktx         = { group = "androidx.sqlite", name = "sqlite-ktx", version = "2.4.0" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
