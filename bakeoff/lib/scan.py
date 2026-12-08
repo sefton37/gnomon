@@ -53,38 +53,60 @@ def tree_counts(root):
 def history_counts(root):
     p = subprocess.run(["git", "-C", root, "log", "--all", "-p", "--format=", "--", ".", ":!LICENSE"], capture_output=True)
     lines = p.stdout.decode("utf-8", "ignore").splitlines()
+    # Spec 676-A: the one git-generated line that carries a bare hash, a submodule pin (a public upstream commit), is not a secret.
+    # Only a whole line of exactly that shape is dropped; a 40-hex run in any other form, or a 64-hex run, still counts.
+    gitlink = re.compile(r"^[+-]?Subproject commit [0-9a-f]{40}$")
     leak = sum(1 for ln in lines if LEAK.search(ln) or EMAIL.search(ln))
-    secret = sum(1 for ln in lines if SECRET.search(ln) or SECRET_KW.search(ln))
+    secret = sum(1 for ln in lines if not gitlink.match(ln) and (SECRET.search(ln) or SECRET_KW.search(ln)))
     return leak, secret
 
 
-def control():
-    """A throwaway repo with one planted leak word, one long hex run and one database reference: all must be flagged."""
-    d = tempfile.mkdtemp(prefix="scan-ctl-")
-    run = lambda *a: subprocess.run(["git", "-C", d, *a], capture_output=True, check=True)  # noqa: E731
-    run("init", "-q")
-    run("config", "user.email", "ctl" + chr(64) + "invalid.test")
-    run("config", "user.name", "ctl")
-    open(os.path.join(d, "planted.txt"), "w").write("host is " + "cor" + "ellia" + " and key " + "a1b2c3d4" * 4 + " and file " + "state" + ".db\n")
-    run("add", "planted.txt")
-    # plumbing, not `git commit`: a throwaway repo with no hooks to run
-    tree = run("write-tree").stdout.decode().strip()
-    commit = run("commit-tree", "-m", "plant", tree).stdout.decode().strip()
-    run("update-ref", "HEAD", commit)
+def control(report=None):
+    """A throwaway repo with one planted leak word, one long hex run and one database reference: all must be flagged.
+    Three more throwaway repos pin the gitlink rule of history_counts; their outcomes are written into `report` when one is given."""
+    def repo(text):
+        d = tempfile.mkdtemp(prefix="scan-ctl-")
+        run = lambda *a: subprocess.run(["git", "-C", d, *a], capture_output=True, check=True)  # noqa: E731
+        run("init", "-q")
+        run("config", "user.email", "ctl" + chr(64) + "invalid.test")
+        run("config", "user.name", "ctl")
+        open(os.path.join(d, "planted.txt"), "w").write(text)
+        run("add", "planted.txt")
+        # plumbing, not `git commit`: a throwaway repo with no hooks to run
+        tree = run("write-tree").stdout.decode().strip()
+        commit = run("commit-tree", "-m", "plant", tree).stdout.decode().strip()
+        run("update-ref", "HEAD", commit)
+        return d
+
+    h40 = "a1b2c3d4" * 5
+    cases = {"gitlink_40_dropped": ("Subproject commit " + h40 + "\n", False), "other_form_40_counted": ("Subproject commit " + h40 + " extra\n", True),
+             "gitlink_64_counted": ("Subproject commit " + h40 + "a1b2c3d4" * 3 + "\n", True)}
+    d = repo("host is " + "cor" + "ellia" + " and key " + "a1b2c3d4" * 4 + " and file " + "state" + ".db\n")
+    out = {}
     try:
         tl, ts, td = tree_counts(d)
         hl, hs = history_counts(d)
+        for name, (text, counted) in cases.items():
+            g = repo(text)
+            try:
+                out[name] = int((history_counts(g)[1] >= 1) == counted)
+            finally:
+                shutil.rmtree(g, ignore_errors=True)
     finally:
         shutil.rmtree(d, ignore_errors=True)
-    return tl >= 1 and ts >= 1 and td >= 1 and hl >= 1 and hs >= 1
+    if report is not None:
+        report.update(out)
+    return tl >= 1 and ts >= 1 and td >= 1 and hl >= 1 and hs >= 1 and all(out.values()) and len(out) == len(cases)
 
 
 def main():
     tl, ts, td = tree_counts(REPO)
     hl, hs = history_counts(REPO)
-    ctl = control()
+    rep = {}
+    ctl = control(rep)
     ok = (tl, ts, hl, hs, td) == (0, 0, 0, 0, 0) and ctl
     print("SCAN leak_tree=%d leak_history=%d secret_tree=%d secret_history=%d statedb_refs=%d control=%d" % (tl, hl, ts, hs, td, int(ctl)))
+    print("SCAN-CTL gitlink_40_dropped=%d other_form_40_counted=%d gitlink_64_counted=%d" % (rep.get("gitlink_40_dropped", 0), rep.get("other_form_40_counted", 0), rep.get("gitlink_64_counted", 0)))
     return 0 if ok else 1
 
 
