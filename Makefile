@@ -330,3 +330,25 @@ shots-check-chat:
 # First-token time and decode speed at the full budget on the phone named by ANDROID_SERIAL. An emulator is refused.
 bench-phone:
 	@$(PYTHON) e2e/run_chat_e2e.py bench
+
+# ---- Diagnostics (spec 657) ----------------------------------------------------------------------------------------
+
+.PHONY: fuzz-diag diag-mutants e2e-diag e2e-diag-selftest
+
+# The planted-content fuzz for the trace redactor. Gradle's clean task clears the old results so the run cannot be skipped
+# as up to date; the two lines the tests print (the redactor and the naive control) are read back from the results.
+fuzz-diag:
+	@$(GRADLE) -q cleanTestDebugUnitTest testDebugUnitTest --tests 'ai.talkingrock.gnomon.DiagRedactFuzzTest' > /dev/null
+	@sed -n 's/.*\(FUZZ_\(REDACT\|CONTROL\) [a-z_]*=.*\)$$/\1/p' app/build/test-results/testDebugUnitTest/TEST-ai.talkingrock.gnomon.DiagRedactFuzzTest.xml | sort -u
+
+# Six deliberate breakages of the diagnostics code in scratch copies; the Diag unit tests must fail for every one.
+diag-mutants:
+	@$(PYTHON) tools/diag_mutants.py
+
+# Emulator end to end for diagnostics: a forced crash carrying a notification canary and a memory canary, then the health
+# screen, the report, the share sheet and the files on the phone.
+e2e-diag: build-debug
+	@$(PYTHON) e2e/run_diag.py run
+
+e2e-diag-selftest:
+	@$(PYTHON) e2e/run_diag.py selftest

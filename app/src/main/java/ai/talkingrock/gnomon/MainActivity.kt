@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.app.NotificationManagerCompat
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
+import ai.talkingrock.gnomon.chat.ModelState
 import ai.talkingrock.gnomon.memory.MemoryStore
 import ai.talkingrock.gnomon.ui.ChatController
 import ai.talkingrock.gnomon.ui.ChatScreen
@@ -56,6 +57,8 @@ class MainActivity : ComponentActivity() {
     private var chatOpen by mutableStateOf(false)
     private var knowsOpen by mutableStateOf(false)
     private var licencesOpen by mutableStateOf(false)
+    private var healthOpen by mutableStateOf(false)
+    private var lastHomeHeld: Boolean? = null
     private lateinit var chatController: ChatController
     private lateinit var eraStore: EraStore
     private lateinit var placeStore: PlaceStore
@@ -135,6 +138,11 @@ class MainActivity : ComponentActivity() {
         SkyPlace.current = Places.resolve(java.util.TimeZone.getDefault().id, placeStore.load(), zones)
     }
 
+    /** Tells diagnostics which era and sky phase are on screen, so a crash record can name them. */
+    private fun noteScene(now: LocalDateTime) {
+        Diag.setScene(Eras.all.indexOf(Theme.current), skyPhase(now.hour * 60 + now.minute).ordinal)
+    }
+
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -149,6 +157,12 @@ class MainActivity : ComponentActivity() {
         // The learner's encrypted file is opened here as well as in the listener, whichever starts first.
         NotificationHub.attach(applicationContext)
         Theme.current = eraStore.load()
+        noteScene(LocalDateTime.now())
+        // The health screen's model line: flags and one number from the chat controller, read when the screen opens.
+        ModelHealthHook.provider = {
+            val state = chatController.state
+            ModelHealth(installed = state !is ModelState.Missing, loaded = state.canAnswer, tokensPerSecondTenths = 0)
+        }
         // Dark bar style means light icons: the sky behind the bars is dark plum or deep blue.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
@@ -162,6 +176,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(refresh) {
                 while (true) {
                     now = LocalDateTime.now()
+                    noteScene(now)
                     is24Hour = clockIs24Hour()
                     delay(15_000)
                 }
@@ -186,6 +201,7 @@ class MainActivity : ComponentActivity() {
             // A home app is the bottom of the stack and should never close on Back. Back only closes the drawer.
             BackHandler(enabled = true) {
                 if (licencesOpen) licencesOpen = false
+                else if (healthOpen) healthOpen = false
                 else if (knowsOpen) knowsOpen = false
                 else if (chatOpen) chatOpen = false
                 else if (learnedOpen) learnedOpen = false
@@ -239,6 +255,11 @@ class MainActivity : ComponentActivity() {
                         DrawerScreen(
                             apps = apps, ownPackage = packageName, onLaunch = ::launch, onOpenEra = { eraOpen = true },
                             onOpenLearned = { learnedOpen = true }, onClose = { drawerOpen = false },
+                            onOpenHealth = {
+                                // Logged before the screen reads the events, so the list it shows holds this opening.
+                                Diag.record(Ev.HEALTH_OPENED)
+                                healthOpen = true
+                            },
                             pinnedKeys = layout.keys.toSet(), pinnedFull = layout.isFull,
                             onPin = { applyLayout(layout.pin(it.componentKey())) },
                             onUnpin = { applyLayout(layout.unpin(it.componentKey())) },
@@ -252,6 +273,9 @@ class MainActivity : ComponentActivity() {
                         onPick = { era ->
                             Theme.current = era
                             eraStore.save(era)
+                            val eraIndex = Eras.all.indexOf(era).toLong()
+                            Diag.record(Ev.ERA_CHANGED, eraIndex)
+                            noteScene(now)
                         },
                         onClose = { eraOpen = false },
                         onOpenPlace = { placeOpen = true },
@@ -297,6 +321,9 @@ class MainActivity : ComponentActivity() {
                 if (licencesOpen) {
                     LicencesScreen(onClose = { licencesOpen = false })
                 }
+                if (healthOpen) {
+                    HealthScreen(accessEnabled = listenerEnabled(), homeHeld = homeHeld(), onClose = { healthOpen = false })
+                }
             }
         }
     }
@@ -316,6 +343,13 @@ class MainActivity : ComponentActivity() {
         // A changed time zone is picked up on return, with no receiver.
         loadPlace()
         refresh++
+        // The home app role is logged as a change only: the first look and every later flip, as a 1 or a 0.
+        val heldNow = homeHeld()
+        if (heldNow != lastHomeHeld) {
+            lastHomeHeld = heldNow
+            val heldCode = if (heldNow) 1L else 0L
+            Diag.record(Ev.HOME_ROLE_CHANGED, heldCode)
+        }
         if (listenerEnabled()) {
             // After install or a force stop the system may not have bound the listener yet; ask it to.
             NotificationListenerService.requestRebind(ComponentName(this, GnomonListenerService::class.java))
@@ -333,6 +367,7 @@ class MainActivity : ComponentActivity() {
             chatOpen = false
             knowsOpen = false
             licencesOpen = false
+            healthOpen = false
             homeRequests++
         }
     }

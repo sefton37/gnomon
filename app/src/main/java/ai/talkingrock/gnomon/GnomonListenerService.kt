@@ -21,6 +21,7 @@ class GnomonListenerService : NotificationListenerService() {
 
     override fun onListenerConnected() {
         NotificationHub.onListenerConnected()
+        Diag.record(Ev.LISTENER_BOUND)
         publish()
     }
 
@@ -32,7 +33,10 @@ class GnomonListenerService : NotificationListenerService() {
         publish()
     }
 
-    override fun onListenerDisconnected() = NotificationHub.onListenerDisconnected()
+    override fun onListenerDisconnected() {
+        NotificationHub.onListenerDisconnected()
+        Diag.record(Ev.LISTENER_UNBOUND)
+    }
 
     private fun publish() {
         val active = try {

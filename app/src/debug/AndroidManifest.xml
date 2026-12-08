@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Debug builds only (this file is not in the release source set). The forced-crash receiver is exported here
+         because adb is another user id; the release manifest has no such component. -->
+    <application>
+        <receiver
+            android:name="ai.talkingrock.gnomon.debug.CrashNowReceiver"
+            android:exported="true" />
+    </application>
+</manifest>

@@ -534,4 +534,60 @@
     <!-- Legal notices, kept in English as the licences require. -->
     <string name="licences_body" translatable="false">Gnomon uses these open-source parts.\n\nSQLCipher Community Edition, by Zetetic LLC, encrypts the chat memory on this phone. Copyright (c) Zetetic LLC. All rights reserved. Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met: redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer; redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and other materials provided with the distribution; neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS AS IS AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.\n\nllama.cpp, by the ggml authors, runs the chat model on this phone. MIT License.\n\nQwen3-1.7B, by the Qwen team at Alibaba Cloud, is the chat model. Apache License 2.0.\n\nThe JNI bridge is adapted from Lithium, by Talking Rock. MIT License.</string>
 
+    <!-- Gnomon health and Report a problem (spec 657). Diagnostics stay on the phone: Gnomon sends nothing. None of this
+         copy may say or imply that Gnomon itself sent, received or passed on anything: only the app the person picks sends. -->
+
+    <!-- Button on the app drawer that opens the Gnomon health screen. Short, pixel font. -->
+    <string name="button_health">Health</string>
+    <!-- Spoken description of the Health button on the app drawer. -->
+    <string name="health_description">Gnomon health and problem report</string>
+    <!-- Title of the health screen. Drawn in the pixel font. -->
+    <string name="health_title">Gnomon health</string>
+    <!-- One line on the health screen: notification access is off in the phone settings. -->
+    <string name="health_listener_off">Notification access: off in settings</string>
+    <!-- One line on the health screen: access is on and the system has the listener bound, so Gnomon can see notifications. -->
+    <string name="health_listener_bound">Notification access: on, and the system has the listener bound</string>
+    <!-- One line on the health screen: access is on in settings but the system has not bound the listener yet. -->
+    <string name="health_listener_unbound">Notification access: on in settings, but the listener is not bound by the system yet</string>
+    <!-- One line on the health screen: Gnomon holds the home app role. -->
+    <string name="health_home_held">Home app role: held</string>
+    <!-- One line on the health screen: Gnomon does not hold the home app role. -->
+    <string name="health_home_not_held">Home app role: not held</string>
+    <!-- One line on the health screen: the chat model file is not on the phone. -->
+    <string name="health_model_none">Chat model: not installed</string>
+    <!-- One line on the health screen: the chat model file is on the phone but not in memory. -->
+    <string name="health_model_installed">Chat model: installed, not loaded</string>
+    <!-- One line on the health screen: the chat model is loaded and no speed is known yet. -->
+    <string name="health_model_loaded">Chat model: loaded</string>
+    <!-- One line on the health screen: the chat model is loaded. %1$d is the whole part and %2$d the tenth of the speed in tokens a second. -->
+    <string name="health_model_speed">Chat model: loaded, %1$d.%2$d tokens a second</string>
+    <!-- One line on the health screen: how much space Gnomon uses, in kilobytes. %1$d chats and settings files, %2$d databases, %3$d cache, %4$d diagnostics. -->
+    <string name="health_storage">Storage: files %1$d KB, databases %2$d KB, cache %3$d KB, diagnostics %4$d KB</string>
+    <!-- One line on the health screen when no crash is on record. -->
+    <string name="health_no_crash">No crash recorded.</string>
+    <!-- One line on the health screen after a crash. %1$s is the time as a UTC timestamp, %2$s the technical name of the error, %3$s the first place it happened. Technical names stay as they are. -->
+    <string name="health_last_crash">Last crash at %1$s: %2$s, first at %3$s</string>
+    <!-- One line on the health screen for a phone older than Android 11. -->
+    <string name="health_exit_needs_11">System exit history needs Android 11 or newer; Gnomon\'s own crash record still works.</string>
+    <!-- Heading above the list of recent events on the health screen. -->
+    <string name="health_events_title">Recent events</string>
+    <!-- Shown when the event list is empty. -->
+    <string name="health_events_empty">No events recorded yet.</string>
+    <!-- Button on the health screen that opens the full report. Short, pixel font. -->
+    <string name="button_report">Report a problem</string>
+    <!-- Title of the report screen. Drawn in the pixel font. -->
+    <string name="report_title">Report a problem</string>
+    <!-- Sentence above the report text. -->
+    <string name="report_intro">This is the whole report, as plain text. Read it before you send it anywhere.</string>
+    <!-- Button that hands the report text to an app the person picks. Short, pixel font. -->
+    <string name="button_share">Share</string>
+    <!-- Button that opens a prefilled issue page in the browser. Short, pixel font. -->
+    <string name="button_github">GitHub</string>
+    <!-- Beside the Share button. Must say that Gnomon sends nothing and the chosen app does. -->
+    <string name="report_share_line">Gnomon sends nothing; the app you choose sends this.</string>
+    <!-- Beside the GitHub button. Must say that the link holds a shorter copy and that nothing is submitted until the person presses the button on GitHub. -->
+    <string name="report_github_line">Your browser opens github.com with a shorter copy of this report in the link. Nothing is submitted until you press Submit there.</string>
+    <!-- Title of the system chooser that lists the apps the report can be sent with. -->
+    <string name="report_share_chooser">Send the report with</string>
+
 </resources>

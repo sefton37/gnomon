@@ -170,6 +170,16 @@ Out of scope for P1: any model, connect-a-brain, the assistant role, a Play list
 - **Data safety.** Gnomon collects and shares nothing; the learned file stays on the phone. The release manifest declares no permissions at all, and the build checks that.
 - **Signing.** Release signing is left to Play App Signing; no key is in this repository.
 
+## Diagnostics
+
+Spec 657. When Gnomon misbehaves the owner can see what happened inside the app and send it to a place they pick, while Gnomon itself sends nothing and holds no INTERNET permission.
+
+- **Event log.** A fixed enum of event codes with up to two numbers each, never a string, so notification, chat and memory text cannot reach it by construction. It is a ring of at most 300 events and 24 KB, expiring after seven days, in the app's no-backup folder. The one write path takes an event and two numbers; a build check pins its shape, and no chat, memory, model or UI code may refer to diagnostics.
+- **Crash record.** An uncaught-exception handler, installed in the application object so a crash at boot is caught, writes one small record: versions, device model, era, sky phase and a trace of class names and frames with every message removed (a whitelist projection, never a filtered copy, fuzzed with planted text). It then hands the crash to the system's own handler. On Android 11 and newer the system's exit history is read for the reason numbers only.
+- **Gnomon health.** A screen opened from the drawer in the Field Terminal look: listener bound, home role held, the chat model line (a hook the activity fills with numbers and flags), storage sizes, the last crash and the recent events in words.
+- **Report a problem.** The full report as plain text first, then Share (a plain-text share sheet, so the person picks the app) or GitHub (the browser opens a prefilled new-issue link holding a shorter copy). Gnomon sends nothing; the app you choose sends this. No file, no FileProvider and no new exported component.
+- **Release builds.** The forced-crash receiver the end to end run uses lives in the debug source set only and is absent from the release APK. See `release-process.md` for the checks before an upload.
+
 ## Setup and leaving
 
 Setup: open Gnomon, tap SET HOME and accept the stock Home app prompt, then tap ALLOW and turn on Notification access.

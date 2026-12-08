@@ -18,3 +18,5 @@ PinnedPage.kt|drop_target_ring
 PinnedPage.kt|folder_cell
 PinnedPage.kt|pinned_cell
 PinnedPage.kt|folder_add_row
+# The media type of the share intent (spec 657): a machine value that tells the system the report is plain text.
+HealthScreen.kt|text/plain

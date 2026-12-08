@@ -57,6 +57,7 @@ fun DrawerScreen(
     onOpenEra: () -> Unit,
     onOpenLearned: () -> Unit,
     onClose: () -> Unit,
+    onOpenHealth: () -> Unit = {},
     pinnedKeys: Set<String> = emptySet(),
     pinnedFull: Boolean = false,
     onPin: (AppEntry) -> Unit = {},
@@ -84,6 +85,10 @@ fun DrawerScreen(
                         description = strings.text(R.string.learned_description),
                     )
                     PixelButton(strings.text(R.string.button_era), "drawer_era_button", onOpenEra, quiet = true)
+                    PixelButton(
+                        strings.text(R.string.button_health), "drawer_health_button", onOpenHealth, quiet = true,
+                        description = strings.text(R.string.health_description),
+                    )
                     PixelButton(strings.text(R.string.button_close), "btn_close_drawer", onClose, quiet = true)
                 }
             }

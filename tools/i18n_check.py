@@ -26,7 +26,7 @@ CALLS = {"BasicText", "Text", "PixelText", "PixelButton", "Pane", "SetupRow", "S
 TAG_ARG = {"PixelButton": 1, "SetupRow": 2}
 # Files where no string literal at all may appear outside the allow-list.
 UI_FILES = {"HomeScreen.kt", "DrawerScreen.kt", "EraScreen.kt", "PixelUi.kt", "Copy.kt", "LedClock.kt", "HeldBackScreen.kt", "LearnedScreen.kt", "PinnedPage.kt",
-            "ChatScreen.kt", "KnowsScreen.kt", "LicencesScreen.kt"}
+            "ChatScreen.kt", "KnowsScreen.kt", "LicencesScreen.kt", "HealthScreen.kt"}
 
 
 def _string_end(src, i):
