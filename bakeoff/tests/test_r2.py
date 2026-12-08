@@ -1787,12 +1787,12 @@ class RevisedPlanTest(unittest.TestCase):
         self.assertEqual(g["row"], "C")
 
 
-DECL = ["bakeoff/a.py", "bakeoff/Makefile", "bakeoff/b.py"] + ["bakeoff/f%d" % i for i in range(28)]
+DECL = ["bakeoff/a.py", "bakeoff/Makefile", "bakeoff/b.py"] + ["bakeoff/f%d" % i for i in range(29)]  # 32 declared since Spec 676-A (31 in the plan plus anchor-layer.md)
 
 
 class FootprintFactsTest(unittest.TestCase):
     def facts(self, **kw):
-        a = dict(declared=DECL, present=31, commits=[["bakeoff/a.py"]], staged=["bakeoff/a.py"], tracked_changed=["bakeoff/a.py"], untracked=[], makefile_removed=0)
+        a = dict(declared=DECL, present=32,commits=[["bakeoff/a.py"]], staged=["bakeoff/a.py"], tracked_changed=["bakeoff/a.py"], untracked=[], makefile_removed=0)
         a.update(kw)
         return PR.footprint_facts(**a)
 
@@ -2448,6 +2448,228 @@ class A2RegradeTest(unittest.TestCase):
             OP._judge_rows([{"id": "a", "ctx": "c", "question": "q", "answer": "x"}], os.path.join(tempfile.mkdtemp(prefix="r2regrade-"), "o.jsonl"), "a2", False)
 
 
+def _scratch_repo_with(text):
+    """A throwaway repo whose one commit adds a file holding `text`; returns its path. Plumbing, not `git commit`: no hooks to run."""
+    import subprocess
+    d = tempfile.mkdtemp(prefix="r2scan-", dir=_TMP)
+    run = lambda *a: subprocess.run(["git", "-C", d, *a], capture_output=True, check=True)  # noqa: E731
+    run("init", "-q")
+    open(os.path.join(d, "f.txt"), "w").write(text)
+    run("add", "f.txt")
+    tree = run("write-tree").stdout.decode().strip()
+    commit = subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t" + chr(64) + "invalid.test", "commit-tree", "-m", "m", tree], capture_output=True, check=True).stdout.decode().strip()
+    run("update-ref", "HEAD", commit)
+    return d
+
+
+class ScanGitlinkTest(unittest.TestCase):
+    """Spec 676-A item 5: history_counts drops only whole `Subproject commit <40 hex>` lines; every other hex run still counts."""
+    H40 = "0123456789abcdef" * 2 + "01234567"
+
+    def secrets(self, text):
+        from lib import scan
+        return scan.history_counts(_scratch_repo_with(text))[1]
+
+    def gitlinkLineIsNotASecret(self):
+        self.assertEqual(self.secrets("Subproject commit " + self.H40 + "\n"), 0)
+
+    def bareFortyHexStillCounts(self):
+        self.assertEqual(self.secrets(self.H40 + "\n"), 1)
+
+    def gitlinkWithTrailingTextStillCounts(self):
+        self.assertEqual(self.secrets("Subproject commit " + self.H40 + " extra\n"), 1)
+
+    def gitlinkWithLeadingTextStillCounts(self):
+        self.assertEqual(self.secrets("see Subproject commit " + self.H40 + "\n"), 1)
+
+    def sixtyFourHexGitlinkStillCounts(self):
+        self.assertEqual(self.secrets("Subproject commit " + self.H40 + "0123456789abcdef01234567\n"), 1)
+
+    def thirtyNineHexGitlinkStillCounts(self):
+        self.assertEqual(self.secrets("Subproject commit " + self.H40[:39] + "\n"), 1)
+
+    def controlReportsTheGitlinkControls(self):
+        from lib import scan
+        rep = {}
+        self.assertTrue(scan.control(rep))
+        self.assertEqual(rep, {"gitlink_40_dropped": 1, "other_form_40_counted": 1, "gitlink_64_counted": 1})
+
+    def mainPrintsScanThenCtlLine(self):
+        import contextlib
+        import io
+        from lib import scan
+        real = (scan.tree_counts, scan.history_counts, scan.control)
+        scan.tree_counts, scan.history_counts = (lambda root: (0, 0, 0)), (lambda root: (0, 0))
+        scan.control = lambda report=None: (report.update(gitlink_40_dropped=1, other_form_40_counted=1, gitlink_64_counted=1), True)[1]
+        buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf):
+                rc = scan.main()
+        finally:
+            scan.tree_counts, scan.history_counts, scan.control = real
+        self.assertEqual(rc, 0)
+        self.assertEqual(buf.getvalue().splitlines(), ["SCAN leak_tree=0 leak_history=0 secret_tree=0 secret_history=0 statedb_refs=0 control=1",
+                                                       "SCAN-CTL gitlink_40_dropped=1 other_form_40_counted=1 gitlink_64_counted=1"])
+
+
+class ScanEditConfinementTest(unittest.TestCase):
+    """DOD-1 / DOD-31: the single scan commit may change only history_counts, control and main of lib/scan.py."""
+    BASE = "import re\nX = 1\n\n\ndef history_counts(r):\n    return 0\n\n\ndef control():\n    return 1\n\n\ndef main():\n    return 2\n\n\ndef other():\n    return 3\n"
+
+    def confined(self, new):
+        return PR.scan_edit_confined(self.BASE, new)
+
+    def editsInTheThreeFunctionsPass(self):
+        new = self.BASE.replace("return 0", "return 5").replace("return 1", "return 6").replace("return 2", "return 7")
+        self.assertTrue(self.confined(new))
+
+    def editToAnotherFunctionFails(self):
+        self.assertFalse(self.confined(self.BASE.replace("return 3", "return 4")))
+
+    def moduleLevelConstantEditFails(self):
+        self.assertFalse(self.confined(self.BASE.replace("X = 1", "X = 2")))
+
+    def newModuleLevelNameFails(self):
+        self.assertFalse(self.confined(self.BASE + "\n\nNEW = 1\n"))
+
+    def newFunctionFails(self):
+        self.assertFalse(self.confined(self.BASE + "\n\ndef helper():\n    return 9\n"))
+
+    def removedFunctionFails(self):
+        self.assertFalse(self.confined(self.BASE.replace("\n\ndef other():\n    return 3\n", "")))
+
+    def unparseableSourceFails(self):
+        self.assertFalse(self.confined("def (:\n"))
+
+
+class ScanCommitStateTest(unittest.TestCase):
+    def noCommitMeansNotMadeYet(self):
+        self.assertEqual(PR.scan_commit_state([]), ("none", None))
+
+    def oneCommitWithTheMessageIsTheReference(self):
+        self.assertEqual(PR.scan_commit_state([("abc123", "Spec 676-A: scan gitlink pins are not secrets")]), ("one", "abc123"))
+
+    def oneCommitWithWrongSubjectIsBad(self):
+        self.assertEqual(PR.scan_commit_state([("abc123", "tweak scan")])[0], "bad")
+
+    def twoCommitsAreBad(self):
+        two = [("a1", "Spec 676-A: scan one"), ("b2", "Spec 676-A: scan two")]
+        self.assertEqual(PR.scan_commit_state(two)[0], "bad")
+
+
+class StartGateRefsTest(unittest.TestCase):
+    def theDefaultPinIsThe655Commit(self):
+        self.assertEqual(PR.DEFAULT_BASE, "08335f1")
+
+    def the660ComparisonIsTheFixedCommit(self):
+        self.assertEqual(PR.LEGACY_660, "9e358dc")
+
+    def theBaseEnvOverridesTheDefault(self):
+        real = os.environ.get("DOD_BASE_1151")
+        os.environ["DOD_BASE_1151"] = "abc1234"
+        try:
+            self.assertEqual(PR.base_ref(), "abc1234")
+        finally:
+            if real is None:
+                del os.environ["DOD_BASE_1151"]
+            else:
+                os.environ["DOD_BASE_1151"] = real
+
+
+class DeclaredFootprintTest(unittest.TestCase):
+    def planStaysAtThirtyOneAndOnePathIsAdded(self):
+        self.assertEqual(len(PR.plan()["footprint"]), 31)
+        self.assertEqual(PR.EXTRA_FOOTPRINT, ["bakeoff/scorecards/en/anchor-layer.md"])
+        d = PR.declared_footprint()
+        self.assertEqual(len(d), 32)
+        self.assertEqual(len(set(d)), 32)
+        self.assertIn("bakeoff/scorecards/en/anchor-layer.md", d)
+
+    def scanEditIsPolicedByTheStartGateNotHere(self):
+        self.assertEqual(PR.footprint_exempt(["bakeoff/lib/scan.py", "bakeoff/lib/stats.py", "app/x.kt"]), ["bakeoff/lib/stats.py", "app/x.kt"])
+        self.assertEqual(PR.footprint_exempt(["bakeoff/lib/scan.py"]), [])
+
+    def thirtyOneDeclaredIsNoLongerOk(self):
+        facts = PR.footprint_facts(declared=PR.declared_footprint()[:31], present=31, commits=[], staged=[], tracked_changed=[], untracked=[], makefile_removed=0)
+        self.assertFalse(PR.footprint_ok(facts))
+
+    def thirtyTwoDeclaredAllPresentIsOk(self):
+        d = PR.declared_footprint()
+        facts = PR.footprint_facts(declared=d, present=32, commits=[], staged=[], tracked_changed=[], untracked=[], makefile_removed=0)
+        self.assertTrue(PR.footprint_ok(facts))
+
+
+class QuantForeignTest(unittest.TestCase):
+    """Spec 676-A item 3: snapshot-subset, no pulled tag remains, every other new tag is on the coordinator's foreign list."""
+    SNAP = ["a:1", "hf.co/x/y:Q4_K_M"]
+    PULLED = ["hf.co/p/q:Q6_K"]
+    FOREIGN = ["gemma3:12b", "qwen3-vl:8b"]
+
+    def facts(self, now, foreign=None, snap=None, pulled=None):
+        return OP.quants_facts(now, self.SNAP if snap is None else snap, self.PULLED if pulled is None else pulled, self.FOREIGN if foreign is None else foreign)
+
+    def snapshotPlusForeignIsClean(self):
+        f = self.facts(self.SNAP + self.FOREIGN)
+        self.assertEqual((f["snapshot_missing"], f["pulled_remaining"], f["unlisted_extra"]), ([], [], []))
+        self.assertTrue(f["after_equals_before"])
+
+    def snapshotTagMissingFails(self):
+        f = self.facts(["a:1"] + self.FOREIGN)
+        self.assertEqual(f["snapshot_missing"], ["hf.co/x/y:Q4_K_M"])
+        self.assertFalse(f["after_equals_before"])
+
+    def pulledTagThatRemainsFails(self):
+        f = self.facts(self.SNAP + self.FOREIGN + self.PULLED)
+        self.assertEqual(f["pulled_remaining"], self.PULLED)
+        self.assertFalse(f["after_equals_before"])
+
+    def tagOnNeitherListIsReportedAlone(self):
+        f = self.facts(self.SNAP + self.FOREIGN + ["zzz:planted"])
+        self.assertEqual(f["unlisted_extra"], ["zzz:planted"])
+        self.assertFalse(f["after_equals_before"])
+
+    def foreignEntryNotOnTheHostIsHarmless(self):
+        self.assertTrue(self.facts(self.SNAP)["after_equals_before"])
+
+    def foreignListRefusesHfCo(self):
+        self.assertEqual(OP.foreign_refused(["gemma3:12b", "hf.co/a/b:Q4_K_M"]), ["hf.co/a/b:Q4_K_M"])
+
+    def foreignListRefusesFinalistTags(self):
+        for t in (OP.q6_tag("qwen3-1.7b"), OP.q4_tag("qwen3-1.7b")):
+            self.assertEqual(OP.foreign_refused([t]), [t])
+
+    def refusedEntryGivesNoCover(self):
+        f = self.facts(self.SNAP + ["hf.co/a/b:Q4_K_M"], foreign=["hf.co/a/b:Q4_K_M"])
+        self.assertEqual(f["foreign_refused"], ["hf.co/a/b:Q4_K_M"])
+        self.assertFalse(f["after_equals_before"])
+
+    def controlPlantsATagOnNeitherList(self):
+        self.assertEqual(OP.quants_control(self.SNAP + self.FOREIGN, self.SNAP, self.PULLED, self.FOREIGN), ["hf.co/planted/extra:Q4_K_M"])
+
+    def recordedFileHoldsTheSixTags(self):
+        rec = OP.load_foreign(os.path.join(ROOT, "runs", "r2", "quant-foreign.json"))
+        self.assertEqual(rec["recorded_by"], "coordinator")
+        self.assertEqual(rec["observed"], "2026-12-08")
+        self.assertEqual(sorted(rec["tags"]), ["gemma3:12b", "gemma3:4b", "llama3.2-vision:11b", "qwen2.5vl:7b", "qwen3-vl:8b", "qwen3-vl:8b-instruct"])
+        self.assertEqual(OP.foreign_refused(rec["tags"]), [])
+
+    def missingFileIsAnEmptyList(self):
+        self.assertEqual(OP.load_foreign(os.path.join(_TMP, "nope.json"))["tags"], [])
+
+
+class PublicVerifyScanRuleTest(unittest.TestCase):
+    def body(self):
+        src = open(os.path.join(ROOT, "lib", "ptr_ops.py")).read()
+        return src[src.index("def public_verify"):src.index("# ---- GBNF on the shipping runtime")]
+
+    def reusesTheScanHistoryRule(self):
+        self.assertIn("scan.history_counts(scan.REPO)", self.body())
+        self.assertNotIn("Subproject", self.body())
+
+    def usesTheScanControl(self):
+        self.assertIn("scan.control(", self.body())
+
+
 def main(argv):
     mod = sys.modules[__name__]
     if argv and argv[0] == "--names":
@@ -2481,7 +2703,7 @@ def main(argv):
     return 0 if res.wasSuccessful() else 1
 
 
-HELPERS = {"setUp", "tearDown", "mk", "build", "facts", "mkitems"}
+HELPERS = {"setUp", "tearDown", "mk", "build", "facts", "mkitems", "secrets", "confined", "body"}
 
 
 def all_names():

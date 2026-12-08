@@ -18,7 +18,14 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(HERE)
 PLAN = os.path.join(HERE, "plan-r2.json")
 RUN_DIR = os.path.join(HERE, "runs", "r2")
-DEFAULT_BASE = "9e358dc"
+DEFAULT_BASE = "08335f1"  # Spec 676-A: the 655 commit; DOD_BASE_1151 overrides
+LEGACY_660 = "9e358dc"  # the fixed Spec 660 commit: the 660 files are compared with it, never with the moving pin
+SCAN_SUBJECT = "Spec 676-A: scan"  # the one commit allowed to touch lib/scan.py after LEGACY_660
+SCAN_PATH = "bakeoff/lib/scan.py"
+SCAN_ALLOWED = ("history_counts", "control", "main")
+# plan-r2.json is pre-registered and is not edited, so the path Spec 676-A adds to the declared list lives here (the Spec 660 round-1 anchor-layer rating).
+EXTRA_FOOTPRINT = ["bakeoff/scorecards/en/anchor-layer.md"]
+FOOTPRINT_COUNT = 32
 
 
 def git(*a, check=False):
@@ -46,6 +53,33 @@ def plan():
 
 # ---- start gate and footprint ------------------------------------------------------------------------------------------
 
+def scan_commit_state(rows):
+    """`rows` is (hash, subject) for every commit after LEGACY_660 that touches lib/scan.py. Returns ('none', None) before the Spec 676-A scan edit is committed,
+    ('one', hash) for exactly one commit whose subject starts with SCAN_SUBJECT, and ('bad', None) for anything else."""
+    if not rows:
+        return "none", None
+    if len(rows) == 1 and rows[0][1].startswith(SCAN_SUBJECT):
+        return "one", rows[0][0]
+    return "bad", None
+
+
+def scan_edit_confined(old_src, new_src):
+    """True when the two versions of lib/scan.py differ only inside SCAN_ALLOWED: every other top-level statement and function is the same tree, and none is added or removed."""
+    import ast
+    try:
+        old, new = ast.parse(old_src), ast.parse(new_src)
+    except SyntaxError:
+        return False
+
+    def frozen(tree):
+        return [ast.dump(n) for n in tree.body if not (isinstance(n, ast.FunctionDef) and n.name in SCAN_ALLOWED)]
+
+    def allowed(tree):
+        return sorted(n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in SCAN_ALLOWED)
+
+    return frozen(old) == frozen(new) and allowed(old) == allowed(new)
+
+
 def start_gate(base):
     ok_base = git("merge-base", "--is-ancestor", base, "HEAD").returncode == 0
     scope = 0
@@ -56,9 +90,18 @@ def start_gate(base):
                 scope += 1
     changed = 0
     if ok_base:
-        paths = [p for p in out("ls-tree", "-r", "--name-only", base, "bakeoff/lib", "bakeoff/plan.json", "bakeoff/tests/test_all.py", "bakeoff/banks").split() if p.endswith((".py", ".json", ".jsonl", ".sha256")) or "banks/" in p]
+        # Spec 676-A: the 660 files are compared with the fixed 660 commit, not with the pin (the lane's own commits are part of the pin). The one exception is lib/scan.py,
+        # which is compared with the single scan commit once it exists; before that it is compared with the 660 commit, so an uncommitted edit reads as modified.
+        rows = [(c, out("log", "-1", "--format=%s", c)) for c in out("log", "--format=%H", "%s..HEAD" % LEGACY_660, "--", SCAN_PATH).split()]
+        state, scan_ref = scan_commit_state(rows)
+        refs = {SCAN_PATH: scan_ref} if state == "one" else {}
+        if state == "bad":
+            changed += 1
+        elif state == "one" and not scan_edit_confined(git("show", "%s:%s" % (LEGACY_660, SCAN_PATH)).stdout.decode("utf-8", "ignore"), git("show", "%s:%s" % (scan_ref, SCAN_PATH)).stdout.decode("utf-8", "ignore")):
+            changed += 1
+        paths = [p for p in out("ls-tree", "-r", "--name-only", LEGACY_660, "bakeoff/lib", "bakeoff/plan.json", "bakeoff/tests/test_all.py", "bakeoff/banks").split() if p.endswith((".py", ".json", ".jsonl", ".sha256")) or "banks/" in p]
         for p in paths:
-            want = hashlib.sha256(git("show", "%s:%s" % (base, p)).stdout).hexdigest()
+            want = hashlib.sha256(git("show", "%s:%s" % (refs.get(p, LEGACY_660), p)).stdout).hexdigest()
             full = os.path.join(REPO, p)
             if not os.path.exists(full) or sha_file(full) != want:
                 changed += 1
@@ -72,27 +115,38 @@ def footprint_facts(declared, present, commits, staged, tracked_changed, untrack
     decl = set(declared)
     commits = [c for c in commits if any(f.startswith("bakeoff/") for f in c)]
     outside = set(f for c in commits for f in c if not f.startswith("bakeoff/")) | set(f for f in staged if not f.startswith("bakeoff/"))
-    changed = set(f for c in commits for f in c if f.startswith("bakeoff/")) | set(tracked_changed)
+    changed = set(footprint_exempt([f for c in commits for f in c if f.startswith("bakeoff/")])) | set(footprint_exempt(tracked_changed))
     return {"declared": len(declared), "present": present, "undeclared_changes": len(changed - decl), "outside_bakeoff": len(outside),
             "makefile_append_only": int(not makefile_removed), "stray": len(set(untracked) - decl)}
 
 
 def footprint_ok(r):
-    return r["present"] == r["declared"] == 31 and not r["undeclared_changes"] and not r["outside_bakeoff"] and r["makefile_append_only"] and not r["stray"]
+    return r["present"] == r["declared"] == FOOTPRINT_COUNT and not r["undeclared_changes"] and not r["outside_bakeoff"] and r["makefile_append_only"] and not r["stray"]
 
 
 def footprint_controls():
     """Planted lanes that each break exactly one rule; every one must fail footprint_ok."""
-    decl = ["bakeoff/a.py"] + ["bakeoff/f%d" % i for i in range(30)]
-    ok = dict(declared=decl, present=31, commits=[["bakeoff/a.py"]], staged=["bakeoff/a.py"], tracked_changed=["bakeoff/a.py"], untracked=[], makefile_removed=0)
+    decl = ["bakeoff/a.py"] + ["bakeoff/f%d" % i for i in range(FOOTPRINT_COUNT - 1)]
+    ok = dict(declared=decl, present=FOOTPRINT_COUNT,commits=[["bakeoff/a.py"]], staged=["bakeoff/a.py"], tracked_changed=["bakeoff/a.py"], untracked=[], makefile_removed=0)
     assert footprint_ok(footprint_facts(**ok))
     bad = {"mixed_commit": dict(ok, commits=[["bakeoff/a.py", "app/src/Main.kt"]]), "undeclared": dict(ok, tracked_changed=["bakeoff/a.py", "bakeoff/lib/lifegen.py"]),
            "stray": dict(ok, untracked=["bakeoff/scratch.txt"]), "makefile_removal": dict(ok, makefile_removed=1)}
     return {k: int(not footprint_ok(footprint_facts(**v))) for k, v in bad.items()}
 
 
+def declared_footprint():
+    """The plan's 31 paths plus the one Spec 676-A adds (the plan itself is pre-registered and stays as committed)."""
+    return plan()["footprint"] + [p for p in EXTRA_FOOTPRINT if p not in plan()["footprint"]]
+
+
+def footprint_exempt(paths):
+    """lib/scan.py is the one 660 file Spec 676-A lets one commit change. The start gate holds it to exactly that commit and to the three allowed functions, so the
+    footprint check does not count it as undeclared."""
+    return [p for p in paths if p != SCAN_PATH]
+
+
 def footprint():
-    declared = plan()["footprint"]
+    declared = declared_footprint()
     present = sum(1 for p in declared if os.path.exists(os.path.join(REPO, p)))
     base = base_ref()
     commits = []

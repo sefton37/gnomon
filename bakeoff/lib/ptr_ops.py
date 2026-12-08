@@ -326,6 +326,7 @@ def pilot_verify():
 SNAP = os.path.join(RUN_DIR, "quant-snapshot.json")
 PULLS = os.path.join(RUN_DIR, "quant-pulls.json")
 DELETES = os.path.join(RUN_DIR, "quant-deletes.json")
+FOREIGN = os.path.join(RUN_DIR, "quant-foreign.json")  # models other people added to the GPU host; recorded by the coordinator (Spec 676-A)
 
 
 def finalists():
@@ -407,9 +408,42 @@ def _delete_tag(client, tag):
     ul.request.urlopen(req, timeout=60).read()
 
 
-def extra_tags(now, snapshot, ours):
-    """Tags present now that were not in the snapshot and that this spec did not pull."""
-    return sorted(set(now) - set(snapshot) - set(ours))
+def extra_tags(now, snapshot, ours, foreign=()):
+    """Tags present now that were not in the snapshot, that this spec did not pull and that are not on the coordinator's foreign list."""
+    return sorted(set(now) - set(snapshot) - set(ours) - set(foreign))
+
+
+def foreign_refused(tags):
+    """Entries a foreign list may not carry: anything under hf.co/ and any tag this spec pulls or snapshots as a finalist (Spec 676-A)."""
+    finalist_tags = {t for s in finalists() for t in (q4_tag(s), q6_tag(s))}
+    return [t for t in tags if t.startswith("hf.co/") or t in finalist_tags]
+
+
+def load_foreign(path=None):
+    """The foreign-model list the coordinator records in runs/r2/quant-foreign.json (who, observation date, tags). A missing file is an empty list."""
+    path = path or FOREIGN
+    if not os.path.exists(path):
+        return {"recorded_by": None, "observed": None, "tags": []}
+    rec = json.load(open(path))
+    return {"recorded_by": rec.get("recorded_by"), "observed": rec.get("observed"), "tags": list(rec.get("tags", []))}
+
+
+def quants_facts(now, snapshot, pulled, foreign):
+    """Spec 676-A: after_equals_before holds when every snapshot tag is still present, no tag this spec pulled remains, no foreign-list entry is refused, and every other
+    tag not in the snapshot is on the foreign list. Equality with the snapshot cannot hold while other people add models to the host."""
+    missing = sorted(set(snapshot) - set(now))
+    remaining = sorted(set(pulled) & set(now))
+    refused = foreign_refused(foreign)
+    covered = [t for t in foreign if t not in refused]
+    extra = extra_tags(now, snapshot, pulled, covered)
+    return {"snapshot_missing": missing, "pulled_remaining": remaining, "foreign_refused": refused, "unlisted_extra": extra,
+            "after_equals_before": not (missing or remaining or refused or extra)}
+
+
+def quants_control(now, snapshot, pulled, foreign):
+    """Plants one tag that is on neither list; it must be the only tag reported."""
+    planted = "hf.co/planted/extra:Q4_K_M"
+    return quants_facts(list(now) + [planted], snapshot, pulled, foreign)["unlisted_extra"]
 
 
 def quants_verify():
@@ -436,10 +470,11 @@ def quants_verify():
             match += bool(p) and p["blob_sha256"] == p["published_sha256"]
     first_pull = min([p["pulled_epoch"] for p in pulls.values()] or [1e18])
     before = bool(snap) and snap["epoch"] < first_pull
-    after_eq = bool(snap) and now == snap["tags"]
+    listed = load_foreign()["tags"]
+    after_eq = bool(snap) and quants_facts(now, snap["tags"], list(pulls), listed)["after_equals_before"]
     foreign = [t for t in dels["deleted"] if t not in pulls]
-    ctl = extra_tags(now + ["hf.co/planted/extra:Q4_K_M"], snap["tags"] if snap else [], list(pulls)) == ["hf.co/planted/extra:Q4_K_M"]
-    ok = before and q4 == 6 and q6 == 6 and match == 12 and after_eq and not foreign and ctl and not extra_tags(now, snap["tags"] if snap else [], list(pulls))
+    ctl = quants_control(now, snap["tags"] if snap else [], list(pulls), listed) == ["hf.co/planted/extra:Q4_K_M"]
+    ok = before and q4 == 6 and q6 == 6 and match == 12 and after_eq and not foreign and ctl
     print("R2-QUANTS %s before_snapshot=%d q4_ready=%d q6_ready=%d digests_match=%d after_equals_before=%d deleted=%d foreign_models_touched=%d ctl_planted_extra_caught=%d" % (
         "ok" if ok else "FAIL", int(before), q4, q6, match, int(after_eq), len(dels["deleted"]), len(foreign), int(ctl)))
     return 0 if ok else 1
