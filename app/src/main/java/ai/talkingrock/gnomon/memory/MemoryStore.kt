@@ -2,6 +2,7 @@ package ai.talkingrock.gnomon.memory
 
 import ai.talkingrock.gnomon.Segmenter
 import ai.talkingrock.gnomon.TextNorm
+import ai.talkingrock.gnomon.Vault
 import android.content.Context
 import net.zetetic.database.sqlcipher.SQLiteDatabase
 import java.io.File
@@ -19,15 +20,34 @@ data class StoredMessage(val id: Long, val role: String, val text: String, val w
  * row, then rewrites the file so the old bytes do not linger, and forgetting everything deletes the file and the key.
  */
 class MemoryStore(private val context: Context, private val vault: KeyVault = KeyVault(context)) : MemoryPort {
-    private var open: SQLiteDatabase? = null
+    private var open: OpenMemory<SQLiteDatabase>? = null
     private val file: File get() = File(context.noBackupFilesDir, DB_NAME)
+
+    init {
+        // Lock now, inactivity and the screen turning off all reach the open handle and its passphrase through the vault.
+        Vault.shared.register { lockNow() }
+    }
+
+    /** Opens the memory now, so the device-credential window the owner just opened is used to unwrap (and migrate) the key. */
+    @Synchronized
+    fun unlock() {
+        db()
+    }
+
+    /** Closes the open database handle and overwrites the passphrase it was opened with. The next use needs the vault open again. */
+    @Synchronized
+    fun lockNow() {
+        open?.close()
+        open = null
+    }
 
     @Synchronized
     private fun db(): SQLiteDatabase {
-        open?.let { return it }
+        open?.let { return it.handle }
         System.loadLibrary("sqlcipher")
         file.parentFile?.mkdirs()
-        val d = SQLiteDatabase.openOrCreateDatabase(file, vault.key(), null, null, null)
+        val passphrase = vault.key()
+        val d = SQLiteDatabase.openOrCreateDatabase(file, passphrase, null, null, null)
         // A pragma that reports its value is a query, not a statement; its answer is not needed.
         d.query("PRAGMA secure_delete = ON").use { it.moveToFirst() }
         d.execSQL("CREATE TABLE IF NOT EXISTS sessions(id INTEGER PRIMARY KEY AUTOINCREMENT, started_ms INTEGER NOT NULL, title TEXT NOT NULL DEFAULT '')")
@@ -39,7 +59,7 @@ class MemoryStore(private val context: Context, private val vault: KeyVault = Ke
         d.execSQL(
             "CREATE VIRTUAL TABLE IF NOT EXISTS msg_fts USING fts5(words, tokenize = 'porter unicode61 remove_diacritics 2')",
         )
-        open = d
+        open = OpenMemory(d, passphrase)
         return d
     }
 

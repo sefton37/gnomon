@@ -1,5 +1,8 @@
 package ai.talkingrock.gnomon.chat
 
+import ai.talkingrock.gnomon.Quarantine
+import ai.talkingrock.gnomon.UntrustedText
+
 /** The model's window, in tokens. Pinned by TurnBudgetTest and docs/chat-memory.md. */
 const val CONTEXT_TOKENS = 3072
 
@@ -42,6 +45,9 @@ class TurnInput(
     val summary: String,
     val exchanges: List<Exchange>,
     val userMessage: String,
+    /** Text from other apps. It enters the prompt only as the quarantine data block, under [nonce], never in the system part. */
+    val untrusted: List<UntrustedText> = emptyList(),
+    val nonce: String = "",
 )
 
 /** The prompt and what went into it: [usedMemories] is exactly the list the source chips are made from. */
@@ -53,11 +59,13 @@ class AssembledTurn(
     val droppedMemories: Int,
     val summaryKept: Boolean,
     val tokens: Int,
+    /** True when the prompt holds untrusted text: the turn runs read-only (see ToolGate). */
+    val tainted: Boolean = false,
 )
 
 private fun memoryLine(m: RecalledItem) = "- (${m.dateIso}, ${ChatTemplate.plain(m.chatTitle)}) ${ChatTemplate.plain(m.text)}"
 
-private fun render(card: String, profile: List<ProfileLine>, memories: List<RecalledItem>, summary: String, exchanges: List<Exchange>, user: String, noRecall: Boolean): String =
+private fun render(card: String, profile: List<ProfileLine>, memories: List<RecalledItem>, summary: String, exchanges: List<Exchange>, user: String, noRecall: Boolean, data: String = ""): String =
     buildString {
         append(ChatTemplate.system(buildString {
             append(card)
@@ -73,7 +81,7 @@ private fun render(card: String, profile: List<ProfileLine>, memories: List<Reca
             if (summary.isNotEmpty()) append("\n\n").append(SUMMARY_HEADER).append(' ').append(summary)
         }))
         for (e in exchanges) append(ChatTemplate.user(e.user, withSwitch = false)).append(ChatTemplate.assistant(e.assistant))
-        append(ChatTemplate.user(user)).append(ChatTemplate.assistantOpen())
+        append(ChatTemplate.user(if (data.isEmpty()) user else user + "\n\n" + data)).append(ChatTemplate.assistantOpen())
     }
 
 /** The words of [text] that fit [cap] tokens, cut from the end. */
@@ -104,17 +112,20 @@ fun assembleTurn(input: TurnInput, counter: TokenCounter): AssembledTurn {
     val exchanges = SessionWindow.split(input.exchanges, counter).kept.toMutableList()
     var summary = cutToTokens(input.summary, Budget.SUMMARY, counter)
     var user = input.userMessage
-    var prompt = render(input.card, profile, memories, summary, exchanges, user, input.memories.isEmpty())
+    val data = input.untrusted.toMutableList()
+    fun block() = Quarantine.render(data, input.nonce)
+    var prompt = render(input.card, profile, memories, summary, exchanges, user, input.memories.isEmpty(), block())
     var tokens = counter.count(prompt)
     while (tokens > limit) {
         when {
             exchanges.isNotEmpty() -> exchanges.removeAt(0)
             memories.isNotEmpty() -> memories.removeAt(memories.lastIndex)
             summary.isNotEmpty() -> summary = ""
+            data.isNotEmpty() -> data.removeAt(data.lastIndex)
             user.isNotEmpty() -> user = user.substring(0, user.length / 2)
             else -> break
         }
-        prompt = render(input.card, profile, memories, summary, exchanges, user, input.memories.isEmpty())
+        prompt = render(input.card, profile, memories, summary, exchanges, user, input.memories.isEmpty(), block())
         tokens = counter.count(prompt)
     }
     return AssembledTurn(
@@ -125,5 +136,6 @@ fun assembleTurn(input: TurnInput, counter: TokenCounter): AssembledTurn {
         droppedMemories = input.memories.size - memories.size,
         summaryKept = summary.isNotEmpty(),
         tokens = tokens,
+        tainted = input.untrusted.isNotEmpty(),
     )
 }

@@ -2,10 +2,24 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Debug builds only (this file is not in the release source set). The forced-crash receiver is exported here
-         because adb is another user id; the release manifest has no such component. -->
+         because adb is another user id; the release manifest has no such component. The guard switch is a provider that is
+         NOT exported: it only runs inside the app's own process start. -->
     <application>
         <receiver
             android:name="ai.talkingrock.gnomon.debug.CrashNowReceiver"
-            android:exported="true" />
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <receiver
+            android:name="ai.talkingrock.gnomon.debug.AliasListReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <receiver
+            android:name="ai.talkingrock.gnomon.debug.LayoutDumpReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <provider
+            android:name="ai.talkingrock.gnomon.debug.GuardSwitch"
+            android:authorities="${applicationId}.debug.guardswitch"
+            android:exported="false" />
     </application>
 </manifest>

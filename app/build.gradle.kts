@@ -55,6 +55,12 @@ android {
         // The manifest names a library receiver only to remove it (tools:node="remove"). Lint cannot see that class from
         // the app's own classpath and calls it missing. The report keeps listing it; it no longer fails the run.
         informational += "MissingClass"
+        // Zero trust (spec 675): exported components, backup rules, world-accessible files and unsafe intents fail lint.
+        error += setOf(
+            "ExportedService", "ExportedReceiver", "ExportedContentProvider", "DataExtractionRules", "FullBackupContent",
+            "HardcodedDebugMode", "WorldReadableFiles", "WorldWriteableFiles", "UnsafeIntentLaunch",
+            "MutableImplicitPendingIntent", "UnspecifiedImmutableFlag", "SetJavaScriptEnabled", "UnprotectedSMSBroadcastReceiver",
+        )
     }
 
     compileOptions {

@@ -1,5 +1,7 @@
 package ai.talkingrock.gnomon.memory
 
+import ai.talkingrock.gnomon.ToolGate
+
 /** One remembered message the search found, with the chat it came from. */
 data class Hit(val messageId: Long, val sessionId: Long, val role: String, val text: String, val whenMs: Long, val sessionTitle: String)
 
@@ -29,4 +31,27 @@ interface MemoryPort {
 
     /** Calls [listener] after every forget of a chat, a message or everything; the returned function stops the calls. */
     fun onForget(listener: (Forgot) -> Unit): () -> Unit = { }
+}
+
+/**
+ * The chat engine's view of the memory with the taint rule on the write paths: while a turn is tainted (it read untrusted
+ * text) [addMessage] and [addAnswer] write nothing and answer 0, the same "refused" the memory gives for a forgotten chat.
+ * Reads and forget listeners pass straight through.
+ */
+class GatedMemory(private val inner: MemoryPort) : MemoryPort {
+    override fun startSession(whenMs: Long): Long = inner.startSession(whenMs)
+
+    override fun addMessage(sessionId: Long, role: String, text: String, whenMs: Long): Long =
+        if (ToolGate.allowWrite()) inner.addMessage(sessionId, role, text, whenMs) else 0L
+
+    override fun search(matchExpr: String, limit: Int, excludeSession: Long?): List<Hit> = inner.search(matchExpr, limit, excludeSession)
+
+    override fun facts(): List<Fact> = inner.facts()
+
+    override fun generation(): Long = inner.generation()
+
+    override fun addAnswer(sessionId: Long, text: String, whenMs: Long, ifGeneration: Long): Long =
+        if (ToolGate.allowWrite()) inner.addAnswer(sessionId, text, whenMs, ifGeneration) else 0L
+
+    override fun onForget(listener: (Forgot) -> Unit): () -> Unit = inner.onForget(listener)
 }

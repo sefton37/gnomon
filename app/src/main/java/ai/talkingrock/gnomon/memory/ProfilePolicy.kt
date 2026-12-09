@@ -1,6 +1,7 @@
 package ai.talkingrock.gnomon.memory
 
 import ai.talkingrock.gnomon.TextNorm
+import ai.talkingrock.gnomon.ToolGate
 
 /** One line of the core profile. [source] says where it came from and [confidence] how sure Gnomon is (1.0: you said it). */
 data class Fact(val id: Long, val text: String, val source: String, val confidence: Double)
@@ -10,6 +11,9 @@ sealed interface Admission {
     object TooMany : Admission
     object Empty : Admission
     object BadSource : Admission
+
+    /** The turn that asked read untrusted text, so it may not write (see ToolGate). */
+    object Tainted : Admission
 }
 
 /** The rules for the core profile: at most 40 short facts, each with a known source and a confidence. */
@@ -36,6 +40,7 @@ object ProfilePolicy {
 
     /** Whether a new fact may join [existing]. Everything the person adds is full confidence: they said it. */
     fun admit(existing: List<Fact>, text: String, source: String): Admission {
+        if (!ToolGate.allowWrite()) return Admission.Tainted
         if (!knownSource(source)) return Admission.BadSource
         val t = clean(text)
         if (t.isEmpty()) return Admission.Empty

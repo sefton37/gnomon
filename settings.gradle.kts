@@ -17,3 +17,5 @@ rootProject.name = "gnomon"
 include(":app")
 include(":guard")
 include(":modelpack")
+include(":zt-adversary")
+include(":zt-canary")

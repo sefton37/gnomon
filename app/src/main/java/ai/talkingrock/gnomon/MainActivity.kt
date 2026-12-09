@@ -1,5 +1,6 @@
 package ai.talkingrock.gnomon
 
+import android.app.KeyguardManager
 import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Intent
@@ -35,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.app.NotificationManagerCompat
@@ -58,7 +60,85 @@ class MainActivity : ComponentActivity() {
     private var knowsOpen by mutableStateOf(false)
     private var licencesOpen by mutableStateOf(false)
     private var healthOpen by mutableStateOf(false)
+    private var securityOpen by mutableStateOf(false)
     private var lastHomeHeld: Boolean? = null
+
+    // The chat memory sits behind the phone lock: the credential is asked for here, then the memory is opened inside the
+    // short window the unlocked key allows. Lock now, idling and the screen turning off close it again.
+    private var afterUnlock: (() -> Unit)? = null
+    private val unlockLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val then = afterUnlock
+        afterUnlock = null
+        if (result.resultCode == RESULT_OK) openMemory(then) else Toast.makeText(this, R.string.unlock_failed, Toast.LENGTH_SHORT).show()
+    }
+    private val wipeLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) runWipe()
+    }
+    private val screenOff = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context, intent: Intent) {
+            Vault.shared.onScreenOff()
+        }
+    }
+
+    private fun credentialIntent(): Intent? {
+        val km = getSystemService(KeyguardManager::class.java) ?: return null
+        if (!km.isDeviceSecure) return null
+        return km.createConfirmDeviceCredentialIntent(getString(R.string.unlock_title), getString(R.string.unlock_description))
+    }
+
+    private fun openMemory(then: (() -> Unit)?) {
+        try {
+            MemoryStore.forContext(this).unlock()
+            Vault.shared.unlock(null)
+            then?.invoke()
+        } catch (_: Exception) {
+            Toast.makeText(this, R.string.unlock_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Runs [then] once the chat memory is open: at once when it already is, else after the phone lock (or at once with no lock set). */
+    private fun requestMemory(then: () -> Unit) {
+        if (Vault.shared.isOpen()) {
+            Vault.shared.touch()
+            then()
+            return
+        }
+        val intent = credentialIntent()
+        if (intent == null) {
+            openMemory(then)
+        } else {
+            afterUnlock = then
+            unlockLauncher.launch(intent)
+        }
+    }
+
+    private fun requestWipe() {
+        val intent = credentialIntent()
+        if (intent == null) runWipe() else wipeLauncher.launch(intent)
+    }
+
+    /** Wipe everything, then restart the process so nothing decrypted or cached survives in memory. */
+    private fun runWipe() {
+        val report = Panic.forContext(this).wipeAll()
+        Toast.makeText(this, if (report.failed.isEmpty()) R.string.security_wipe_done else R.string.security_wipe_failed, Toast.LENGTH_LONG).show()
+        if (report.failed.isEmpty()) {
+            Handler(Looper.getMainLooper()).postDelayed({ android.os.Process.killProcess(android.os.Process.myPid()) }, 1200)
+        }
+    }
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        Vault.shared.touch()
+    }
+
+    override fun onDestroy() {
+        try {
+            unregisterReceiver(screenOff)
+        } catch (_: IllegalArgumentException) {
+            // Not registered: nothing to undo.
+        }
+        super.onDestroy()
+    }
     private lateinit var chatController: ChatController
     private lateinit var eraStore: EraStore
     private lateinit var placeStore: PlaceStore
@@ -154,6 +234,22 @@ class MainActivity : ComponentActivity() {
         layout = layoutStore.load()
         appIcons = AppIcons(this)
         chatController = ChatController(this)
+        // The screen turning off locks the vault; the receiver is not exported, so only the system can reach it.
+        androidx.core.content.ContextCompat.registerReceiver(
+            this, screenOff, android.content.IntentFilter(Intent.ACTION_SCREEN_OFF), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        // When the vault locks (Lock now, idling, screen off) the chat and the knows screen close with it.
+        uiLock = {
+            Handler(Looper.getMainLooper()).post {
+                chatOpen = false
+                knowsOpen = false
+                chatController.close()
+            }
+        }
+        if (!lockHookRegistered) {
+            lockHookRegistered = true
+            Vault.shared.register { uiLock?.invoke() }
+        }
         // The learner's encrypted file is opened here as well as in the listener, whichever starts first.
         NotificationHub.attach(applicationContext)
         Theme.current = eraStore.load()
@@ -178,6 +274,8 @@ class MainActivity : ComponentActivity() {
                     now = LocalDateTime.now()
                     noteScene(now)
                     is24Hour = clockIs24Hour()
+                    // Reading the vault state applies the idle lock, which closes the chat and the knows screen.
+                    Vault.shared.isOpen()
                     delay(15_000)
                 }
             }
@@ -201,6 +299,7 @@ class MainActivity : ComponentActivity() {
             // A home app is the bottom of the stack and should never close on Back. Back only closes the drawer.
             BackHandler(enabled = true) {
                 if (licencesOpen) licencesOpen = false
+                else if (securityOpen) securityOpen = false
                 else if (healthOpen) healthOpen = false
                 else if (knowsOpen) knowsOpen = false
                 else if (chatOpen) chatOpen = false
@@ -212,49 +311,55 @@ class MainActivity : ComponentActivity() {
             }
             Box(Modifier.fillMaxSize().background(Color(Theme.BG)).semantics { testTagsAsResourceId = true }) {
                 CompositionLocalProvider(LocalAppIcons provides appIcons) {
-                    HomePager(
-                        state = pager,
-                        home = {
-                            HomeScreen(
-                                now = now,
-                                setup = setup,
-                                items = NotificationHub.items,
-                                is24Hour = is24Hour,
-                                onSetHome = {
-                                    val rm = getSystemService(RoleManager::class.java)
-                                    if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME)) {
-                                        roleLauncher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_HOME))
-                                    }
-                        },
-                        onNotificationAccess = { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
-                        onOpenDrawer = { drawerOpen = true },
-                        onOpenNotification = { NotificationHub.open(it) },
-                        onOpenPinned = { scope.launch { pager.scrollToPage(PINNED_PAGE) } },
-                        onDial = ::dial,
-                        onOpenChat = { chatOpen = true },
-                    )
-                        },
-                        pinned = {
-                            PinnedPage(
-                                apps = apps,
-                                layout = layout,
-                                onLayoutChange = ::applyLayout,
-                                onLaunch = ::launch,
-                                onOpenDrawer = { drawerOpen = true },
-                                onOpenHome = { scope.launch { pager.scrollToPage(HOME_PAGE) } },
-                                minuteOfDay = now.hour * 60 + now.minute,
-                                openDialer = ::dial,
-                                onDragActive = { dragging = it },
-                            )
-                        },
-                        swipeEnabled = !dragging,
-                    )
+                    // The drawer covers the home and the pinned page. They stay composed beneath it, but their controls are
+                    // hidden from the accessibility tree while it is open: a covered control must not be reachable (by a
+                    // screen reader or a dump) through a gap in the drawer, as a sliver of the Set home button was.
+                    Box(Modifier.fillMaxSize().then(if (drawerOpen) Modifier.clearAndSetSemantics { } else Modifier)) {
+                        HomePager(
+                            state = pager,
+                            home = {
+                                HomeScreen(
+                                    now = now,
+                                    setup = setup,
+                                    items = NotificationHub.items,
+                                    is24Hour = is24Hour,
+                                    onSetHome = {
+                                        val rm = getSystemService(RoleManager::class.java)
+                                        if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME)) {
+                                            roleLauncher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_HOME))
+                                        }
+                            },
+                            onNotificationAccess = { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
+                            onOpenDrawer = { drawerOpen = true },
+                            onOpenNotification = { NotificationHub.open(it) },
+                            onOpenPinned = { scope.launch { pager.scrollToPage(PINNED_PAGE) } },
+                            onDial = ::dial,
+                            onOpenChat = { requestMemory { chatOpen = true } },
+                        )
+                            },
+                            pinned = {
+                                PinnedPage(
+                                    apps = apps,
+                                    layout = layout,
+                                    onLayoutChange = ::applyLayout,
+                                    onLaunch = ::launch,
+                                    onOpenDrawer = { drawerOpen = true },
+                                    onOpenHome = { scope.launch { pager.scrollToPage(HOME_PAGE) } },
+                                    minuteOfDay = now.hour * 60 + now.minute,
+                                    openDialer = ::dial,
+                                    onDragActive = { dragging = it },
+                                )
+                            },
+                            swipeEnabled = !dragging,
+                        )
+                    }
                 }
                 if (drawerOpen) {
                     CompositionLocalProvider(LocalAppIcons provides appIcons) {
                         DrawerScreen(
                             apps = apps, ownPackage = packageName, onLaunch = ::launch, onOpenEra = { eraOpen = true },
                             onOpenLearned = { learnedOpen = true }, onClose = { drawerOpen = false },
+                            onOpenSecurity = { securityOpen = true },
                             onOpenHealth = {
                                 // Logged before the screen reads the events, so the list it shows holds this opening.
                                 Diag.record(Ev.HEALTH_OPENED)
@@ -297,32 +402,47 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 if (learnedOpen) {
-                    LearnedScreen(onClose = { learnedOpen = false })
+                    SecureScreen(SensitiveScreens.LEARNED) { LearnedScreen(onClose = { learnedOpen = false }) }
                 }
                 if (chatOpen) {
                     // The number the home screen shows for held-back notifications: the ranking's own heldBackCount.
                     val held = rankNotifications(NotificationHub.items, System.currentTimeMillis(), NotificationHub.learner).heldBackCount
-                    ChatScreen(
-                        controller = chatController,
-                        heldBackCount = held,
-                        hasAccess = setup.hasAccess,
-                        is24Hour = is24Hour,
-                        onOpenKnows = { knowsOpen = true },
-                        onClose = { chatOpen = false },
-                    )
+                    SecureScreen(SensitiveScreens.CHAT) {
+                        ChatScreen(
+                            controller = chatController,
+                            heldBackCount = held,
+                            hasAccess = setup.hasAccess,
+                            is24Hour = is24Hour,
+                            onOpenKnows = { requestMemory { knowsOpen = true } },
+                            onClose = { chatOpen = false },
+                        )
+                    }
                 }
                 if (knowsOpen) {
-                    KnowsScreen(
-                        store = MemoryStore.forContext(this@MainActivity),
-                        onOpenLicences = { licencesOpen = true },
-                        onClose = { knowsOpen = false },
-                    )
+                    SecureScreen(SensitiveScreens.KNOWS) {
+                        KnowsScreen(
+                            store = MemoryStore.forContext(this@MainActivity),
+                            onOpenLicences = { licencesOpen = true },
+                            onClose = { knowsOpen = false },
+                        )
+                    }
                 }
                 if (licencesOpen) {
                     LicencesScreen(onClose = { licencesOpen = false })
                 }
                 if (healthOpen) {
-                    HealthScreen(accessEnabled = listenerEnabled(), homeHeld = homeHeld(), onClose = { healthOpen = false })
+                    SecureScreen(SensitiveScreens.HEALTH) {
+                        HealthScreen(accessEnabled = listenerEnabled(), homeHeld = homeHeld(), onClose = { healthOpen = false })
+                    }
+                }
+                if (securityOpen) {
+                    SecureScreen(SensitiveScreens.SECURITY) {
+                        SecurityScreen(
+                            onLockNow = { Vault.shared.lockNow() },
+                            onWipe = ::requestWipe,
+                            onClose = { securityOpen = false },
+                        )
+                    }
                 }
             }
         }
@@ -368,7 +488,14 @@ class MainActivity : ComponentActivity() {
             knowsOpen = false
             licencesOpen = false
             healthOpen = false
+            securityOpen = false
             homeRequests++
         }
+    }
+
+    private companion object {
+        // One registration with the vault for the whole process; the hook it calls belongs to the live activity.
+        @Volatile var uiLock: (() -> Unit)? = null
+        var lockHookRegistered = false
     }
 }

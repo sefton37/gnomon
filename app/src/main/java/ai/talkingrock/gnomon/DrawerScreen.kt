@@ -58,6 +58,7 @@ fun DrawerScreen(
     onOpenLearned: () -> Unit,
     onClose: () -> Unit,
     onOpenHealth: () -> Unit = {},
+    onOpenSecurity: () -> Unit = {},
     pinnedKeys: Set<String> = emptySet(),
     pinnedFull: Boolean = false,
     onPin: (AppEntry) -> Unit = {},
@@ -71,14 +72,22 @@ fun DrawerScreen(
     // The app whose pin menu is open (a long press on its row), or null.
     var menuFor by remember { mutableStateOf<AppEntry?>(null) }
     BackHandler(enabled = menuFor != null) { menuFor = null }
-    Box(Modifier.fillMaxSize().background(Color(Theme.BG).copy(alpha = 0.985f)).testTag("drawer")) {
+    Box(Modifier.fillMaxSize().background(Color(Theme.BG)).testTag("drawer")) {
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            // The title and the buttons are two lines: three buttons do not fit beside a title in a language that expands.
+            // The title sits on a line with Close, the way a header carries its dismiss action; the four screens the drawer
+            // opens wrap below it in a row of their own. No line holds five buttons, so none wraps by one and leaves a gap
+            // that lets the home screen under the drawer show through.
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                PixelText(strings.count(R.plurals.drawer_apps_title, shown.size, shown.size), 3.dp, Color(Theme.SUN))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PixelText(
+                        strings.count(R.plurals.drawer_apps_title, shown.size, shown.size), 3.dp, Color(Theme.SUN),
+                        Modifier.weight(1f),
+                    )
+                    PixelButton(strings.text(R.string.button_close), "btn_close_drawer", onClose, quiet = true)
+                }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     PixelButton(
                         strings.text(R.string.button_learned), "drawer_learned_button", onOpenLearned, quiet = true,
@@ -89,7 +98,10 @@ fun DrawerScreen(
                         strings.text(R.string.button_health), "drawer_health_button", onOpenHealth, quiet = true,
                         description = strings.text(R.string.health_description),
                     )
-                    PixelButton(strings.text(R.string.button_close), "btn_close_drawer", onClose, quiet = true)
+                    PixelButton(
+                        strings.text(R.string.button_security), "drawer_security_button", onOpenSecurity, quiet = true,
+                        description = strings.text(R.string.security_description),
+                    )
                 }
             }
             Row(

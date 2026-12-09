@@ -37,6 +37,19 @@ Both files sit in the app's no-backup folder: they are not backed up, they are n
 
 Gnomon health, opened from the app drawer, shows what the app is doing now (whether the listener is bound, whether Gnomon is the home app, the chat model line, how much space Gnomon uses, the last crash and the recent events in words). Report a problem, opened from there, shows the full report as plain text first. After you have read it you can choose Share, which hands that exact text to the app you pick on the system share sheet, or GitHub, which opens your browser at a prefilled new-issue page that holds a shorter copy of the report in its link; nothing is submitted until you press Submit on GitHub. Gnomon sends nothing; the app you choose sends this. The report holds no notification, chat or memory text.
 
+## Locking, wiping and what Gnomon cannot protect
+
+Gnomon assumes other apps on your phone may be hostile and that the phone may be lost. The Security screen, opened from the app drawer, says what it can and cannot do.
+
+- **The chat memory sits behind your phone lock.** The key that opens it is bound to your screen lock and works for at most 30 seconds after you confirm it. The memory locks again when you press Lock now, after a minute without use, and when the screen turns off. A phone with no screen lock cannot hold such a key; Security says so.
+- **Lock now** closes the chat memory at once and forgets the key it was opened with.
+- **Wipe everything** deletes what Gnomon learned, the chat memory and its keys, your home layout, your era and place, the diagnostics files and every key Gnomon made in the Android Keystore, then restarts Gnomon. It asks you to confirm on screen and then asks for your phone lock before it does anything, so a stray or covered tap cannot do it.
+- **Screens that show private things** (Security, Learned, the chat, What Gnomon knows and Health) block screenshots, screen recording and the recent-apps preview, and ignore a tap made while another app's window covers them. The home screen shows what the notification shade already shows, so it is not blocked.
+- **A saved-contact label is earned, not claimed.** A notification can name any contact link it likes, so Gnomon trusts one only when your own contacts confirm it. Gnomon asks for no contacts permission, so today no sender is labelled a saved contact.
+- **Nothing is copied.** Gnomon never uses the clipboard.
+
+What Gnomon cannot stop: on a phone that is rooted or already taken over, other software can read Gnomon while it runs, capture the screen and tap for you. An accessibility service, which you may have switched on for a good reason, can read every screen; Security lists the ones that are on. A keyboard you installed sees what you type. Encryption protects a stolen copy of the files or a backup, not a phone that is already compromised. Without the internet Gnomon cannot ask Google whether the phone is trustworthy; the posture lines on Security are hints and never stop Gnomon from working.
+
 ## The phone button
 
 The PHONE button opens the phone's own system dialer with no number. Gnomon never places a call, and it asks for no permission to open the dialer. It does not read your contacts or your call log, does not know who you call, and stores nothing about it: the dialer keeps its own favourites and recents, and Gnomon does not see them.
@@ -58,6 +71,7 @@ If a later phase adds an optional connection to a model you choose, it will be o
 - **Notification access:** Settings, Notifications, Notification access, then switch Gnomon off.
 - **Home app:** Settings, Apps, Default apps, Home app, then choose another launcher.
 - **What Gnomon learned:** open the app drawer, choose Learned, then Reset learning.
+- **Everything now, without uninstalling:** open the app drawer, choose Security, then Wipe everything.
 - **Everything:** uninstall Gnomon, which removes your chats too. Uninstalling removes the era setting, the home layout, your place, the learned file, your chat memory and the diagnostics files, and there is nothing left behind. **The diagnostics files:** Settings, Apps, Gnomon, Storage, Clear storage (this also clears everything else Gnomon keeps). **Your chat memory:** open chat, choose What Gnomon knows, then Forget everything. **Your place:** open the drawer, ERA, then PLACE, and choose USE MY TIME ZONE to forget the city you picked.
 
 ## Questions

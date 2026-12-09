@@ -1,14 +1,10 @@
 package ai.talkingrock.gnomon
 
 import android.content.Context
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
 import java.io.File
-import java.security.KeyStore
 import java.security.SecureRandom
 import java.util.Locale
 import javax.crypto.Cipher
-import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
@@ -36,40 +32,37 @@ class LearnerStore private constructor(private val file: File?, private val keys
         }
     }
 
+    // The sealing is SecureStore's: AES-GCM with the store name and version bound in as associated data.
+    private val secure = SecureStore(file, keys, STORE_NAME, STORE_VERSION)
+
+    /** Out of space or a Keystore hiccup: the write is skipped and the learner keeps working in memory. */
     fun save(state: LearnerState) {
-        val target = file ?: return
-        val key = keys?.key() ?: return
-        try {
-            val cipher = Cipher.getInstance(TRANSFORM)
-            cipher.init(Cipher.ENCRYPT_MODE, key)
-            val iv = cipher.iv
-            val body = cipher.doFinal(render(state).toByteArray(Charsets.UTF_8))
-            val out = byteArrayOf(VERSION, iv.size.toByte()) + iv + body
-            val tmp = File(target.path + ".tmp")
-            tmp.writeBytes(out)
-            if (!tmp.renameTo(target)) {
-                target.delete()
-                tmp.renameTo(target)
-            }
-        } catch (_: Exception) {
-            // Out of space or a Keystore hiccup: the learner keeps working in memory.
-        }
+        secure.write(render(state).toByteArray(Charsets.UTF_8))
     }
 
     /** Deletes the file. The next load starts fresh with a new salt. */
     fun wipe() {
-        file?.delete()
-        file?.let { File(it.path + ".tmp").delete() }
+        secure.wipe()
     }
 
-    /** The decrypted file contents, or null when there is no file, no key or the file does not decrypt. */
+    /**
+     * The decrypted file contents, or null when there is no file, no key or the file does not decrypt. A file written before
+     * the associated data existed (format 1) is read once and rewritten in the bound format.
+     */
     internal fun plaintext(): String? {
+        secure.read()?.let { return String(it, Charsets.UTF_8) }
+        val old = legacyPlaintext() ?: return null
+        save(parse(old) ?: return null)
+        return old
+    }
+
+    private fun legacyPlaintext(): String? {
         val source = file ?: return null
         val key = keys?.key() ?: return null
         return try {
             if (!source.isFile) return null
             val data = source.readBytes()
-            if (data.size < 3 || data[0] != VERSION) return null
+            if (data.size < 3 || data[0] != LEGACY_FORMAT) return null
             val ivLen = data[1].toInt()
             if (ivLen != IV_BYTES || data.size < 2 + ivLen + 16) return null
             val cipher = Cipher.getInstance(TRANSFORM)
@@ -155,7 +148,9 @@ class LearnerStore private constructor(private val file: File?, private val keys
 
     companion object {
         private const val TRANSFORM = "AES/GCM/NoPadding"
-        private const val VERSION: Byte = 1
+        private const val LEGACY_FORMAT: Byte = 1
+        private const val STORE_NAME = "learner"
+        private const val STORE_VERSION = 1
         private const val IV_BYTES = 12
         private const val SALT_BYTES = 16
         private const val SEP = '\u001f'
@@ -169,39 +164,6 @@ class LearnerStore private constructor(private val file: File?, private val keys
 
         /** The phone's store: `noBackupFilesDir`, with the key in the Android Keystore. */
         fun forContext(context: Context): LearnerStore =
-            LearnerStore(File(context.applicationContext.noBackupFilesDir, FILE_NAME), KeystoreKeys())
-    }
-
-    /** The Keystore-backed key: created on first use, never exported. Any failure reads as "no key". */
-    private class KeystoreKeys : KeyProvider {
-        private var cached: SecretKey? = null
-
-        override fun key(): SecretKey? {
-            cached?.let { return it }
-            return try {
-                val ks = KeyStore.getInstance("AndroidKeyStore")
-                ks.load(null)
-                val found = ks.getKey(ALIAS, null) as? SecretKey
-                (found ?: generate()).also { cached = it }
-            } catch (_: Exception) {
-                null
-            }
-        }
-
-        private fun generate(): SecretKey {
-            val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
-            gen.init(
-                KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
-                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                    .setKeySize(256)
-                    .build(),
-            )
-            return gen.generateKey()
-        }
-
-        private companion object {
-            const val ALIAS = "gnomon_learner_v1"
-        }
+            LearnerStore(File(context.applicationContext.noBackupFilesDir, FILE_NAME), LearnerKeys())
     }
 }

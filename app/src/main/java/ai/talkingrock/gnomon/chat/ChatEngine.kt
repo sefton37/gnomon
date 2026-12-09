@@ -1,9 +1,13 @@
 package ai.talkingrock.gnomon.chat
 
+import ai.talkingrock.gnomon.Quarantine
 import ai.talkingrock.gnomon.R
 import ai.talkingrock.gnomon.Strings
 import ai.talkingrock.gnomon.TextNorm
+import ai.talkingrock.gnomon.ToolGate
+import ai.talkingrock.gnomon.UntrustedText
 import ai.talkingrock.gnomon.memory.Forgot
+import ai.talkingrock.gnomon.memory.GatedMemory
 import ai.talkingrock.gnomon.memory.MemoryPort
 import java.time.Instant
 import java.time.ZoneId
@@ -30,6 +34,8 @@ class Reply(
     val userMessageId: Long = 0L,
     val assistantMessageId: Long = 0L,
     val stale: Boolean = false,
+    /** True for an answer written from a turn that read untrusted text: nothing of it was stored, and the screen says so. */
+    val fromNotification: Boolean = false,
 )
 
 /**
@@ -43,7 +49,7 @@ class Reply(
  * one message drops that exchange and the summary, which may quote it. Call [release] when the chat closes.
  */
 class ChatEngine(
-    private val memory: MemoryPort,
+    memory: MemoryPort,
     private val llm: Llm?,
     private val state: ModelState,
     private val strings: Strings,
@@ -55,6 +61,9 @@ class ChatEngine(
     // Everything below is read and written under [lock]; the memory is never called while holding it (the memory tells its
     // listeners about a forget while it holds its own lock, so the other order could deadlock).
     private val lock = Any()
+
+    // Every write the engine makes goes through the taint rule: a turn that read untrusted text cannot write (see ToolGate).
+    private val memory: MemoryPort = GatedMemory(memory)
     private var sessionId: Long? = null
     private var exchanges: List<Exchange> = emptyList()
     private var turnIds: List<Pair<Long, Long>> = emptyList()
@@ -116,7 +125,38 @@ class ChatEngine(
         }
     }
 
-    fun send(userText: String, facts: ToolFacts, onToken: (String) -> Boolean = { true }): Reply {
+    /**
+     * One turn. [untrusted] is text written by someone else (none reaches chat today: the notification listener feeds
+     * only the home screen). When it is not empty the turn is tainted: the text enters the prompt only as the quarantine
+     * data block, and the turn is read-only, so neither the question nor the answer is stored, no fact is added and no
+     * tool or action runs.
+     */
+    fun send(userText: String, facts: ToolFacts, untrusted: List<UntrustedText> = emptyList(), onToken: (String) -> Boolean = { true }): Reply =
+        ToolGate.turn(untrusted.isNotEmpty()) {
+            if (untrusted.isEmpty()) sendTurn(userText, facts, onToken) else readOnlyTurn(userText, facts, onToken, untrusted)
+        }
+
+    private fun readOnlyTurn(userText: String, facts: ToolFacts, onToken: (String) -> Boolean, untrusted: List<UntrustedText>): Reply {
+        val text = TextNorm.nfc(userText).trim()
+        val model = llm
+        if (!state.canAnswer || model == null) {
+            return Reply((if (state.canAnswer) ModelState.Failed else state).statusText(strings), emptyList(), false, fromNotification = true)
+        }
+        val open = synchronized(lock) { sessionId }
+        val hits = toMatchExpression(text, facts.locale)?.let { memory.search(it, RECALL_LIMIT, open) }.orEmpty()
+        val memories = hits.map {
+            RecalledItem(it.messageId, it.text, it.whenMs, Instant.ofEpochMilli(it.whenMs).atZone(zone).toLocalDate().toString(), it.sessionTitle)
+        }
+        val profile = memory.facts().map { ProfileLine(it.text, it.confidence) }
+        val turn = synchronized(lock) {
+            assembleTurn(TurnInput(card, profile, memories, summary, exchanges, text, untrusted, Quarantine.newNonce()), counter)
+        }
+        val raw = model.generate(turn.prompt, Budget.ANSWER, onToken)
+        val answer = capAnswer(stripThinking(raw)).ifEmpty { strings.text(R.string.chat_empty_answer) }
+        return Reply(answer, sourcesFor(turn.usedMemories), false, fromNotification = true)
+    }
+
+    private fun sendTurn(userText: String, facts: ToolFacts, onToken: (String) -> Boolean): Reply {
         val text = TextNorm.nfc(userText).trim()
         var (sid, ep) = session()
         // Read before the first write: the memory refuses the answer if any forget came after this count (see addAnswer).

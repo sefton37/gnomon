@@ -22,7 +22,10 @@ object PersonKey {
         return candidate?.let(::normalise)?.takeIf { it.isNotEmpty() }
     }
 
-    /** True for a URI into the phone's saved contacts. A feature read from data the notification already carries. */
+    /**
+     * True when a URI has the shape of one into the phone's saved contacts. Shape only, and never trust: the posting app
+     * writes the URI, so a claim counts only through [ContactClaim.verified].
+     */
     fun isContactUri(uri: String?): Boolean = uri != null && uri.startsWith("content://com.android.contacts/")
 
     /** Sixteen hex characters of SHA-256 over the install's salt and the normalised key. Only this reaches storage. */

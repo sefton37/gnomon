@@ -13,6 +13,7 @@ import android.service.notification.StatusBarNotification
  * Removal reasons (tapped, swiped away, timed out) go to the learner as a signal about the notification's channel.
  */
 class GnomonListenerService : NotificationListenerService() {
+    private val contacts: ContactResolver by lazy { ContactClaim.forContext(this) }
 
     override fun onCreate() {
         super.onCreate()
@@ -50,6 +51,8 @@ class GnomonListenerService : NotificationListenerService() {
             null
         }
         val entries = active
+            // A flood is cut before any of it is parsed.
+            .take(NotificationHub.MAX_ITEMS)
             .filter { it.packageName != packageName }
             .map { sbn ->
                 val rank = Ranking()
@@ -97,8 +100,8 @@ class GnomonListenerService : NotificationListenerService() {
         return NotifInfo(
             key = sbn.key,
             packageName = sbn.packageName,
-            title = title,
-            text = text,
+            title = NotificationHub.capField(title),
+            text = NotificationHub.capField(text),
             postTimeMs = sbn.postTime,
             category = n.category,
             messaging = messaging,
@@ -113,7 +116,9 @@ class GnomonListenerService : NotificationListenerService() {
             ambient = rank?.isAmbient ?: false,
             sentiment = rank?.userSentiment ?: 0,
             sender = sender,
-            contactLinked = PersonKey.isContactUri(person?.uri),
+            // The Person URI is written by the posting app. It counts as a saved contact only when the owner's own contacts
+            // lookup resolves it, which needs an opt-in this app does not ask for: until then nothing is trusted.
+            contactLinked = ContactClaim.verified(person?.uri, contacts),
         )
     }
 }

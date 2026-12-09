@@ -1,7 +1,9 @@
 package ai.talkingrock.gnomon.ui
 
+import ai.talkingrock.gnomon.R
 import ai.talkingrock.gnomon.ResourceStrings
 import ai.talkingrock.gnomon.Strings
+import ai.talkingrock.gnomon.Vault
 import ai.talkingrock.gnomon.chat.ChatEngine
 import ai.talkingrock.gnomon.chat.ChatTemplate
 import ai.talkingrock.gnomon.chat.Llm
@@ -59,20 +61,26 @@ class ChatController(context: Context) {
     fun open() {
         if (engine != null || busy) return
         busy = true
+        // Getting the model ready is work the person is waiting on: the vault does not idle-lock under it.
+        val hold = Vault.shared.beginWork()
         worker.execute {
-            val ready = locator.prepare { state = it }
-            state = ready
-            if (ready == ModelState.Ready) {
-                val model = LlamaCpp.open(locator.modelFile.path, CONTEXT, THREADS)
-                if (model == null) {
-                    state = ModelState.Failed
-                } else {
-                    llm = model
-                    engine = engineFor(model, ready)
+            try {
+                val ready = locator.prepare { state = it }
+                state = ready
+                if (ready == ModelState.Ready) {
+                    val model = LlamaCpp.open(locator.modelFile.path, CONTEXT, THREADS)
+                    if (model == null) {
+                        state = ModelState.Failed
+                    } else {
+                        llm = model
+                        engine = engineFor(model, ready)
+                    }
                 }
+                if (engine == null) engine = engineFor(null, state)
+            } finally {
+                busy = false
+                Vault.shared.endWork(hold)
             }
-            if (engine == null) engine = engineFor(null, state)
-            busy = false
         }
     }
 
@@ -93,17 +101,23 @@ class ChatController(context: Context) {
         busy = true
         answering = true
         stopRequested = false
+        // An answer being written is activity (the person is waiting, not idle): the 60 s window must not close the chat
+        // and free the model in the middle of it. The window starts again when the answer is done.
+        val hold = Vault.shared.beginWork()
         worker.execute {
             try {
                 val reply = e.send(text, facts) { !stopRequested }
                 // A forget that touched this chat while the answer was written voids it: neither line is shown.
                 if (!reply.stale) {
                     lines += ChatLine(true, text.trim(), messageId = reply.userMessageId, turn = reply.userMessageId)
-                    lines += ChatLine(false, reply.text, reply.sources, reply.assistantMessageId, reply.userMessageId)
+                    // An answer written from other apps' text says so, and nothing of that turn was stored.
+                    val shown = if (reply.fromNotification) reply.text + "\n" + strings.text(R.string.chat_from_notification) else reply.text
+                    lines += ChatLine(false, shown, reply.sources, reply.assistantMessageId, reply.userMessageId)
                 }
             } finally {
                 answering = false
                 busy = false
+                Vault.shared.endWork(hold)
             }
         }
     }

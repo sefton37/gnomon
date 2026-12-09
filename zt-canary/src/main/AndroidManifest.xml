@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Everything here is deliberately wrong: it is the thing the zero-trust probes must be able to reach. It ships in
+         no Gnomon variant; only the emulator harness installs it. -->
+    <application
+        android:allowBackup="true"
+        android:label="ztcanary">
+
+        <provider
+            android:name=".LeakProvider"
+            android:authorities="ai.talkingrock.ztcanary.leak"
+            android:exported="true" />
+
+        <service
+            android:name=".LeakService"
+            android:exported="true" />
+
+        <receiver
+            android:name=".LeakReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="ai.talkingrock.ztcanary.PING" />
+            </intent-filter>
+        </receiver>
+
+        <activity
+            android:name=".SelfHijackActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".LeakActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.WEB_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="ai.talkingrock.ztcanary.CUSTOM" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -12,9 +12,11 @@
 Everything is driven the way a person drives it: long presses, drags and pauses through adb, read back through
 uiautomator. A pause at the drop target needs touch events with a hold, so the folder drag is sent as a sequence of
 touch events; a drop with no pause is a single drag. The app is never handed its layout by a hook: the stored layout is
-written into the app's private settings file (a debug build) with the app stopped, and the real loader reads it.
+written into the app's private settings file (a debug build) with the app stopped, and the real loader reads it. The
+stored value is sealed (enc1:), so it is read back through the debug-only layout dump (LayoutDumpReceiver), never from the file.
 Every adb call goes through run_e2e.adb, which owns the target guard. Pattern from e2e/run_pinned.py (MIT).
 """
+import base64
 import copy
 import json
 import os
@@ -291,8 +293,18 @@ def scenario_unpin_leaves_a_hole(ctx):
     return obs
 
 
+DUMP_RECEIVER = "ai.talkingrock.gnomon.debug.LayoutDumpReceiver"
+
+
+def parse_dump(out):
+    """The layout text inside the broadcast's reply (`data="<base64>"`), or "" when there is none."""
+    m = re.search(r'data="([A-Za-z0-9+/=]*)"', out or "")
+    return base64.b64decode(m.group(1)).decode("utf-8", "replace") if m else ""
+
+
 def stored_layout():
-    return rp.read_prefs()
+    """The stored layout as plain text, decrypted by the app's own path and handed over by the debug-only dump receiver."""
+    return parse_dump(base.adb("shell", "am", "broadcast", "-n", PKG + "/" + DUMP_RECEIVER, check=False))
 
 
 def scenario_persistence_and_migration(ctx):
@@ -306,7 +318,7 @@ def scenario_persistence_and_migration(ctx):
     mover = occ[0]["desc"]
     quick_drag(cell_center(g, 0), cell_center(g, 10))
     nodes = settle()
-    obs["one_change_rewrites_it_as_version_two"] = bool(re.search(r"home_layout\">gnomon-layout 2", stored_layout()))
+    obs["one_change_rewrites_it_as_version_two"] = stored_layout().startswith("gnomon-layout 2")
     base.adb("shell", "am", "force-stop", PKG)
     time.sleep(0.8)
     base.launch()
@@ -560,7 +572,7 @@ def scenario_large_text(ctx):
             rp.tap_id("btn_move_down")
             time.sleep(0.9)
         stored = stored_layout()
-        obs["a_move_by_buttons_reaches_an_offscreen_cell"] = reached and bool(re.search(r"A&#9;20&#9;", stored))
+        obs["a_move_by_buttons_reaches_an_offscreen_cell"] = reached and bool(re.search(r"(^|\n)A\t20\t", stored))
     finally:
         base.adb("shell", "wm", "density", "reset", check=False)
         if saved in ("", "null"):
@@ -768,8 +780,11 @@ def selftest():
         bad = copy.deepcopy(good)
         bad[name]["a"] = False
         caught += 1 if rp.evaluate(SCENARIOS, bad)[1] else 0
-    print("GRID_E2E_SELFTEST flips_caught=%d of %d" % (caught, len(SCENARIOS)))
-    return 0 if caught == len(SCENARIOS) else 1
+    sample = "gnomon-layout 2\nA\t20\tp.a/p.a.M"
+    reply = 'Broadcast completed: result=0, data="%s"' % base64.b64encode(sample.encode()).decode()
+    dump_ok = parse_dump(reply) == sample and parse_dump("Broadcast completed: result=0") == "" and parse_dump(None) == ""
+    print("GRID_E2E_SELFTEST flips_caught=%d of %d dump_parse=%d" % (caught, len(SCENARIOS), int(dump_ok)))
+    return 0 if caught == len(SCENARIOS) and dump_ok else 1
 
 
 if __name__ == "__main__":

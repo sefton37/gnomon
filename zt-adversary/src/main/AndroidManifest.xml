@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The attacker holds the permissions an ordinary app can get: it can draw over other apps (granted by adb on the
+         emulator) and post notifications. It asks for nothing that reads another app's data. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Package visibility: without these the attacker would be blind (NameNotFound), which counts as a failed probe. -->
+    <queries>
+        <package android:name="ai.talkingrock.gnomon" />
+        <package android:name="ai.talkingrock.ztcanary" />
+        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>
+        <intent><action android:name="android.intent.action.SEND" /><data android:mimeType="text/plain" /></intent>
+        <intent><action android:name="android.intent.action.SEARCH" /></intent>
+        <intent><action android:name="android.intent.action.ASSIST" /></intent>
+        <intent><action android:name="android.intent.action.WEB_SEARCH" /></intent>
+        <intent><action android:name="ai.talkingrock.gnomon.CUSTOM" /></intent>
+        <intent><action android:name="ai.talkingrock.ztcanary.CUSTOM" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:label="ztadversary">
+
+        <!-- Started by adb with a probe id and a target package; it writes one result line to the log and finishes. -->
+        <activity
+            android:name=".ProbeActivity"
+            android:exported="true"
+            android:taskAffinity="ai.talkingrock.ztadversary" />
+
+        <!-- The task-affinity hijack: an activity that claims the victim's affinity and is launched into a new task. -->
+        <activity
+            android:name=".HijackGnomonActivity"
+            android:exported="false"
+            android:taskAffinity="ai.talkingrock.gnomon" />
+    </application>
+</manifest>

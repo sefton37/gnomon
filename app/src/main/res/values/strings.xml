@@ -458,6 +458,9 @@
     <!-- Shown when the model returned no usable text for a message. -->
     <string name="chat_empty_answer">I don\'t have an answer for that.</string>
 
+    <!-- Added under an answer that was written while reading another app's text. Nothing of that exchange was stored. -->
+    <string name="chat_from_notification">This answer is based on another app\'s text. Nothing from it was saved.</string>
+
     <!-- Title of the chat screen, drawn in the pixel font. -->
     <string name="chat_title">Chat</string>
 
@@ -589,5 +592,50 @@
     <string name="report_github_line">Your browser opens github.com with a shorter copy of this report in the link. Nothing is submitted until you press Submit there.</string>
     <!-- Title of the system chooser that lists the apps the report can be sent with. -->
     <string name="report_share_chooser">Send the report with</string>
+
+    <!-- Security screen (zero trust). Plain words about what Gnomon protects and what it cannot. -->
+    <string name="button_security">Security</string>
+    <string name="security_description">Security: what protects Gnomon on this phone, and what cannot be protected</string>
+    <string name="security_title">Security</string>
+    <string name="security_posture_title">What this phone shows</string>
+    <string name="posture_line">%1$s: %2$s</string>
+    <string name="posture_name_install_source">Installed from</string>
+    <string name="posture_name_debuggable">Debug build</string>
+    <string name="posture_name_test_keys">Test-signed system</string>
+    <string name="posture_name_su_binary">Root tool found</string>
+    <string name="posture_name_screen_lock">Screen lock set</string>
+    <string name="posture_name_attestation">Boot state check</string>
+    <string name="posture_status_ok">looks fine</string>
+    <string name="posture_status_warn">warning</string>
+    <string name="posture_status_unknown">cannot tell</string>
+    <string name="security_posture_note">These are hints, not proof. A phone that is already compromised can answer them falsely. They never stop Gnomon from working.</string>
+    <string name="security_keys_level">Keys are kept in: %1$s</string>
+    <string name="security_level_strongbox">a separate security chip</string>
+    <string name="security_level_tee">the phone\'s secure hardware</string>
+    <string name="security_level_software">software only</string>
+    <string name="security_level_unknown">unknown</string>
+    <string name="security_a11y_none">No outside accessibility service is on.</string>
+    <string name="security_a11y_some">Accessibility services that can read this screen: %1$s</string>
+    <string name="security_a11y_note">An accessibility service can read everything on a screen. Gnomon cannot block one.</string>
+    <string name="security_cannot_know_title">What Gnomon cannot tell</string>
+    <string name="cannot_know_revocation">Whether the phone\'s certificates were later revoked. That needs the internet.</string>
+    <string name="cannot_know_runtime_hooking">Whether software was injected after a clean start.</string>
+    <string name="cannot_know_other_apps_grants">Which overlays or accessibility powers other apps hold.</string>
+    <string name="cannot_know_network_state">Anything about the network. Gnomon has no internet access.</string>
+    <string name="security_cannot_title">What cannot be stopped</string>
+    <string name="security_cannot_body">On a phone that is rooted or already compromised, other software can read Gnomon\'s memory while it runs, capture the screen and tap for you. Encryption protects a stolen copy of the files, not a phone that is already taken over.</string>
+    <string name="button_lock_now">Lock now</string>
+    <string name="lock_now_description">Lock now: close the chat memory and ask for the phone lock before it opens again</string>
+    <string name="security_locked">Locked. The chat memory needs the phone lock to open again.</string>
+    <string name="button_wipe_everything">Wipe everything</string>
+    <string name="wipe_description">Wipe everything: delete what Gnomon has learned, the chat memory, the layout and the keys, then restart</string>
+    <string name="security_wipe_confirm">This deletes everything Gnomon holds: what it learned, the chat memory, the home layout, the settings and the keys. It cannot be undone.</string>
+    <string name="button_wipe_confirm">Yes, wipe everything</string>
+    <string name="button_wipe_cancel">Keep my data</string>
+    <string name="security_wipe_done">Wiped. Gnomon is starting fresh.</string>
+    <string name="security_wipe_failed">Some steps did not finish. Run it again.</string>
+    <string name="unlock_title">Open Gnomon\'s memory</string>
+    <string name="unlock_description">Confirm with the phone lock.</string>
+    <string name="unlock_failed">The memory could not be opened.</string>
 
 </resources>

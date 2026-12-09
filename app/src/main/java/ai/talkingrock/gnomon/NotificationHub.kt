@@ -58,10 +58,23 @@ object NotificationHub {
     /** Whether Gnomon can really see notifications: the person turned the setting on and the system has bound the listener. */
     fun hasAccess(settingEnabled: Boolean): Boolean = settingEnabled && connected
 
-    fun publish(entries: List<Pair<NotifInfo, PendingIntent?>>) {
+    fun publish(all: List<Pair<NotifInfo, PendingIntent?>>) {
+        // A flood is cut before any work: at most MAX_ITEMS are ever held, whatever the shade carries.
+        val entries = all.take(MAX_ITEMS)
         openers = entries.associate { it.first.key to it.second }
         items = entries.map { it.first }
         learner.observePosted(items, System.currentTimeMillis())
+    }
+
+    /** Wipe everything: the in-memory list, the openers and the learner's state go, and a new empty learner (new salt) is opened. */
+    @Synchronized
+    fun wipeAll(context: Context?) {
+        openers = emptyMap()
+        items = emptyList()
+        learner = Learner.cold()
+        attached = false
+        learnVersion++
+        if (context != null) attach(context)
     }
 
     fun clear() {
@@ -106,6 +119,14 @@ object NotificationHub {
         action()
         learnVersion++
     }
+
+    /** The most notifications the hub holds, and the most the listener reads, per publish. */
+    const val MAX_ITEMS = 200
+
+    /** The longest title or text kept; cut before anything parses it. */
+    const val MAX_FIELD_CHARS = 500
+
+    fun capField(text: String): String = if (text.length <= MAX_FIELD_CHARS) text else text.substring(0, MAX_FIELD_CHARS)
 
     /** Puts the hub back to a cold, unconnected, empty state. For tests. */
     fun resetForTest() {

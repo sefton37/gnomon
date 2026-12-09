@@ -352,3 +352,104 @@ e2e-diag: build-debug
 
 e2e-diag-selftest:
 	@$(PYTHON) e2e/run_diag.py selftest
+
+# ---- Zero trust (spec 675) -----------------------------------------------------------------------------------------
+# Every git call in these recipes and in tools/zt_*.py carries a pathspec drawn from the claimed paths (DOD-24).
+
+.PHONY: zt-device-guard zt-start-gate zt-artifacts zt-scope zt-deps zt-claims-check
+zt-device-guard:
+	@$(PYTHON) tools/zt_guard.py check
+
+# BASE is the Gnomon commit this work started from (the build lane's base_commit overrides it).
+BASE ?= 8b0c4bb
+
+zt-start-gate:
+	@$(PYTHON) tools/zt_scope.py gate $(BASE)
+
+zt-artifacts:
+	@$(PYTHON) tools/zt_scope.py artifacts
+
+zt-scope:
+	@$(PYTHON) tools/zt_scope.py scope $(BASE)
+
+zt-deps:
+	@$(PYTHON) tools/zt_scope.py deps $(BASE)
+
+zt-claims-check:
+	@$(PYTHON) tools/zt_scope.py claims
+
+.PHONY: zt-inject-corpus zt-static
+zt-inject-corpus:
+	@$(PYTHON) tools/zt_inject_gen.py check
+
+zt-static:
+	@$(PYTHON) tools/zt_static.py run
+
+# The release manifest read two ways (merged XML and aapt2 of the built APK); twelve mutants must all be rejected.
+.PHONY: zt-manifest zt-backup-rules zt-lint
+zt-manifest: build-release
+	@$(PYTHON) tools/zt_manifest.py run
+
+zt-backup-rules:
+	@$(PYTHON) tools/zt_backup.py run
+
+# lintDebug with thirteen ids at severity error (app/build.gradle.kts), then a parse of its report and of a committed fixture.
+zt-lint:
+	@$(GRADLE) -q lintDebug > /dev/null
+	@$(PYTHON) tools/zt_lint.py run
+
+# Named zero-trust unit tests exist and pass, and the suite is at least BASE's count plus the names (computed, not typed).
+.PHONY: zt-neighbours zt-neighbours-selftest
+# The earlier checks, computed from this Makefile, run one at a time with the debug-only guard switch off for the judges.
+zt-neighbours:
+	@$(PYTHON) tools/zt_neighbours.py run
+
+zt-neighbours-selftest:
+	@$(PYTHON) tools/zt_neighbours.py selftest && echo ZT_NEIGHBOURS_SELECTOR ok
+
+.PHONY: zt-doc-check zt-leak zt-secrets
+zt-doc-check:
+	@$(PYTHON) tools/zt_doc.py run
+
+# The private-name pattern is a command-line variable (make passes it on as an environment variable) and is never stored here.
+zt-leak:
+	@$(PYTHON) tools/zt_leak.py run
+
+zt-secrets:
+	@$(PYTHON) tools/zt_secrets.py run
+
+# Emulator rows (emulator-5580 only, through tools/zt_guard.py). Each builds what it installs.
+.PHONY: zt-adversary zt-e2e zt-forensic zt-release-forensic zt-run-selftest
+zt-adversary: build-debug
+	@$(GRADLE) -q :zt-adversary:assembleDebug :zt-canary:assembleDebug
+	@$(PYTHON) e2e/run_zt.py adversary
+
+zt-e2e: build-debug
+	@$(GRADLE) -q :zt-adversary:assembleDebug :zt-canary:assembleDebug
+	@$(PYTHON) e2e/run_zt.py e2e
+
+zt-forensic: build-debug
+	@$(PYTHON) e2e/run_zt.py forensic
+
+zt-release-forensic: build-release
+	@$(PYTHON) e2e/run_zt.py release-forensic
+
+zt-run-selftest:
+	@$(PYTHON) e2e/run_zt.py selftest
+
+.PHONY: zt-unit zt-inject zt-mutants zt-build
+# Debug, release, bundle and the two test-module APKs; the release artifacts must hold no test-module or debug-switch class.
+zt-build:
+	@$(PYTHON) tools/zt_build.py run
+
+# Fifteen deliberate breakages in scratch copies; a unit test, the static rules or the manifest assertions must catch each.
+zt-mutants:
+	@$(PYTHON) tools/zt_mutants.py run
+
+zt-unit: test-run
+	@$(PYTHON) tools/zt_unit.py run $(BASE)
+
+# The three injection test classes over every fixture, then the numbers read back and checked.
+zt-inject:
+	@$(GRADLE) -q cleanTestDebugUnitTest testDebugUnitTest --tests 'ai.talkingrock.gnomon.QuarantineTest' --tests 'ai.talkingrock.gnomon.InjectionFixtureTest' --tests 'ai.talkingrock.gnomon.ToolGateTest' > /dev/null
+	@$(PYTHON) tools/zt_inject.py run

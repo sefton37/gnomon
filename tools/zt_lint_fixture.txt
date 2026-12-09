@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Negative control for zt-lint: a lint report holding exactly one hit for each of the thirteen ids. Not a real run. -->
+<issues format="6" by="lint fixture">
+    <issue id="ExportedService" severity="Error" message="fixture" />
+    <issue id="ExportedReceiver" severity="Error" message="fixture" />
+    <issue id="ExportedContentProvider" severity="Error" message="fixture" />
+    <issue id="DataExtractionRules" severity="Error" message="fixture" />
+    <issue id="FullBackupContent" severity="Error" message="fixture" />
+    <issue id="HardcodedDebugMode" severity="Error" message="fixture" />
+    <issue id="WorldReadableFiles" severity="Error" message="fixture" />
+    <issue id="WorldWriteableFiles" severity="Error" message="fixture" />
+    <issue id="UnsafeIntentLaunch" severity="Error" message="fixture" />
+    <issue id="MutableImplicitPendingIntent" severity="Error" message="fixture" />
+    <issue id="UnspecifiedImmutableFlag" severity="Error" message="fixture" />
+    <issue id="SetJavaScriptEnabled" severity="Error" message="fixture" />
+    <issue id="UnprotectedSMSBroadcastReceiver" severity="Error" message="fixture" />
+</issues>
