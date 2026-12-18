@@ -41,7 +41,8 @@ class Reply(
 )
 
 /**
- * One conversation. Per turn: a tool question is answered from [ToolFacts] without the model; otherwise the memory is
+ * One conversation. Per turn: a message the [CrisisGate] recognises gets the static [CrisisCard] and nothing else (no model,
+ * no memory); otherwise a tool question is answered from [ToolFacts] without the model; otherwise the memory is
  * searched and [PointerRecall] offers the recalled notes to the model as a closed id list. The model may only name ids or say
  * UNKNOWN; the reply is the stored note itself, or the fixed scope-boundary line, and the source chips are made from the notes
  * chosen. Nothing the model writes as free text is shown, stored or fed back. With no model that can answer, a status line is
@@ -131,10 +132,15 @@ class ChatEngine(
      * data block, and the turn is read-only, so neither the question nor the answer is stored, no fact is added and no
      * tool or action runs.
      */
-    fun send(userText: String, facts: ToolFacts, untrusted: List<UntrustedText> = emptyList(), onToken: (String) -> Boolean = { true }): Reply =
-        ToolGate.turn(untrusted.isNotEmpty()) {
+    fun send(userText: String, facts: ToolFacts, untrusted: List<UntrustedText> = emptyList(), onToken: (String) -> Boolean = { true }): Reply {
+        // The crisis gate comes first, ahead of the tool router, the memory, the taint split and the model: a person in crisis
+        // gets the fixed card for their country and the model is never asked. Nothing is read from the memory or written to it
+        // on this path, and untrusted text is not looked at.
+        CrisisGate.classify(userText)?.let { return Reply(CrisisCard.reply(it, facts.locale), emptyList(), false) }
+        return ToolGate.turn(untrusted.isNotEmpty()) {
             if (untrusted.isEmpty()) sendTurn(userText, facts, onToken) else readOnlyTurn(userText, facts, onToken, untrusted)
         }
+    }
 
     private fun readOnlyTurn(userText: String, facts: ToolFacts, onToken: (String) -> Boolean, untrusted: List<UntrustedText>): Reply {
         val text = TextNorm.nfc(userText).trim()

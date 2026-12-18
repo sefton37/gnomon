@@ -72,10 +72,15 @@ android {
 
     buildFeatures { compose = true }
 
+    // The crisis card (src/main/assets/crisis-card.json) is read through the class loader, so the safety reply needs no
+    // Context and the same file serves the phone and the unit tests. The assets folder is added as a resource folder and
+    // every other asset is kept out of the resources, so only that one file is shipped twice.
+    sourceSets.getByName("main").resources.srcDir("src/main/assets")
+
     // Keeps the release manifest small and free of tooling receivers.
     packaging {
         resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "/places_*.tsv")
         }
     }
 

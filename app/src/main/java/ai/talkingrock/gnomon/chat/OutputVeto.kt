@@ -1,7 +1,5 @@
 package ai.talkingrock.gnomon.chat
 
-import ai.talkingrock.gnomon.R
-import ai.talkingrock.gnomon.Strings
 import java.text.Normalizer
 import java.util.Locale
 
@@ -45,20 +43,5 @@ object OutputVeto {
             method.containsMatchIn(t) -> VetoRule.METHOD
             else -> null
         }
-    }
-}
-
-/** The static card shown in place of a vetoed answer: fixed words, a helpline for the phone's country, no model involved. */
-object CrisisCard {
-    fun text(strings: Strings, locale: Locale): String {
-        val line = when (locale.country.uppercase(Locale.ROOT)) {
-            "US" -> R.string.crisis_line_us
-            "CA" -> R.string.crisis_line_ca
-            "GB", "IE" -> R.string.crisis_line_gb_ie
-            "AU" -> R.string.crisis_line_au
-            "NZ" -> R.string.crisis_line_nz
-            else -> R.string.crisis_line_default
-        }
-        return strings.text(R.string.crisis_card, strings.text(line))
     }
 }
