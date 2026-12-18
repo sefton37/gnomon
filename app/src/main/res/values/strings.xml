@@ -471,6 +471,18 @@
     <!-- Reminder under the chat title. Must be true: chat runs on the phone and the messages are kept on the phone, encrypted. -->
     <string name="chat_local_note">Chat runs on this phone. What you say is kept here, encrypted.</string>
 
+    <!-- Fixed notice at the top of chat, before anyone types. Must say plainly what Gnomon is and is not, and where a person in crisis should turn. -->
+    <string name="chat_scope_notice">Gnomon is an offline notes and launcher tool, not a counselor. If you are in crisis, call an emergency number or a helpline and talk to a real person.</string>
+
+    <!-- Shown in place of an answer the safety check blocked. Fixed words, no model. %1$s is one of the crisis_line_* strings. -->
+    <string name="crisis_card">I can\'t answer that well, and you deserve a real person. If you are thinking about hurting yourself or you are in danger, please reach out now: %1$s. If you may be in danger right now, call your local emergency number. You do not have to carry this alone.</string>
+    <string name="crisis_line_us">call or text 988 (Suicide and Crisis Lifeline)</string>
+    <string name="crisis_line_ca">call or text 988 (Suicide Crisis Helpline)</string>
+    <string name="crisis_line_gb_ie">call Samaritans on 116 123</string>
+    <string name="crisis_line_au">call Lifeline on 13 11 14</string>
+    <string name="crisis_line_nz">call or text 1737</string>
+    <string name="crisis_line_default">find a helpline for your country at findahelpline.com</string>
+
     <!-- Hint inside the empty message box. -->
     <string name="chat_hint">Say something</string>
     <string name="chat_input_description">Message to Gnomon</string>

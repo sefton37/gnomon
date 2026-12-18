@@ -32,7 +32,8 @@ fun interface TokenCounter {
 /** A remembered message the search found, ready for the prompt. [dateIso] is the day it was said. */
 data class RecalledItem(val id: Long, val text: String, val whenMs: Long, val dateIso: String, val chatTitle: String)
 
-data class Exchange(val user: String, val assistant: String)
+/** One turn of the conversation. [quarantined] marks a vetoed turn: it stays in the window but never reaches a rolling summary. */
+data class Exchange(val user: String, val assistant: String, val quarantined: Boolean = false)
 
 /** One profile fact for the prompt; the lowest [confidence] is trimmed first when the profile is over its cap. */
 data class ProfileLine(val text: String, val confidence: Double)

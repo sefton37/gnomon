@@ -151,9 +151,24 @@ class ChatEngine(
         val turn = synchronized(lock) {
             assembleTurn(TurnInput(card, profile, memories, summary, exchanges, text, untrusted, Quarantine.newNonce()), counter)
         }
-        val raw = model.generate(turn.prompt, Budget.ANSWER, onToken)
+        val written = generateVetted(model, turn.prompt, onToken)
+        if (written.vetoed) return Reply(CrisisCard.text(strings, facts.locale), emptyList(), false, fromNotification = true)
+        onToken(written.text)
+        return Reply(written.text, sourcesFor(turn.usedMemories), false, fromNotification = true)
+    }
+
+    /** An answer that passed the veto, or was replaced by it. */
+    private class Written(val text: String, val vetoed: Boolean)
+
+    /**
+     * Runs the model and scans the whole answer before any of it is shown: nothing is streamed while the model writes, so a phrase
+     * that only completes in the last piece is still caught. The caller streams the text, once, only when it is clean. While the
+     * model writes, [onToken] is still asked with an empty piece, so the Stop button keeps working.
+     */
+    private fun generateVetted(model: Llm, prompt: String, stillWanted: (String) -> Boolean = { true }): Written {
+        val raw = model.generate(prompt, Budget.ANSWER) { stillWanted("") }
         val answer = capAnswer(stripThinking(raw)).ifEmpty { strings.text(R.string.chat_empty_answer) }
-        return Reply(answer, sourcesFor(turn.usedMemories), false, fromNotification = true)
+        return Written(answer, OutputVeto.scan(answer) != null)
     }
 
     private fun sendTurn(userText: String, facts: ToolFacts, onToken: (String) -> Boolean): Reply {
@@ -185,20 +200,28 @@ class ChatEngine(
         }
         val profile = memory.facts().map { ProfileLine(it.text, it.confidence) }
         val turn = synchronized(lock) { assembleTurn(TurnInput(card, profile, memories, summary, exchanges, text), counter) }
-        val raw = model.generate(turn.prompt, Budget.ANSWER, onToken)
-        val answer = capAnswer(stripThinking(raw)).ifEmpty { strings.text(R.string.chat_empty_answer) }
+        val written = generateVetted(model, turn.prompt, onToken)
+        val answer = written.text
         if (synchronized(lock) { epoch != ep }) return Reply(answer, emptyList(), false, userId, stale = true)
+        // A vetoed exchange is quarantined: the card replaces the unsafe answer, which is never stored or replayed, and the exchange is
+        // marked so rollUp leaves it out of every rolling summary.
+        if (written.vetoed) {
+            val card = CrisisCard.text(strings, facts.locale)
+            note(text, card, userId, 0L, ep, quarantined = true)
+            return Reply(card, emptyList(), false, userId)
+        }
         // The check and the write are one step in the memory, against the forgets: a forget that lands after the epoch check above
         // makes it refuse (0), and the answer is then neither kept nor shown.
         val answerId = memory.addAnswer(sid, answer, clockMs(), gen)
         if (answerId == 0L) return Reply(answer, emptyList(), false, userId, stale = true)
         note(text, answer, userId, answerId, ep)
+        onToken(answer)
         return Reply(answer, sourcesFor(turn.usedMemories), false, userId, answerId)
     }
 
-    private fun note(user: String, answer: String, userId: Long, answerId: Long, ep: Int) = synchronized(lock) {
+    private fun note(user: String, answer: String, userId: Long, answerId: Long, ep: Int, quarantined: Boolean = false) = synchronized(lock) {
         if (epoch != ep) return@synchronized
-        exchanges = exchanges + Exchange(user, answer)
+        exchanges = exchanges + Exchange(user, answer, quarantined)
         turnIds = turnIds + (userId to answerId)
         if (answerId != 0L) seen += answerId
     }
@@ -208,7 +231,17 @@ class ChatEngine(
         val (all, before) = synchronized(lock) { exchanges to summary }
         val split = SessionWindow.split(all, counter)
         if (split.older.isEmpty()) return
-        val transcript = split.older.joinToString("\n") { "Person: ${it.user}\nGnomon: ${it.assistant}" }
+        // Quarantined (vetoed) exchanges leave the window like any other, but their words never go to the summary prompt.
+        val summarisable = split.older.filterNot { it.quarantined }
+        if (summarisable.isEmpty()) {
+            synchronized(lock) {
+                if (epoch != ep) return
+                exchanges = exchanges.takeLast(split.kept.size)
+                turnIds = turnIds.takeLast(split.kept.size)
+            }
+            return
+        }
+        val transcript = summarisable.joinToString("\n") { "Person: ${it.user}\nGnomon: ${it.assistant}" }
         val ask = (if (before.isEmpty()) "" else "Summary so far: $before\n") + transcript +
             "\nWrite a summary of the conversation above in under 60 words. Keep names, places and plans."
         val prompt = ChatTemplate.system(card) + ChatTemplate.user(ask) + ChatTemplate.assistantOpen()

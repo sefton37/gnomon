@@ -106,6 +106,7 @@ fun ChatScreen(
                 PixelButton(strings.text(R.string.button_done), "btn_done_chat", onClose, quiet = true)
             }
             BasicText(strings.text(R.string.chat_local_note), style = body(Theme.DIM, 11f), modifier = Modifier.testTag("chat_local_note"))
+            BasicText(strings.text(R.string.chat_scope_notice), style = body(Theme.SUN, 12f), modifier = Modifier.testTag("chat_scope_notice"))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PixelButton(strings.text(R.string.button_knows), "btn_open_knows", onOpenKnows, quiet = true)
             }
