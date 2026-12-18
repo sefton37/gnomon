@@ -27,6 +27,10 @@ If the whole prompt is still over 3072 minus the answer reserve, drops go in thi
 - **Tools:** the time, the date and the held-back count are quoted from the phone (`routeTool`), and the model is not called for them. The calendar cannot be read, and the answer says so. The number is the one the home screen shows.
 - **Notifications:** notification text never reaches the prompt or the store; chat sees only the held-back count.
 
+## Closed-output recall (S12)
+
+The model never writes the reply. `PointerRecall` offers the recalled notes (the person's own messages only) as a closed list, one `[id] (date) note` line each, with four-character ids drawn fresh for every request and never a piece of any note. The model may answer only `UNKNOWN` or one to five listed ids. `PointerRecall.parse` keeps the leading closed-grammar prefix and discards anything after it; an unlisted id picks nothing. Kotlin then renders the stored note itself (and the chips come from the chosen notes), or, for `UNKNOWN`, an unparseable answer or nothing recalled, the fixed `chat_scope_reply` line, which gives no advice. The model's text is never shown, stored, or fed back, so the rolling summary is gone: exchanges that fall out of the window are dropped. llama.cpp grammar-constrained decoding is not wired yet, so the parse is what closes the output. The core profile is not offered as pointers yet.
+
 ## Forgetting
 
 Forget one fact, one message, one chat, or everything. After each of the first three the file is rewritten (full-text segments merged, then vacuumed) so the removed text is not left in free pages. The instrumented store tests prove removal in the decrypted bytes, with a positive control.

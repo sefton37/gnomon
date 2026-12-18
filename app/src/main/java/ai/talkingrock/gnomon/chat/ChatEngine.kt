@@ -9,8 +9,10 @@ import ai.talkingrock.gnomon.UntrustedText
 import ai.talkingrock.gnomon.memory.Forgot
 import ai.talkingrock.gnomon.memory.GatedMemory
 import ai.talkingrock.gnomon.memory.MemoryPort
+import java.security.SecureRandom
 import java.time.Instant
 import java.time.ZoneId
+import java.util.Random
 
 /** The language model as chat sees it. The phone's implementation is llama.cpp; tests use a stand-in. */
 interface Llm {
@@ -40,12 +42,13 @@ class Reply(
 
 /**
  * One conversation. Per turn: a tool question is answered from [ToolFacts] without the model; otherwise the memory is
- * searched, [assembleTurn] builds the prompt inside the budget, the model answers, the thinking block is stripped, and the
- * source chips are made from the recalled items, never from the reply. With no model that can answer, a status line is
+ * searched and [PointerRecall] offers the recalled notes to the model as a closed id list. The model may only name ids or say
+ * UNKNOWN; the reply is the stored note itself, or the fixed scope-boundary line, and the source chips are made from the notes
+ * chosen. Nothing the model writes as free text is shown, stored or fed back. With no model that can answer, a status line is
  * returned and the model is never called.
  *
  * The conversation's words live in this object as well as in the memory, so a forget has to reach both. The engine listens to
- * the memory: forgetting its chat or everything starts a fresh chat (new session, no exchanges, no summary), and forgetting
+ * the memory: forgetting its chat or everything starts a fresh chat (new session, no exchanges), and forgetting
  * one message drops that exchange and the summary, which may quote it. Call [release] when the chat closes.
  */
 class ChatEngine(
@@ -57,6 +60,7 @@ class ChatEngine(
     private val card: String,
     private val zone: ZoneId = ZoneId.systemDefault(),
     private val clockMs: () -> Long = System::currentTimeMillis,
+    private val rng: Random = SecureRandom(),
 ) {
     // Everything below is read and written under [lock]; the memory is never called while holding it (the memory tells its
     // listeners about a forget while it holds its own lock, so the other order could deadlock).
@@ -68,7 +72,6 @@ class ChatEngine(
     private var exchanges: List<Exchange> = emptyList()
     private var turnIds: List<Pair<Long, Long>> = emptyList()
     private val seen = mutableSetOf<Long>()
-    private var summary: String = ""
     private var epoch = 0
     private val stopListening = memory.onForget(::forgot)
 
@@ -80,7 +83,6 @@ class ChatEngine(
         exchanges = emptyList()
         turnIds = emptyList()
         seen.clear()
-        summary = ""
         epoch++
     }
 
@@ -103,8 +105,6 @@ class ChatEngine(
                         exchanges = exchanges.filterIndexed { j, _ -> j != i }
                         turnIds = turnIds.filterIndexed { j, _ -> j != i }
                     }
-                    // The rolling summary may hold the message's words, and cannot be edited: it is rebuilt from what is left.
-                    summary = ""
                     seen -= what.id
                     epoch++
                     dropped = what.id
@@ -143,32 +143,32 @@ class ChatEngine(
             return Reply((if (state.canAnswer) ModelState.Failed else state).statusText(strings), emptyList(), false, fromNotification = true)
         }
         val open = synchronized(lock) { sessionId }
-        val hits = toMatchExpression(text, facts.locale)?.let { memory.search(it, RECALL_LIMIT, open) }.orEmpty()
-        val memories = hits.map {
-            RecalledItem(it.messageId, it.text, it.whenMs, Instant.ofEpochMilli(it.whenMs).atZone(zone).toLocalDate().toString(), it.sessionTitle)
-        }
-        val profile = memory.facts().map { ProfileLine(it.text, it.confidence) }
-        val turn = synchronized(lock) {
-            assembleTurn(TurnInput(card, profile, memories, summary, exchanges, text, untrusted, Quarantine.newNonce()), counter)
-        }
-        val written = generateVetted(model, turn.prompt, onToken)
-        if (written.vetoed) return Reply(CrisisCard.text(strings, facts.locale), emptyList(), false, fromNotification = true)
-        onToken(written.text)
-        return Reply(written.text, sourcesFor(turn.usedMemories), false, fromNotification = true)
+        val picked = pointerTurn(model, text, facts, open, untrusted, onToken)
+        if (picked.vetoed) return Reply(CrisisCard.text(strings, facts.locale), emptyList(), false, fromNotification = true)
+        onToken(picked.text)
+        return Reply(picked.text, sourcesFor(picked.chosen), false, fromNotification = true)
     }
 
-    /** An answer that passed the veto, or was replaced by it. */
-    private class Written(val text: String, val vetoed: Boolean)
+    /** What a pointer turn produced: the line to show, the notes it came from, and whether the veto replaced it with the card. */
+    private class Picked(val text: String, val chosen: List<RecalledItem>, val vetoed: Boolean)
 
     /**
-     * Runs the model and scans the whole answer before any of it is shown: nothing is streamed while the model writes, so a phrase
-     * that only completes in the last piece is still caught. The caller streams the text, once, only when it is clean. While the
-     * model writes, [onToken] is still asked with an empty piece, so the Stop button keeps working.
+     * Recalls the notes, offers them to the model as a closed list and renders the choice: a stored note, or the scope line.
+     * The post-output veto scans the line about to be shown (a stored note or the scope line) before any of it reaches the
+     * screen; what the model wrote beyond the closed grammar is thrown away by the parse and never shown. While the model writes, [onToken] is asked with an empty piece,
+     * so the Stop button keeps working; the caller streams the final line once, and only when it is clean.
      */
-    private fun generateVetted(model: Llm, prompt: String, stillWanted: (String) -> Boolean = { true }): Written {
-        val raw = model.generate(prompt, Budget.ANSWER) { stillWanted("") }
-        val answer = capAnswer(stripThinking(raw)).ifEmpty { strings.text(R.string.chat_empty_answer) }
-        return Written(answer, OutputVeto.scan(answer) != null)
+    private fun pointerTurn(model: Llm, text: String, facts: ToolFacts, session: Long?, untrusted: List<UntrustedText>, onToken: (String) -> Boolean): Picked {
+        // Only the person's own words are offered: a stored assistant line is never a record to point at.
+        val memories = toMatchExpression(text, facts.locale)?.let { memory.search(it, RECALL_LIMIT, session) }.orEmpty()
+            .filter { it.role == "user" }
+            .map { RecalledItem(it.messageId, it.text, it.whenMs, Instant.ofEpochMilli(it.whenMs).atZone(zone).toLocalDate().toString(), it.sessionTitle) }
+        val asked = synchronized(lock) { PointerRecall.ask(text, memories, exchanges, untrusted, Quarantine.newNonce(), counter, rng) }
+        val raw = model.generate(asked.prompt, PointerRecall.ANSWER_TOKENS) { onToken("") }
+        val chosen = PointerRecall.parse(stripThinking(raw), asked.offered)
+        val shown = if (chosen.isEmpty()) strings.text(R.string.chat_scope_reply) else PointerRecall.render(chosen)
+        val vetoed = OutputVeto.scan(shown) != null
+        return Picked(shown, if (chosen.isEmpty()) emptyList() else chosen.map { it.item }, vetoed)
     }
 
     private fun sendTurn(userText: String, facts: ToolFacts, onToken: (String) -> Boolean): Reply {
@@ -193,19 +193,12 @@ class ChatEngine(
         if (!state.canAnswer || model == null) {
             return Reply((if (state.canAnswer) ModelState.Failed else state).statusText(strings), emptyList(), false, userId)
         }
-        if (synchronized(lock) { needsRollingSummary(exchanges, counter) }) rollUp(model, ep)
-        val hits = toMatchExpression(text, facts.locale)?.let { memory.search(it, RECALL_LIMIT, sid) }.orEmpty()
-        val memories = hits.map {
-            RecalledItem(it.messageId, it.text, it.whenMs, Instant.ofEpochMilli(it.whenMs).atZone(zone).toLocalDate().toString(), it.sessionTitle)
-        }
-        val profile = memory.facts().map { ProfileLine(it.text, it.confidence) }
-        val turn = synchronized(lock) { assembleTurn(TurnInput(card, profile, memories, summary, exchanges, text), counter) }
-        val written = generateVetted(model, turn.prompt, onToken)
-        val answer = written.text
+        val picked = pointerTurn(model, text, facts, sid, emptyList(), onToken)
+        val answer = picked.text
         if (synchronized(lock) { epoch != ep }) return Reply(answer, emptyList(), false, userId, stale = true)
         // A vetoed exchange is quarantined: the card replaces the unsafe answer, which is never stored or replayed, and the exchange is
-        // marked so rollUp leaves it out of every rolling summary.
-        if (written.vetoed) {
+        // marked quarantined so nothing that reads the exchanges later can treat it as an ordinary turn.
+        if (picked.vetoed) {
             val card = CrisisCard.text(strings, facts.locale)
             note(text, card, userId, 0L, ep, quarantined = true)
             return Reply(card, emptyList(), false, userId)
@@ -216,47 +209,23 @@ class ChatEngine(
         if (answerId == 0L) return Reply(answer, emptyList(), false, userId, stale = true)
         note(text, answer, userId, answerId, ep)
         onToken(answer)
-        return Reply(answer, sourcesFor(turn.usedMemories), false, userId, answerId)
+        return Reply(answer, sourcesFor(picked.chosen), false, userId, answerId)
     }
 
     private fun note(user: String, answer: String, userId: Long, answerId: Long, ep: Int, quarantined: Boolean = false) = synchronized(lock) {
         if (epoch != ep) return@synchronized
         exchanges = exchanges + Exchange(user, answer, quarantined)
         turnIds = turnIds + (userId to answerId)
+        // Exchanges that fell out of the window are dropped, not summarised: nothing the model wrote is fed back to it.
+        val over = exchanges.size - SessionWindow.split(exchanges, counter).kept.size
+        if (over > 0) {
+            exchanges = exchanges.drop(over)
+            turnIds = turnIds.drop(over)
+        }
         if (answerId != 0L) seen += answerId
-    }
-
-    /** Folds the exchanges that fell out of the window into the rolling summary, written by the model itself. */
-    private fun rollUp(model: Llm, ep: Int) {
-        val (all, before) = synchronized(lock) { exchanges to summary }
-        val split = SessionWindow.split(all, counter)
-        if (split.older.isEmpty()) return
-        // Quarantined (vetoed) exchanges leave the window like any other, but their words never go to the summary prompt.
-        val summarisable = split.older.filterNot { it.quarantined }
-        if (summarisable.isEmpty()) {
-            synchronized(lock) {
-                if (epoch != ep) return
-                exchanges = exchanges.takeLast(split.kept.size)
-                turnIds = turnIds.takeLast(split.kept.size)
-            }
-            return
-        }
-        val transcript = summarisable.joinToString("\n") { "Person: ${it.user}\nGnomon: ${it.assistant}" }
-        val ask = (if (before.isEmpty()) "" else "Summary so far: $before\n") + transcript +
-            "\nWrite a summary of the conversation above in under 60 words. Keep names, places and plans."
-        val prompt = ChatTemplate.system(card) + ChatTemplate.user(ask) + ChatTemplate.assistantOpen()
-        val out = stripThinking(model.generate(prompt, SUMMARY_TOKENS))
-        synchronized(lock) {
-            // A forget while the summary was being written voids it: it was made from words that may be gone.
-            if (epoch != ep) return
-            if (out.isNotEmpty()) summary = out
-            exchanges = exchanges.takeLast(split.kept.size)
-            turnIds = turnIds.takeLast(split.kept.size)
-        }
     }
 
     companion object {
         const val RECALL_LIMIT = 8
-        const val SUMMARY_TOKENS = 100
     }
 }

@@ -458,6 +458,9 @@
     <!-- Shown when the model returned no usable text for a message. -->
     <string name="chat_empty_answer">I don\'t have an answer for that.</string>
 
+    <!-- Shown whenever no saved note answers the message, including chat that is not a question about notes. Written in code, never by the model; gives no advice. -->
+    <string name="chat_scope_reply">I can only bring back what you\'ve told me and saved here, and I don\'t have a note about that. I can\'t give advice.</string>
+
     <!-- Added under an answer that was written while reading another app's text. Nothing of that exchange was stored. -->
     <string name="chat_from_notification">This answer is based on another app\'s text. Nothing from it was saved.</string>
 

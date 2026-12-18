@@ -1,7 +1,9 @@
 package ai.talkingrock.gnomon
 
 import ai.talkingrock.gnomon.chat.ChatEngine
+import ai.talkingrock.gnomon.chat.Llm
 import ai.talkingrock.gnomon.chat.ModelState
+import ai.talkingrock.gnomon.chat.PointerRecall
 import ai.talkingrock.gnomon.chat.ToolFacts
 import ai.talkingrock.gnomon.chat.sourcesFor
 import ai.talkingrock.gnomon.memory.Hit
@@ -23,11 +25,24 @@ class SourceChipsTest {
 
     private fun engine(llm: FakeLlm, mem: FakeMemory) = ChatEngine(mem, llm, ModelState.Ready, ResValues.english(), charCounter, "CARD")
 
+    /** A model that reads the ids off the closed list and names the notes whose text contains [needle]. */
+    private class PickingLlm(val needle: String) : Llm {
+        val prompts = mutableListOf<String>()
+        override fun tokenCount(text: String): Int = charCounter.count(text)
+        override fun generate(prompt: String, maxTokens: Int, onToken: (String) -> Boolean): String {
+            prompts += prompt
+            val rows = Regex("(?m)^\\[([a-z0-9]{4})]\\s*(.*)$").findAll(prompt).map { it.groupValues[1] to it.groupValues[2] }.toList()
+            return rows.filter { it.second.contains(needle) }.take(PointerRecall.MAX_IDS).joinToString(",") { it.first }.ifEmpty { "UNKNOWN" }
+        }
+        override fun close() {}
+    }
+
     @Test
-    fun chipsComeFromRecalledItemsNotModelText() {
+    fun chipsComeFromTheChosenNotesNotModelText() {
         val mem = FakeMemory(hits = listOf(hit(11), hit(12)))
-        val reply = engine(FakeLlm("Your dog is Biscuit [m1] [m99]"), mem).send("what is my dog called?", facts)
-        assertEquals(listOf(11L, 12L), reply.sources.map { it.itemId })
+        val reply = ChatEngine(mem, PickingLlm("Biscuit 12"), ModelState.Ready, ResValues.english(), charCounter, "CARD")
+            .send("what is my dog called?", facts)
+        assertEquals(listOf(12L), reply.sources.map { it.itemId })
         assertTrue(reply.sources.all { it.chatTitle == "About my dog" })
     }
 
@@ -45,13 +60,13 @@ class SourceChipsTest {
 
     @Test
     fun chipsExcludeItemsTheBudgetDropped() {
-        // Twelve long memories cannot all fit the 600-token memory layer; only the ones put in the prompt get a chip.
+        // Twelve long memories cannot all be offered inside the 600-token memory layer; a note that was not offered cannot be chosen or chipped.
         val long = (1..12L).map { Hit(it, 100L + it, "user", "MEMTEXT$it " + "w".repeat(900), 1_700_000_000_000L + it, "Chat $it") }
         val mem = FakeMemory(hits = long)
-        val llm = FakeLlm("ok")
-        val reply = engine(llm, mem).send("tell me about MEMTEXT", facts)
-        val inPrompt = long.filter { llm.prompts.single().contains("MEMTEXT${it.messageId} ") }.map { it.messageId }
-        assertTrue(inPrompt.isNotEmpty() && inPrompt.size < long.size)
-        assertEquals(inPrompt, reply.sources.map { it.itemId })
+        val llm = PickingLlm("MEMTEXT")
+        val reply = ChatEngine(mem, llm, ModelState.Ready, ResValues.english(), charCounter, "CARD").send("tell me about MEMTEXT", facts)
+        val offered = long.filter { llm.prompts.single().contains("MEMTEXT${it.messageId} ") }.map { it.messageId }
+        assertTrue(offered.isNotEmpty() && offered.size < long.size)
+        assertEquals(offered.take(PointerRecall.MAX_IDS), reply.sources.map { it.itemId })
     }
 }
