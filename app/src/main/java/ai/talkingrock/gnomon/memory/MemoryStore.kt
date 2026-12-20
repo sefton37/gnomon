@@ -3,6 +3,10 @@ package ai.talkingrock.gnomon.memory
 import ai.talkingrock.gnomon.Segmenter
 import ai.talkingrock.gnomon.TextNorm
 import ai.talkingrock.gnomon.Vault
+import ai.talkingrock.gnomon.play.Outcome
+import ai.talkingrock.gnomon.play.PlayKernel
+import ai.talkingrock.gnomon.play.PlaySchema
+import ai.talkingrock.gnomon.play.SqlCipherPlayDb
 import android.content.Context
 import net.zetetic.database.sqlcipher.SQLiteDatabase
 import java.io.File
@@ -59,9 +63,25 @@ class MemoryStore(private val context: Context, private val vault: KeyVault = Ke
         d.execSQL(
             "CREATE VIRTUAL TABLE IF NOT EXISTS msg_fts USING fts5(words, tokenize = 'porter unicode61 remove_diacritics 2')",
         )
+        // The Play's tables live in this same file (spec K1); they are made, and Your Story seeded, on every open.
+        PlaySchema.ensure(SqlCipherPlayDb(this, { d }, {}), System.currentTimeMillis())
         open = OpenMemory(d, passphrase)
         return d
     }
+
+    /** The Play kernel (spec K1) on this store's encrypted file. Its forget runs this store's [compact]. */
+    @Synchronized
+    fun play(): PlayKernel =
+        playKernel ?: PlayKernel(SqlCipherPlayDb(this, { db() }, ::compact), { Segmenter.words(it, Locale.ROOT) }) { System.currentTimeMillis() }
+            .also {
+                // A forgotten card's words may be in stored answers: the Play deletes those lines and tells this store, which tells the open chat.
+                it.onForgetStart = { forgets++ }
+                it.onAnswersForgotten = { ids -> ids.forEach { id -> told(Forgot.Message(id)) } }
+                playKernel = it
+            }
+
+    /** One kernel per store: it asks for the database handle on every call, so it stays right across lock, unlock and wipe. */
+    private var playKernel: PlayKernel? = null
 
     /** A query with its bound values; the platform's own no-argument form is used when there are none. */
     private fun read(sql: String, vararg args: Any): android.database.Cursor =
@@ -151,6 +171,8 @@ class MemoryStore(private val context: Context, private val vault: KeyVault = Ke
         val clean = ProfilePolicy.clean(text)
         if (clean.isEmpty()) return false
         db().execSQL("UPDATE facts SET text = ?, source = ? WHERE id = ?", arrayOf<Any>(clean, ProfilePolicy.SOURCE_EDITED, id))
+        // Its moved copy in Your Story (if it has one) reads the same.
+        play().editLegacy(id, clean)
         return true
     }
 
@@ -170,8 +192,10 @@ class MemoryStore(private val context: Context, private val vault: KeyVault = Ke
     @Synchronized
     fun forgetFact(id: Long) {
         forgets++
+        // The moved copy in Your Story goes with it (and its ops lose their words); that forget compacts the file itself.
+        val copy = play().forgetLegacy(id)
         db().execSQL("DELETE FROM facts WHERE id = ?", arrayOf<Any>(id))
-        compact()
+        if (copy !is Outcome.Accepted) compact()
     }
 
     @Synchronized
@@ -224,9 +248,10 @@ class MemoryStore(private val context: Context, private val vault: KeyVault = Ke
     }
 
     /** Rewrites the file after a delete: merges the full-text segments, then vacuums, so the removed text is not left behind. */
-    private fun compact() {
+    internal fun compact() {
         val d = db()
         d.execSQL("INSERT INTO msg_fts(msg_fts) VALUES ('optimize')")
+        d.execSQL("INSERT INTO ${PlaySchema.FTS}(${PlaySchema.FTS}) VALUES ('optimize')")
         d.execSQL("VACUUM")
     }
 

@@ -546,6 +546,65 @@
     <string name="button_confirm_forget_everything">Erase everything</string>
     <string name="knows_forgotten">Forgotten.</string>
 
+    <!-- Button on the era picker that opens the place screen. -->
+    <string name="button_place">PLACE</string>
+
+    <!-- THE PLAY (spec K1): the open book of what Gnomon knows, as small cards. Replaces What Gnomon knows on the chat screen. -->
+    <string name="button_play">THE PLAY</string>
+    <string name="play_title">THE PLAY</string>
+    <string name="play_intro">Everything Gnomon holds about you, as small cards. It stays on this phone. Edit it, export it, or forget any of it.</string>
+    <string name="play_tab_story">Story</string>
+    <string name="play_tab_acts">Acts</string>
+    <string name="play_tab_people">People</string>
+    <string name="play_tab_now">Now</string>
+    <string name="play_action_export">Export</string>
+    <string name="play_action_forget">Forget</string>
+    <!-- The staging banner: how many suggestions wait for the owner. Nothing in it is kept until the owner taps Keep. -->
+    <plurals name="play_banner">
+        <item quantity="one">%1$d suggestion is waiting for your review</item>
+        <item quantity="other">%1$d suggestions are waiting for your review</item>
+    </plurals>
+    <string name="play_review_title">Suggestions</string>
+    <string name="play_review_hint">Nothing here is kept until you tap Keep.</string>
+    <string name="play_proposal_share">Shared from another app</string>
+    <string name="play_proposal_other">Suggested</string>
+    <string name="play_keep">Keep</string>
+    <string name="play_drop">Drop</string>
+    <string name="play_keep_full">Your Story already holds the most cards it keeps. Forget one to keep another.</string>
+    <string name="play_story_count">%1$d of %2$d cards</string>
+    <string name="play_story_empty">Nothing in your story yet. Add a card, or share some text to Gnomon from another app.</string>
+    <string name="play_acts_empty">No acts yet. An act is a stretch of your life with its own cards, like a job or a move.</string>
+    <string name="play_people_empty">No people yet.</string>
+    <string name="play_now_empty">Nothing is coming up.</string>
+    <string name="play_card_hint">Write one short card</string>
+    <string name="play_act_hint">Name a new act</string>
+    <string name="play_person_hint">Name a person</string>
+    <string name="play_add">Add</string>
+    <string name="play_trust_signed">You said this</string>
+    <string name="play_trust_observed">Seen in a chat</string>
+    <string name="play_trust_policy">Set by a rule</string>
+    <string name="play_act_archived">Archived</string>
+    <string name="play_act_line">%1$s, %2$d cards</string>
+    <string name="play_scene_line">%1$s, %2$s</string>
+    <string name="play_export_title">Export as</string>
+    <string name="play_export_json">JSON</string>
+    <string name="play_export_md">Markdown</string>
+    <string name="play_export_done">Exported to the file you picked.</string>
+    <string name="play_export_failed">The file could not be written.</string>
+    <string name="play_forget_hint">Tap Forget on a card to erase it for good. Its words are removed from this phone\'s file.</string>
+    <string name="play_forget_confirm">Erase this card for good? It cannot be undone.</string>
+    <string name="play_forget_confirm_button">Erase for good</string>
+    <string name="play_forget_protected">Your Story itself cannot be forgotten. Forget its cards one by one.</string>
+    <string name="play_err_empty">Write something first.</string>
+    <string name="play_err_too_long">That card is too long. Shorten it.</string>
+    <string name="play_err_stale">That card changed. Reopen it and try again.</string>
+    <string name="play_err_generic">That could not be saved. Nothing was changed.</string>
+    <string name="play_tray_full">Gnomon\'s suggestions are full, so that share was not taken. Open THE PLAY and review them.</string>
+    <string name="play_share_throttled">Too many shares just now, so this one was not taken. Try again in a minute.</string>
+    <string name="play_done">Done</string>
+    <string name="play_forgotten">Forgotten.</string>
+    <string name="play_chats_and_licences">Saved chats and licences</string>
+
     <!-- Opens the licences screen. -->
     <string name="button_licences">Licences</string>
     <string name="licences_title">Licences</string>

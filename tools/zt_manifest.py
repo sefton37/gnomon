@@ -29,6 +29,9 @@ MAIN_FILTERS = {
     frozenset({"action:android.intent.action.MAIN", "category:android.intent.category.LAUNCHER"}),
     frozenset({"action:android.intent.action.MAIN", "category:android.intent.category.HOME", "category:android.intent.category.DEFAULT"}),
 }
+# Spec S31 (K1): the one share-sheet filter MainActivity gains.
+SEND_ACTION = "android.intent.action.SEND"
+SEND_FILTER = frozenset({"action:" + SEND_ACTION, "category:android.intent.category.DEFAULT"})
 
 
 class Node:
@@ -142,13 +145,20 @@ def assertions(tree):
         if c.attrs.get("name") == "ai.talkingrock.gnomon.MainActivity":
             if c.attrs.get("taskAffinity") != "":
                 bad.append("MainActivity taskAffinity is not empty")
-            if set(filters(c)) != MAIN_FILTERS or len(filters(c)) != 2:
-                bad.append("MainActivity filters are not exactly MAIN/LAUNCHER and MAIN/HOME/DEFAULT")
+            # Spec S31 (K1): the two entry filters plus exactly one share-sheet filter (ACTION_SEND, CATEGORY_DEFAULT, text/plain).
+            if set(filters(c)) != MAIN_FILTERS | {SEND_FILTER} or len(filters(c)) != 3:
+                bad.append("MainActivity filters are not exactly MAIN/LAUNCHER, MAIN/HOME/DEFAULT and the K1 share filter")
     perms = [k for k in tree.kids if k.tag in ("uses-permission", "uses-permission-sdk-23", "permission")]
     if perms:
         bad.append("permissions present: %s" % [p.attrs.get("name") for p in perms])
-    if any(n.tag == "data" for n in tree.walk()):
+    # No deep link: the only data element allowed is the K1 share filter's mimeType text/plain, on MainActivity's SEND filter.
+    share_data = [d for c in comps if c.attrs.get("name") == "ai.talkingrock.gnomon.MainActivity"
+                  for f in c.find("intent-filter") if {a.attrs.get("name") for a in f.find("action")} == {SEND_ACTION}
+                  for d in f.find("data")]
+    if any(n.tag == "data" and not any(n is d for d in share_data) for n in tree.walk()):
         bad.append("a data element exists (deep link)")
+    if len(share_data) > 1 or any(d.attrs != {"mimeType": "text/plain"} for d in share_data):
+        bad.append("the share filter's data is not exactly mimeType text/plain")
     if app.attrs.get("allowBackup") != "false":
         bad.append("allowBackup is not false")
     if not resolves(app.attrs.get("dataExtractionRules")):
@@ -197,6 +207,26 @@ def mutants(tree):
     return out
 
 
+MAIN_ACTIVITY = "ai.talkingrock.gnomon.MainActivity"
+
+
+def with_k1_filter(tree):
+    """A copy of [tree] whose MainActivity carries exactly the one K1 share-sheet filter (spec S31): ACTION_SEND, CATEGORY_DEFAULT,
+    mimeType text/plain. Any ACTION_SEND filter already there is replaced, so the same call works before and after K1's manifest edit."""
+    t = copy.deepcopy(tree)
+    for comp in t.find("application")[0].kids:
+        if comp.attrs.get("name") != MAIN_ACTIVITY:
+            continue
+        comp.kids = [k for k in comp.kids
+                     if not (k.tag == "intent-filter" and any(a.attrs.get("name") == SEND_ACTION for a in k.find("action")))]
+        f = Node("intent-filter")
+        f.kids.append(Node("action", {"name": SEND_ACTION}))
+        f.kids.append(Node("category", {"name": "android.intent.category.DEFAULT"}))
+        f.kids.append(Node("data", {"mimeType": "text/plain"}))
+        comp.kids.append(f)
+    return t
+
+
 def read_xml(path):
     with open(path, encoding="utf-8") as f:
         return from_xml(f.read())
@@ -230,12 +260,17 @@ def run(argv):
     other = copy.deepcopy(apk_tree)
     other.find("application")[0].kids.append(Node("receiver", {"name": "x.R", "exported": "false"}))
     control_disagree = int(facts(other)["components"] != fa["components"])
+    # Spec S31 (K1), DoD-9: this gate must keep passing when the manifest gains the one share-sheet filter on MainActivity.
+    k1_problems = assertions(with_k1_filter(xml_tree))
+    for p in k1_problems:
+        print("PROBLEM", "with the K1 share filter: " + p, file=sys.stderr)
+    k1_accepted = int(not k1_problems)
     for p in problems:
         print("PROBLEM", p, file=sys.stderr)
     n_exported = len({c[1] for c in fx["components"] if c[2]})
-    print("ZT_MANIFEST exported=%d permissions=%d readers_agree=%d accepted_current=%d mutants=%d caught=%d disagree_control=%d"
-          % (n_exported, len(fx["permissions"]), agree, int(not problems), len(muts), caught, control_disagree))
-    return 0 if (not problems and caught == len(muts) == 12 and control_disagree == 1) else 1
+    print("ZT_MANIFEST exported=%d permissions=%d readers_agree=%d accepted_current=%d mutants=%d caught=%d disagree_control=%d k1_filter_accepted=%d"
+          % (n_exported, len(fx["permissions"]), agree, int(not problems), len(muts), caught, control_disagree, k1_accepted))
+    return 0 if (not problems and caught == len(muts) == 12 and control_disagree == 1 and k1_accepted == 1) else 1
 
 
 def xml_only(path):

@@ -46,7 +46,11 @@ import ai.talkingrock.gnomon.chat.ModelState
 import ai.talkingrock.gnomon.memory.MemoryStore
 import ai.talkingrock.gnomon.ui.ChatController
 import ai.talkingrock.gnomon.ui.ChatScreen
-import ai.talkingrock.gnomon.ui.KnowsScreen
+import ai.talkingrock.gnomon.ui.PlayScreen
+import ai.talkingrock.gnomon.ui.SecureKnowsScreen
+import ai.talkingrock.gnomon.play.CaptureResult
+import ai.talkingrock.gnomon.play.PlayShareCapture
+import ai.talkingrock.gnomon.play.ShareThrottle
 import ai.talkingrock.gnomon.ui.LicencesScreen
 
 /** The one activity: the home screen and the app drawer. It is both the launcher icon and the HOME target. */
@@ -58,6 +62,10 @@ class MainActivity : ComponentActivity() {
     private var placeOpen by mutableStateOf(false)
     private var chatOpen by mutableStateOf(false)
     private var knowsOpen by mutableStateOf(false)
+    private var playOpen by mutableStateOf(false)
+
+    // Counts the shares captured, so an already open THE PLAY re-reads its suggestions when one arrives.
+    private var playShares by mutableIntStateOf(0)
     private var licencesOpen by mutableStateOf(false)
     private var healthOpen by mutableStateOf(false)
     private var securityOpen by mutableStateOf(false)
@@ -109,6 +117,38 @@ class MainActivity : ComponentActivity() {
         } else {
             afterUnlock = then
             unlockLauncher.launch(intent)
+        }
+    }
+
+    /**
+     * The share sheet (ACTION_SEND, text/plain; the manifest filter needs no permission). The text goes to the Play's proposals
+     * tray as an untrusted claim once the memory is open (behind the phone lock, like the chat), and THE PLAY opens so the
+     * owner sees it waiting. Nothing is kept until the owner taps Keep. Other intents, and shares of any other type, do nothing.
+     */
+    private val shareThrottle = ShareThrottle()
+
+    private fun handleShare(intent: Intent) {
+        if (intent.action != Intent.ACTION_SEND) return
+        // A share is taken once: a launch from Recents hands back the original SEND intent, and it must not capture again.
+        val again = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        val shared = try { Intent(intent) } catch (_: Exception) { null }
+        // Whatever happens next, this activity's own intent becomes a plain launch, so a restart cannot replay the share.
+        setIntent(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER))
+        if (again || shared == null) return
+        // Too many shares in a minute (another app flooding the sheet) are refused before the unlock prompt, and the owner is told.
+        if (!shareThrottle.allow()) {
+            Toast.makeText(this, R.string.play_share_throttled, Toast.LENGTH_LONG).show()
+            return
+        }
+        requestMemory {
+            try {
+                val result = PlayShareCapture(MemoryStore.forContext(this).play().referee).capture(shared)
+                if (result == CaptureResult.TrayFull) Toast.makeText(this, R.string.play_tray_full, Toast.LENGTH_LONG).show()
+            } catch (_: Exception) {
+                // A malformed extra from the sending app: nothing is captured, and the Play still opens.
+            }
+            playShares++
+            playOpen = true
         }
     }
 
@@ -243,6 +283,7 @@ class MainActivity : ComponentActivity() {
             Handler(Looper.getMainLooper()).post {
                 chatOpen = false
                 knowsOpen = false
+                playOpen = false
                 chatController.close()
             }
         }
@@ -254,6 +295,7 @@ class MainActivity : ComponentActivity() {
         NotificationHub.attach(applicationContext)
         Theme.current = eraStore.load()
         noteScene(LocalDateTime.now())
+        if (savedInstanceState == null) handleShare(intent)
         // The health screen's model line: flags and one number from the chat controller, read when the screen opens.
         ModelHealthHook.provider = {
             val state = chatController.state
@@ -302,6 +344,7 @@ class MainActivity : ComponentActivity() {
                 else if (securityOpen) securityOpen = false
                 else if (healthOpen) healthOpen = false
                 else if (knowsOpen) knowsOpen = false
+                else if (playOpen) playOpen = false
                 else if (chatOpen) chatOpen = false
                 else if (learnedOpen) learnedOpen = false
                 else if (placeOpen) placeOpen = false
@@ -413,19 +456,27 @@ class MainActivity : ComponentActivity() {
                             heldBackCount = held,
                             hasAccess = setup.hasAccess,
                             is24Hour = is24Hour,
-                            onOpenKnows = { requestMemory { knowsOpen = true } },
+                            onOpenPlay = { requestMemory { playOpen = true } },
                             onClose = { chatOpen = false },
                         )
                     }
                 }
-                if (knowsOpen) {
-                    SecureScreen(SensitiveScreens.KNOWS) {
-                        KnowsScreen(
+                if (playOpen) {
+                    SecureScreen(SensitiveScreens.PLAY) {
+                        PlayScreen(
                             store = MemoryStore.forContext(this@MainActivity),
-                            onOpenLicences = { licencesOpen = true },
-                            onClose = { knowsOpen = false },
+                            refresh = playShares,
+                            onOpenChats = { knowsOpen = true },
+                            onClose = { playOpen = false },
                         )
                     }
+                }
+                if (knowsOpen) {
+                    SecureKnowsScreen(
+                        store = MemoryStore.forContext(this@MainActivity),
+                        onOpenLicences = { licencesOpen = true },
+                        onClose = { knowsOpen = false },
+                    )
                 }
                 if (licencesOpen) {
                     LicencesScreen(onClose = { licencesOpen = false })
@@ -478,6 +529,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        handleShare(intent)
         // Pressing Home while already on Gnomon returns to the top of the home screen.
         if (intent.hasCategory(Intent.CATEGORY_HOME)) {
             drawerOpen = false
@@ -486,6 +538,7 @@ class MainActivity : ComponentActivity() {
             learnedOpen = false
             chatOpen = false
             knowsOpen = false
+            playOpen = false
             licencesOpen = false
             healthOpen = false
             securityOpen = false

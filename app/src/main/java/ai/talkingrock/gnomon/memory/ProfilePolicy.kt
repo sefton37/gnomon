@@ -2,6 +2,7 @@ package ai.talkingrock.gnomon.memory
 
 import ai.talkingrock.gnomon.TextNorm
 import ai.talkingrock.gnomon.ToolGate
+import ai.talkingrock.gnomon.play.PlayReferee
 
 /** One line of the core profile. [source] says where it came from and [confidence] how sure Gnomon is (1.0: you said it). */
 data class Fact(val id: Long, val text: String, val source: String, val confidence: Double)
@@ -18,7 +19,8 @@ sealed interface Admission {
 
 /** The rules for the core profile: at most 40 short facts, each with a known source and a confidence. */
 object ProfilePolicy {
-    const val MAX_FACTS = 40
+    /** The cap now lives on the Play referee (spec K1); this stays the same number for the legacy path. */
+    const val MAX_FACTS = PlayReferee.MAX_STORY_FACTS
     const val MAX_FACT_CHARS = 140
     const val SOURCE_TYPED = "you-typed"
     const val SOURCE_EDITED = "edited"

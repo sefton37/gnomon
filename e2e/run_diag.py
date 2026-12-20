@@ -108,7 +108,7 @@ def add_memory_fact(canary):
     e.tap_rid("chat_button")
     if not e.wait_for(e.rid("chat_screen"), 30):
         return False
-    e.tap_rid("btn_open_knows")
+    e.open_knows()
     if not e.wait_for(e.rid("knows_screen"), 20):
         return False
     e.tap_rid("knows_add_input")
@@ -118,7 +118,7 @@ def add_memory_fact(canary):
     e.tap_rid("btn_add_fact")
     nodes = e.wait_for(lambda ns: any(n["rid"] == "knows_fact_text" and canary in n["text"] for n in ns), 20)
     close_keyboard()
-    e.tap_rid("btn_close_knows")
+    e.close_knows()
     time.sleep(0.8)
     e.tap_rid("btn_done_chat")
     time.sleep(0.8)

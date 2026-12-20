@@ -24,8 +24,9 @@ object SensitiveScreens {
     const val CHAT = "chat"
     const val KNOWS = "knows"
     const val HEALTH = "health"
+    const val PLAY = "play"
 
-    val ids = listOf(SECURITY, LEARNED, WIPE, CHAT, KNOWS, HEALTH)
+    val ids = listOf(SECURITY, LEARNED, WIPE, CHAT, KNOWS, HEALTH, PLAY)
 }
 
 /**

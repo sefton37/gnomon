@@ -272,7 +272,7 @@ def open_screen(name):
         e.tap_rid("chat_button")
         if not e.wait_for(e.rid("btn_done_chat"), 30):
             return False
-        e.tap_rid("btn_open_knows")
+        e.open_knows()
         return bool(e.wait_for(e.rid("knows_screen"), 20))
     if not open_drawer():
         return False
@@ -628,7 +628,7 @@ def seed(s_title, s_text, s_fact, s_chat):
         sh("input text '%s'" % s_fact)
         e.tap_rid("btn_add_fact")
         time.sleep(1.5)
-        e.tap_rid("btn_close_knows")
+        e.close_knows()
     if e.wait_for(e.rid("chat_input"), 8):
         e.tap_rid("chat_input")
         sh("input text '%s'" % s_chat)

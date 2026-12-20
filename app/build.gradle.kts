@@ -105,4 +105,6 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     // Test only: the plain JVM has no android.icu, which the word segmenter and the date line use.
     testImplementation(libs.robolectric)
+    // Test only (spec K1, S31): the Play kernel's SQL runs on a plain SQLite with FTS5 on the JVM; Robolectric's native SQLite has no FTS5.
+    testImplementation("org.xerial:sqlite-jdbc:3.41.2.2")
 }

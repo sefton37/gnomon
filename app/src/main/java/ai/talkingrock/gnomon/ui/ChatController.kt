@@ -16,6 +16,7 @@ import ai.talkingrock.gnomon.llm.LlamaCpp
 import ai.talkingrock.gnomon.memory.Admission
 import ai.talkingrock.gnomon.memory.MemoryStore
 import ai.talkingrock.gnomon.memory.ProfilePolicy
+import ai.talkingrock.gnomon.play.PlayRecall
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -85,7 +86,10 @@ class ChatController(context: Context) {
     }
 
     private fun engineFor(model: Llm?, at: ModelState) =
-        ChatEngine(store, model, at, strings, TokenCounter { model?.tokenCount(it) ?: (it.length + 3) / 4 }, ChatTemplate.CARD).also {
+        ChatEngine(
+            store, model, at, strings, TokenCounter { model?.tokenCount(it) ?: (it.length + 3) / 4 }, ChatTemplate.CARD,
+            play = PlayRecall({ store.play() }),
+        ).also {
             // The knows screen is drawn over this chat. A forget there that covers it empties the screen's lines too.
             it.onFresh = { lines.clear() }
             it.onDropped = { id ->

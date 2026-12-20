@@ -3,6 +3,8 @@ package ai.talkingrock.gnomon.ui
 import ai.talkingrock.gnomon.PixelButton
 import ai.talkingrock.gnomon.PixelText
 import ai.talkingrock.gnomon.R
+import ai.talkingrock.gnomon.SecureScreen
+import ai.talkingrock.gnomon.SensitiveScreens
 import ai.talkingrock.gnomon.Strings
 import ai.talkingrock.gnomon.Theme
 import ai.talkingrock.gnomon.TimeText
@@ -204,4 +206,10 @@ fun KnowsScreen(store: MemoryStore, onOpenLicences: () -> Unit, onClose: () -> U
             }
         }
     }
+}
+
+/** What Gnomon knows (saved chats, the old facts list, licences), reached from THE PLAY's NOW tab, still inside the secure-screen guard. */
+@Composable
+fun SecureKnowsScreen(store: MemoryStore, onOpenLicences: () -> Unit, onClose: () -> Unit) {
+    SecureScreen(SensitiveScreens.KNOWS) { KnowsScreen(store, onOpenLicences, onClose) }
 }

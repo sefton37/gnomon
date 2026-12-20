@@ -62,7 +62,7 @@ fun EraScreen(
                 PixelButton(PickerText.close(strings), "btn_close_era", onClose, quiet = true)
             }
             // Where the sun and moon are drawn for: the place screen is reached from here, so the drawer stays as it is.
-            PixelButton("PLACE", "era_place_entry", onOpenPlace, quiet = true)
+            PixelButton(strings.text(R.string.button_place), "era_place_entry", onOpenPlace, quiet = true)
             PixelText(PickerText.label(strings, current), 2.dp, Color(Theme.FG), Modifier.testTag("era_current"))
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()),

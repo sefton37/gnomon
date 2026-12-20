@@ -4,6 +4,8 @@ import ai.talkingrock.gnomon.chat.ChatEngine
 import ai.talkingrock.gnomon.chat.ChatTemplate
 import ai.talkingrock.gnomon.chat.Llm
 import ai.talkingrock.gnomon.chat.ModelState
+import ai.talkingrock.gnomon.chat.PointerRecall
+import ai.talkingrock.gnomon.chat.RecalledItem
 import ai.talkingrock.gnomon.chat.ToolFacts
 import ai.talkingrock.gnomon.memory.Hit
 import java.io.File
@@ -183,5 +185,26 @@ class PointerRecallTest {
         assertEquals(listOf(reply.text), assistant)
         assertFalse(assistant.toString(), assistant.any { it.contains("deep breath") })
         assertFalse(reply.text, reply.text.contains("deep breath"))
+    }
+
+    /**
+     * Spec K1 (S31), DoD-11: widening the candidate pool to the Play's cards leaves the closed grammar exactly as S12 shipped it.
+     * Whatever the candidates are (chat messages or cards), the model's whole output is UNKNOWN or one to five offered ids.
+     */
+    @Test
+    fun closedGrammarUnchanged() {
+        assertEquals("UNKNOWN", PointerRecall.UNKNOWN)
+        assertEquals(5, PointerRecall.MAX_IDS)
+        assertEquals(32, PointerRecall.ANSWER_TOKENS)
+        val offered = listOf("ab12", "cd34", "ef56").map { PointerRecall.Candidate(it, RecalledItem(1L, "note $it", 0L, "2026-01-01", "chat")) }
+        assertEquals(listOf("ab12", "cd34"), PointerRecall.parse("ab12,cd34", offered).map { it.id })
+        assertEquals("only the leading closed prefix counts", listOf("ab12"), PointerRecall.parse("ab12 and then some free text", offered).map { it.id })
+        assertTrue(PointerRecall.parse("UNKNOWN", offered).isEmpty())
+        assertTrue("an id that was not offered picks nothing", PointerRecall.parse("ab12,zzzz", offered).isEmpty())
+        assertTrue("an id glued to text is not an id", PointerRecall.parse("ab12hello", offered).isEmpty())
+        assertTrue(PointerRecall.parse("Sure, it is ab12", offered).isEmpty())
+        val ids = PointerRecall.newIds(listOf("some note"), 6, java.util.Random(1))
+        assertEquals(6, ids.toSet().size)
+        assertTrue(ids.all { Regex("[a-z0-9]{4}").matches(it) })
     }
 }

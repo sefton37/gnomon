@@ -31,21 +31,31 @@ export DEBUG_APK RELEASE_APK BUILD_TOOLS SDK GNOMON_GRADLE_FLAGS
         rank-score rank-corpus-check elo-golden-check rank-mutants e2e-rank \
         pinned-mutants e2e-pinned e2e-pinned-a11y pinned-shots-check pinned-perf \
         e2e-grid e2e-grid-a11y e2e-grid-device e2e-guard-selftest \
-        sky-mutants astro-fuzz e2e-sky sky-shots-check gen-places gen-astro-reference
+        sky-mutants astro-fuzz e2e-sky sky-shots-check gen-places gen-astro-reference \
+        play-manifest-check e2e-play
 
-build-debug:
+# A fresh worktree (a lane, the Runway's integration tree) has an empty llama.cpp submodule directory, and CMake cannot configure
+# without it. Every native build target depends on this file, which tools/ensure_llama.py fills from the repo's shared git store.
+LLAMA_CMAKE := app/src/main/cpp/vendor/llama.cpp/CMakeLists.txt
+$(LLAMA_CMAKE):
+	@$(PYTHON) tools/ensure_llama.py
+
+build-debug: $(LLAMA_CMAKE)
 	@$(GRADLE) assembleDebug
 
-build-release:
+build-release: $(LLAMA_CMAKE)
 	@$(GRADLE) assembleRelease
 
-build-bundle:
+build-bundle: $(LLAMA_CMAKE)
 	@$(GRADLE) bundleRelease
 
 # Unit tests. The results directory is cleared first so Gradle cannot skip the run as up to date.
+# One chain of checks (a story's DoD list, .tk/test.sh) calls this many times; the suite runs once per exact set of sources
+# (tools/test_stamp.py) and the other calls reuse its results. Any edit to a source file, or any slice-run that rewrites the results,
+# makes the stamp stale and the next call runs the whole suite again. FORCE=1 always runs it.
 test-run:
-	@rm -rf app/build/test-results/testDebugUnitTest
-	@$(GRADLE) testDebugUnitTest
+	@if [ -z "$(FORCE)" ] && $(PYTHON) tools/test_stamp.py check; then echo "unit suite: already passed on these exact sources, reusing its results"; \
+	else $(PYTHON) tools/test_stamp.py clear && rm -rf app/build/test-results/testDebugUnitTest && $(GRADLE) testDebugUnitTest && $(PYTHON) tools/test_stamp.py write; fi
 
 test-count: test-run
 	@$(PYTHON) tools/test_report.py count
@@ -60,7 +70,7 @@ apk-facts: build-release
 
 # A second, independent reading of the permission list (apkanalyzer). Header line, one line per permission, end line.
 # make manifest-permissions-raw APK=<path> reads another APK (used as a negative control).
-manifest-permissions-raw:
+manifest-permissions-raw: $(LLAMA_CMAKE)
 	@if [ "$(APK)" = "$(RELEASE_APK)" ] && [ ! -f "$(APK)" ]; then $(GRADLE) assembleRelease > /dev/null 2>&1; fi
 	@echo "PERMISSIONS_BEGIN"
 	@$(APKANALYZER) manifest permissions "$(APK)" 2>&1
@@ -453,3 +463,15 @@ zt-unit: test-run
 zt-inject:
 	@$(GRADLE) -q cleanTestDebugUnitTest testDebugUnitTest --tests 'ai.talkingrock.gnomon.QuarantineTest' --tests 'ai.talkingrock.gnomon.InjectionFixtureTest' --tests 'ai.talkingrock.gnomon.ToolGateTest' > /dev/null
 	@$(PYTHON) tools/zt_inject.py run
+
+# ---- The Play kernel (spec S31 / K1) -------------------------------------------------------------------------------
+
+# What K1 may change in the MERGED release manifest, and nothing else: zero uses-permission, exactly the components that were
+# exported before, and one ACTION_SEND text/plain filter with CATEGORY_DEFAULT on MainActivity. Thirteen mutants must be rejected.
+play-manifest-check: build-release
+	@$(PYTHON) tools/play_manifest.py run
+
+# Emulator end to end for THE PLAY: open it, deliver a share, see it in the staging banner, Keep it, export it through the
+# system file dialog, forget it. Screenshots for review go to e2e/out/play/.
+e2e-play: build-debug
+	@$(PYTHON) e2e/run_play.py run

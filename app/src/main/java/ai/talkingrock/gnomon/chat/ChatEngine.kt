@@ -9,6 +9,7 @@ import ai.talkingrock.gnomon.UntrustedText
 import ai.talkingrock.gnomon.memory.Forgot
 import ai.talkingrock.gnomon.memory.GatedMemory
 import ai.talkingrock.gnomon.memory.MemoryPort
+import ai.talkingrock.gnomon.play.PlayRecall
 import java.security.SecureRandom
 import java.time.Instant
 import java.time.ZoneId
@@ -43,7 +44,7 @@ class Reply(
 /**
  * One conversation. Per turn: a message the [CrisisGate] recognises gets the static [CrisisCard] and nothing else (no model,
  * no memory); otherwise a tool question is answered from [ToolFacts] without the model; otherwise the memory is
- * searched and [PointerRecall] offers the recalled notes to the model as a closed id list. The model may only name ids or say
+ * searched (with the Play's cards, spec K1, when [play] is given) and [PointerRecall] offers the recalled notes to the model as a closed id list. The model may only name ids or say
  * UNKNOWN; the reply is the stored note itself, or the fixed scope-boundary line, and the source chips are made from the notes
  * chosen. Nothing the model writes as free text is shown, stored or fed back. With no model that can answer, a status line is
  * returned and the model is never called.
@@ -62,6 +63,7 @@ class ChatEngine(
     private val zone: ZoneId = ZoneId.systemDefault(),
     private val clockMs: () -> Long = System::currentTimeMillis,
     private val rng: Random = SecureRandom(),
+    private val play: PlayRecall? = null,
 ) {
     // Everything below is read and written under [lock]; the memory is never called while holding it (the memory tells its
     // listeners about a forget while it holds its own lock, so the other order could deadlock).
@@ -169,6 +171,7 @@ class ChatEngine(
         val memories = toMatchExpression(text, facts.locale)?.let { memory.search(it, RECALL_LIMIT, session) }.orEmpty()
             .filter { it.role == "user" }
             .map { RecalledItem(it.messageId, it.text, it.whenMs, Instant.ofEpochMilli(it.whenMs).atZone(zone).toLocalDate().toString(), it.sessionTitle) }
+            .let { chat -> play?.candidates(text, facts.locale).orEmpty() + chat }
         val asked = synchronized(lock) { PointerRecall.ask(text, memories, exchanges, untrusted, Quarantine.newNonce(), counter, rng) }
         val raw = model.generate(asked.prompt, PointerRecall.ANSWER_TOKENS) { onToken("") }
         val chosen = PointerRecall.parse(stripThinking(raw), asked.offered)

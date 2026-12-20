@@ -43,6 +43,8 @@ private const val USE_ZONE = "USE MY TIME ZONE"
 private const val CLOSE = "CLOSE"
 private const val SEARCH_HINT = "Search cities"
 private const val RESULT_LIMIT = 40
+private const val CHEVRON = ">"
+private const val CITY_SEPARATOR = ", "
 
 /** What the place screen says is current: the place's name and where it came from, or that there is none. */
 fun placeCurrentLine(place: Place?): String = when (place?.source) {
@@ -90,7 +92,7 @@ fun PlaceScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                PixelText(">", 2.dp, Color(Theme.SAGE), description = null)
+                PixelText(CHEVRON, 2.dp, Color(Theme.SAGE), description = null)
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) {
                         BasicText(SEARCH_HINT, style = TextStyle(color = Color(Theme.DIM), fontSize = 14.sp, fontFamily = FontFamily.Monospace))
@@ -117,7 +119,7 @@ fun PlaceScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         BasicText(
-                            city.name + ", " + city.country,
+                            city.name + CITY_SEPARATOR + city.country,
                             style = TextStyle(color = Color(Theme.FG), fontSize = 15.sp, fontFamily = FontFamily.Monospace),
                         )
                     }

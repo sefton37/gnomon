@@ -352,6 +352,23 @@ def tap_rid(name, timeout=20):
     tap(next(n for n in nodes if n["rid"] == name))
 
 
+def open_knows():
+    """From the chat screen to What Gnomon knows. Spec K1 replaced its button with THE PLAY: the saved chats and the old facts list
+    are one tap further, on the Play's NOW tab. Returns True when the knows screen is up."""
+    tap_rid("btn_open_play")
+    if not wait_for(rid("play_screen"), 20):
+        return False
+    tap_rid("play_tab_now")
+    tap_rid("btn_play_chats")
+    return bool(wait_for(rid("knows_screen"), 20))
+
+
+def close_knows():
+    """Leaves What Gnomon knows and THE PLAY under it, back on the chat screen."""
+    tap_rid("btn_close_knows")
+    tap_rid("btn_close_play")
+
+
 def resumed():
     out = adb("shell", "dumpsys", "activity", "activities", check=False)
     m = re.search(r"topResumedActivity=ActivityRecord\{\S+ \S+ (\S+)", out)

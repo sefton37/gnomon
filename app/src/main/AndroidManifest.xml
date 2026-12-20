@@ -36,6 +36,12 @@
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!-- The share sheet (spec K1): plain text only, no permission. It lands in THE PLAY's suggestions, never in the story. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
 
         <service
@@ -49,7 +55,7 @@
         </service>
 
         <!-- Libraries merge in a profile-install receiver and a receiver-permission. Gnomon needs neither, and the
-             release manifest must hold exactly two exported components and no permissions. -->
+             release manifest must hold exactly two exported components and no permissions (K1 adds one share filter to MainActivity, not a component). -->
         <receiver
             android:name="androidx.profileinstaller.ProfileInstallReceiver"
             tools:node="remove" />

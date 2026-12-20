@@ -32,6 +32,9 @@ RUNNER = "ai.talkingrock.gnomon.test/androidx.test.runner.AndroidJUnitRunner"
 CANARY = "NOTIFCANARY4471"
 STATEMENT = "My sister Marguerite lives in Duluth and breeds zxqvortex beetles."
 COUSIN = "My cousin Odette lives in Reykjavik and keeps zxqcello spiders."
+# The memory's own seven instrumented tests plus the Play's three (PlayForgetBytesTest, spec K1: the page reader's own control, the forget, the shared file).
+STORE_CLASSES = "ai.talkingrock.gnomon.MemoryStoreTest,ai.talkingrock.gnomon.PlayForgetBytesTest"
+STORE_TESTS = 10
 ANSWER_WAIT = 480
 EMU_MEMORY_MB = os.environ.get("E2E_EMU_MEMORY", "6144")
 EMU_CORES = os.environ.get("E2E_EMU_CORES", "6")
@@ -88,7 +91,7 @@ def store():
     use_chat_avd()
     gradle = ["./gradlew", *os.environ.get("GNOMON_GRADLE_FLAGS", "").split(), "-q", "assembleDebugAndroidTest"]
     if subprocess.run(gradle, cwd=ROOT, capture_output=True).returncode != 0:
-        print("STORE_RESULT pass=0 fails=7 (the instrumented tests did not build)")
+        print("STORE_RESULT pass=0 fails=%d (the instrumented tests did not build)" % STORE_TESTS)
         return 1
     proc = boot()
     try:
@@ -96,7 +99,7 @@ def store():
         e.adb("uninstall", "ai.talkingrock.gnomon.test", check=False)
         e.adb("install", "-r", e.DEBUG_APK)
         e.adb("install", "-r", "-t", TEST_APK)
-        out = e.adb("shell", "am", "instrument", "-w", "-r", "-e", "class", "ai.talkingrock.gnomon.MemoryStoreTest", RUNNER, timeout=600)
+        out = e.adb("shell", "am", "instrument", "-w", "-r", "-e", "class", STORE_CLASSES, RUNNER, timeout=600)
     finally:
         e.restore_animation_scales()
         e.stop_emulator(proc)
@@ -104,8 +107,14 @@ def store():
     failed = len(re.findall(r"INSTRUMENTATION_STATUS_CODE: -[12]", out))
     for m in re.finditer(r"INSTRUMENTATION_STATUS: test=(\w+)\n(?:.*\n)*?INSTRUMENTATION_STATUS_CODE: -[12]", out):
         print("FAILED_TEST", m.group(1), file=sys.stderr)
+    # The Play's byte-level forget (spec K1): the positive control and the zero counts are printed, bounded to SQLite file bytes.
+    hits = re.findall(r"INSTRUMENTATION_STATUS: PLAY_FORGET_HITS=(.*)", out)
+    for line in hits:
+        print("PLAY_FORGET_HITS", line.strip())
+    if not hits:
+        print("PLAY_FORGET_HITS missing", file=sys.stderr)
     print("STORE_RESULT pass=%d fails=%d" % (passed, failed))
-    return 0 if failed == 0 and passed == 7 else 1
+    return 0 if failed == 0 and passed == STORE_TESTS and len(hits) == 1 else 1
 
 
 # ---------------------------------------------------------------- the chat path
@@ -290,7 +299,7 @@ def drive(steps):
     e.tap_rid("btn_remember")
     time.sleep(1)
     step("Remember confirms", any(n["rid"] == "chat_notice" for n in e.dump()))
-    e.tap_rid("btn_open_knows")
+    e.open_knows()
     nodes = e.wait_for(e.rid("knows_screen"), 20)
     facts = [n for n in nodes or [] if n["rid"] == "knows_fact_text"]
     step("the remembered line is listed with its source", len(facts) == 1 and any(n["text"] == "From a chat" for n in nodes))
@@ -333,7 +342,7 @@ def drive(steps):
                     time.sleep(1)
                 break
     e.screenshot(SHOTS[3])
-    e.tap_rid("btn_close_knows")
+    e.close_knows()
     e.tap_rid("btn_done_chat")
     e.adb("shell", "am", "force-stop", PKG)
     e.launch()
@@ -342,7 +351,7 @@ def drive(steps):
     answer, sources, nodes = ask("Where does my sister live")
     step("after forgetting the message the place is no longer recalled", "duluth" not in answer.lower())
     close_keyboard()
-    e.tap_rid("btn_open_knows")
+    e.open_knows()
     e.wait_for(e.rid("knows_screen"), 20)
 
     # 4b. Forget the chat that is open, from What Gnomon knows, without pressing Done. The same chat then goes on: its answers must
@@ -352,6 +361,10 @@ def drive(steps):
 
     def tap_logged(name):
         taps.append(name)
+        if name == "btn_open_knows":
+            return e.open_knows()
+        if name == "btn_close_knows":
+            return e.close_knows()
         e.tap_rid(name)
 
     tap_logged("btn_close_knows")

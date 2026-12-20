@@ -5,9 +5,13 @@ import ai.talkingrock.gnomon.memory.Fact
 import ai.talkingrock.gnomon.memory.ProfilePolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 class ProfilePolicyTest {
+    @get:Rule val tmp = TemporaryFolder()
+
     private fun facts(n: Int) = (1..n).map { Fact(it.toLong(), "fact $it", ProfilePolicy.SOURCE_TYPED, 1.0) }
 
     @Test
@@ -36,5 +40,21 @@ class ProfilePolicyTest {
         assertTrue(ProfilePolicy.admit(emptyList(), "no source", "") is Admission.BadSource)
         assertTrue(ProfilePolicy.admit(emptyList(), "odd source", "the-model-said") is Admission.BadSource)
         assertTrue(ProfilePolicy.admit(emptyList(), "edited fact", ProfilePolicy.SOURCE_EDITED) is Admission.Ok)
+    }
+
+    /**
+     * Spec K1 (S31), DoD-6: the 40-fact cap is re-homed onto the referee, and the old policy keeps enforcing the same number for
+     * the legacy profile path (ProfilePolicy.admit), so neither door lets a forty-first fact in.
+     */
+    @Test
+    fun capStillEnforced() {
+        assertEquals(40, ProfilePolicy.MAX_FACTS)
+        assertTrue(ProfilePolicy.admit(facts(40), "one too many", ProfilePolicy.SOURCE_TYPED) is Admission.TooMany)
+        val h = PlayHarness(tmp.newFolder())
+        repeat(ProfilePolicy.MAX_FACTS) { h.referee.signedFact("fact $it") }
+        assertTrue(
+            h.referee.create(ai.talkingrock.gnomon.play.PlayDraft.Fact(0L, "one too many"), ai.talkingrock.gnomon.play.Rung.SIGNED, ai.talkingrock.gnomon.play.Actor.USER, "you-typed")
+                .rejection() is ai.talkingrock.gnomon.play.Rejection.TooMany,
+        )
     }
 }
