@@ -2,7 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- No permissions are requested. The drawer lists apps through this query, not a package-wide permission. -->
+    <!-- One opt-in permission: usage access, for reach counts (visits and time, never screen content). The person grants it in
+         Android settings and Gnomon does nothing with it until they also turn reach on. The drawer lists apps through the
+         query below, not a package-wide permission. No INTERNET, no QUERY_ALL_PACKAGES. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -55,7 +61,7 @@
         </service>
 
         <!-- Libraries merge in a profile-install receiver and a receiver-permission. Gnomon needs neither, and the
-             release manifest must hold exactly two exported components and no permissions (K1 adds one share filter to MainActivity, not a component). -->
+             release manifest must hold exactly two exported components and only the permission above (K1 adds one share filter to MainActivity, not a component). -->
         <receiver
             android:name="androidx.profileinstaller.ProfileInstallReceiver"
             tools:node="remove" />

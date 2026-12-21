@@ -149,8 +149,9 @@ def assertions(tree):
             if set(filters(c)) != MAIN_FILTERS | {SEND_FILTER} or len(filters(c)) != 3:
                 bad.append("MainActivity filters are not exactly MAIN/LAUNCHER, MAIN/HOME/DEFAULT and the K1 share filter")
     perms = [k for k in tree.kids if k.tag in ("uses-permission", "uses-permission-sdk-23", "permission")]
-    if perms:
-        bad.append("permissions present: %s" % [p.attrs.get("name") for p in perms])
+    extra = [p.attrs.get("name") for p in perms if p.attrs.get("name") != "android.permission.PACKAGE_USAGE_STATS"]
+    if extra:
+        bad.append("permissions present: %s" % extra)
     # No deep link: the only data element allowed is the K1 share filter's mimeType text/plain, on MainActivity's SEND filter.
     share_data = [d for c in comps if c.attrs.get("name") == "ai.talkingrock.gnomon.MainActivity"
                   for f in c.find("intent-filter") if {a.attrs.get("name") for a in f.find("action")} == {SEND_ACTION}

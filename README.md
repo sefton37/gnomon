@@ -29,7 +29,7 @@ These come from the Talking Rock project and carry over unchanged.
 
 1. **Local first.** Center your data around you, not a data center. Notification text is read on the device and stays on the device.
 2. **Zero trust.** Intent verified, permission asked for. Gnomon never acts on a notification without a tap, and in P1 it never acts on one at all.
-3. **No trackers.** No analytics, no crash reporting, no ad networks, no third-party services. The release manifest declares no permissions, which is checked by a test of the built package, not by a promise.
+3. **No trackers.** No analytics, no crash reporting, no ad networks, no third-party services. The release manifest declares one opt-in permission (usage access, for reach counts) and nothing else, which is checked by a test of the built package, not by a promise.
 4. **Minimal dependencies.** Every dependency is a trust decision. Gnomon uses AndroidX, Kotlin and JUnit, and nothing else.
 5. **Transparency by default.** This repository is public so anyone can check that the app does what it says.
 6. **Leave cleanly.** Pick another home app in Settings and the stock launcher returns. Nothing else on the phone changed.

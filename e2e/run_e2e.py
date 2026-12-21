@@ -33,7 +33,10 @@ SDK = os.environ.get("SDK", os.path.expanduser("~/Android/Sdk"))
 ADB_BIN = os.path.join(SDK, "platform-tools", "adb")
 EMULATOR = os.path.join(SDK, "emulator", "emulator")
 AVD = os.environ.get("E2E_AVD", "pixel_test")
-PORT = int(os.environ.get("E2E_EMU_PORT", "5580"))
+# One emulator per lane: lanes run in parallel, and one shared port made a finishing run kill another run's emulator.
+# Emulator ports are the even numbers 5554-5682; E2E_EMU_PORT overrides.
+_LANE = os.environ.get("TK_LANE_ID", "")
+PORT = int(os.environ.get("E2E_EMU_PORT") or (5554 + 2 * (int(_LANE) % 60) if _LANE.isdigit() else 5580))
 SERIAL = "emulator-%d" % PORT
 DEVICE_SERIAL_ENV = "GNOMON_DEVICE_SERIAL"
 DEVICE_ALLOW_ENV = "GNOMON_DEVICE_ALLOW"
@@ -220,7 +223,7 @@ def start_emulator():
         log = open(os.path.join(OUT, "emulator.log"), "w")
         proc = subprocess.Popen(
             [EMULATOR, "-avd", AVD, "-no-window", "-no-audio", "-no-snapshot", "-no-boot-anim",
-             "-gpu", "swiftshader_indirect", "-port", str(PORT)],
+             "-gpu", "swiftshader_indirect", "-read-only", "-port", str(PORT)],
             stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     if not DEVICE_MODE:
         subprocess.run([ADB_BIN, "-s", SERIAL, "wait-for-device"], timeout=300)
@@ -348,7 +351,7 @@ def tap(node):
 def tap_rid(name, timeout=20):
     nodes = wait_for(rid(name), timeout)
     if not nodes:
-        raise RuntimeError("no node with id " + name)
+        raise RuntimeError("no node with id %s; on screen: %s" % (name, sorted({n["rid"] for n in dump() if n["rid"]})))
     tap(next(n for n in nodes if n["rid"] == name))
 
 
@@ -583,6 +586,9 @@ def drive():
     time.sleep(2)
     obs["home_returns_after_launch"] = resumed().startswith(PKG)
 
+    # 7b. Reach, with usage access denied and then granted.
+    obs.update(reach_checks())
+
     # 8. Leave cleanly, as Settings, Default apps, Home app does: give the role back to the earlier launcher. Home no
     # longer opens Gnomon and the app uninstalls.
     if original_home and original_home != PKG:
@@ -596,6 +602,63 @@ def drive():
     adb("uninstall", poster.PKG, check=False)
     adb("uninstall", PKG, check=False)
     return obs, shots
+
+
+def open_security():
+    """Home, then the drawer, then the Security screen, scrolled until the Reach switch is on screen."""
+    # A usage-access change can restart the app's process, and a tap that lands while the home screen is still coming
+    # back is lost; so the drawer is asked for up to three times, each after Home and a wait for the prompt bar.
+    for _ in range(3):
+        adb("shell", "input", "keyevent", "3")
+        time.sleep(1.5)
+        tap_rid("prompt_bar")
+        if wait_for(rid("drawer"), 8):
+            break
+    tap_rid("drawer_security_button")
+    if not wait_for(rid("security_screen")):
+        return []
+    for _ in range(4):
+        nodes = dump()
+        if any(n["rid"] in ("btn_reach_on", "btn_reach_off") for n in nodes):
+            return nodes
+        adb("shell", "input", "swipe", "540", "1500", "540", "700")
+        time.sleep(0.6)
+    return dump()
+
+
+def reach_files():
+    """The reach files in the app's no-backup folder (debug build, so run-as can list it)."""
+    out = adb("shell", "run-as", PKG, "ls", "no_backup", check=False)
+    return [f for f in out.split() if f.startswith("reach_")]
+
+
+def reach_checks():
+    """Reach is opt-in: off by default, nothing counted while usage access is denied, counted once it is granted, and turning
+    it off deletes the counts."""
+    obs = {}
+    adb("shell", "cmd", "appops", "set", PKG, "GET_USAGE_STATS", "deny", check=False)
+    nodes = open_security()
+    obs["reach_off_by_default"] = any(n["rid"] == "btn_reach_on" for n in nodes) and not any(n["rid"] == "reach_line" for n in nodes) \
+        and not reach_files()
+    tap_rid("btn_reach_off" if any(n["rid"] == "btn_reach_off" for n in nodes) else "btn_reach_on")
+    nodes = wait_for(rid("reach_needs_access"), 10) or []
+    obs["reach_denied_counts_nothing"] = bool(nodes) and not any(n["rid"] == "reach_line" for n in nodes)
+    # Granted: a visit to another app, then back, twice, so the first is long over when Gnomon next reads usage.
+    adb("shell", "cmd", "appops", "set", PKG, "GET_USAGE_STATS", "allow", check=False)
+    for _ in range(2):
+        adb("shell", "am", "start", "-n", "com.android.settings/.Settings", check=False)
+        time.sleep(2.5)
+        adb("shell", "input", "keyevent", "3")
+        time.sleep(2.5)
+    nodes = open_security()
+    obs["reach_granted_shows_counts"] = any(n["rid"] == "btn_reach_off" for n in nodes) and not any(n["rid"] == "reach_needs_access" for n in nodes) \
+        and any(n["rid"] == "reach_line" and "visit" in n["text"] for n in nodes) and bool(reach_files())
+    tap_rid("btn_reach_off")
+    nodes = wait_for(rid("btn_reach_on"), 10) or []
+    obs["reach_off_deletes_counts"] = bool(nodes) and not any(n["rid"] == "reach_line" for n in nodes) and not reach_files()
+    adb("shell", "input", "keyevent", "3")
+    time.sleep(1.5)
+    return obs
 
 
 def desc_of_rid(nodes, name):
@@ -635,7 +698,8 @@ def evaluate(obs):
         "home_key_opens_gnomon", "setup_gone_after_grants", "no_conversation_before_posting", "led_clock_matches_device", "needs_you_has_five_rows",
         "conversation_ranked_first", "plain_control_is_held", "held_back_counts_the_rest", "gnomon_line_is_the_template", "media_never_listed",
         "drawer_lists_apps_sorted", "drawer_excludes_gnomon", "search_narrows_by_substring", "drawer_launches_an_app",
-        "home_returns_after_launch", "leaves_cleanly",
+        "home_returns_after_launch", "reach_off_by_default", "reach_denied_counts_nothing", "reach_granted_shows_counts",
+        "reach_off_deletes_counts", "leaves_cleanly",
     ]
     return {k: obs.get(k) is True for k in wanted}
 

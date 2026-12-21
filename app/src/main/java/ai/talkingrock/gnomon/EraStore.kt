@@ -7,6 +7,9 @@ import android.content.SharedPreferences
 interface EraSettings {
     fun read(key: String): String?
     fun write(key: String, value: String)
+
+    /** [write], but not returning until the value is on disk. For a value that must survive the process dying right after. */
+    fun writeDurable(key: String, value: String) = write(key, value)
 }
 
 /**
@@ -46,6 +49,10 @@ class EraStore(private val settings: EraSettings) {
 
         override fun write(key: String, value: String) {
             prefs.edit().putString(key, value).apply()
+        }
+
+        override fun writeDurable(key: String, value: String) {
+            prefs.edit().putString(key, value).commit()
         }
     }
 }

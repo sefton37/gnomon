@@ -167,7 +167,7 @@ Out of scope for P1: any model, connect-a-brain, the assistant role, a Play list
 - **Notifications.** Reading notifications uses a `NotificationListenerService`, enabled by the user on the system Notification access screen. The app explains why before sending you there. Text is read in memory only and is never stored, logged or sent. P2 stores one more thing, the learner's ratings and counts (no text), in an encrypted file that is excluded from backup and never leaves the phone.
 - **No accessibility service.** Play limits `AccessibilityService` to accessibility use. Gnomon does not declare one and never will for automation.
 - **Sensitive data.** No SMS, call log or contacts permissions. No device admin. No component disabling.
-- **Data safety.** Gnomon collects and shares nothing; the learned file stays on the phone. The release manifest declares no permissions at all, and the build checks that.
+- **Data safety.** Gnomon collects and shares nothing; the learned file stays on the phone. The release manifest declares one permission, PACKAGE_USAGE_STATS, for opt-in reach counts (visit counts and foreground time per app per day, never screen content; off until the person grants usage access in Android and turns reach on). The build checks that nothing else is declared, INTERNET and QUERY_ALL_PACKAGES least of all.
 - **Signing.** Release signing is left to Play App Signing; no key is in this repository.
 
 ## Diagnostics

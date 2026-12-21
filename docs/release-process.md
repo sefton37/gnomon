@@ -1,14 +1,14 @@
 # Gnomon release process
 
-Gnomon has no INTERNET permission, no analytics and no crash SDK. This page lists what to run and what to read before a build goes to Google Play. Play Console steps beyond this checklist are out of scope here.
+Gnomon has no INTERNET permission (its one permission is the opt-in PACKAGE_USAGE_STATS for reach counts), no analytics and no crash SDK. This page lists what to run and what to read before a build goes to Google Play. Play Console steps beyond this checklist are out of scope here.
 
 ## Before an upload
 
 Run these from a clean checkout. Each prints a result line; a release is not cut while any of them is red.
 
 1. `make test-count` prints `TESTS_PASSED=<n>` for the whole unit suite.
-2. `make apk-facts` prints the release manifest facts: no permissions, no INTERNET, not debuggable, no backup, and exactly two exported components (the notification listener and the main activity). The Application class and the data extraction rules are the only manifest attributes diagnostics add.
-3. `make manifest-permissions-raw` is a second, independent reading of the permission list; between its header and end lines there must be nothing.
+2. `make apk-facts` prints the release manifest facts: exactly one permission, PACKAGE_USAGE_STATS (opt-in usage access, checked against the allowlist READ_CONTACTS, READ_CALENDAR, PACKAGE_USAGE_STATS: any other permission, including INTERNET and QUERY_ALL_PACKAGES, fails the target), no INTERNET, no QUERY_ALL_PACKAGES, not debuggable, no backup, and exactly two exported components (the notification listener and the main activity). The Application class and the data extraction rules are the only manifest attributes diagnostics add.
+3. `make manifest-permissions-raw` is a second, independent reading of the permission list; between its header and end lines there must be only `android.permission.PACKAGE_USAGE_STATS`.
 4. `make purity-facts` and `make aab-facts` check the native library and the bundle (no network symbol, no Google package, the install-time model pack).
 5. `make fuzz-diag` prints the redactor fuzz result with zero leaks, and `make diag-mutants` shows that the diagnostics tests catch six deliberate breakages.
 6. `make i18n-check` and `make lint-i18n` keep every sentence in the string resources and the language and direction checks at error.

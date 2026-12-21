@@ -1,6 +1,6 @@
 # Chat and memory (P3a)
 
-Gnomon chats on the phone with a small open-weight model, remembers what the person said, shows where each recalled thing came from, and lets the person see, edit and forget all of it. Nothing leaves the phone: the release manifest has no permissions, so the app cannot reach a network.
+Gnomon chats on the phone with a small open-weight model, remembers what the person said, shows where each recalled thing came from, and lets the person see, edit and forget all of it. Nothing leaves the phone: the release manifest has no INTERNET permission, so the app cannot reach a network. (Its one optional permission, usage access, is off by default; see privacy.md.)
 
 ## The turn budget
 

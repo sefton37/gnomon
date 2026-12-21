@@ -1,6 +1,7 @@
 package ai.talkingrock.gnomon
 
 import ai.talkingrock.gnomon.memory.MemoryStore
+import ai.talkingrock.gnomon.reach.ReachDevice
 import android.content.Context
 import java.io.File
 
@@ -41,12 +42,15 @@ class Panic(private val steps: List<Step>) {
             val app = context.applicationContext
             val steps = mutableListOf<Step>()
             steps += Step("memory") { forgetMemory() }
-            steps += Step("settings") { app.deleteSharedPreferences(SETTINGS_FILE) }
+            // Both steps hold the reach lock, so a sync running on another thread finishes first and none can write counts back after.
+            steps += Step("settings") { ReachDevice.exclusive { app.deleteSharedPreferences(SETTINGS_FILE) } }
             steps += Step("files") {
-                // The chat model is a public file the install put there, not the owner's data: it stays.
-                deleteContents(app.noBackupFilesDir, keep = StorageInventory.KEPT_BY_WIPE)
-                // shared_prefs is swept whole, so a settings file a library made is gone too, not only the one this app names.
-                for (dir in listOf(app.filesDir, app.cacheDir, File(app.applicationInfo.dataDir, "databases"), File(app.applicationInfo.dataDir, "shared_prefs"))) deleteContents(dir)
+                ReachDevice.exclusive {
+                    // The chat model is a public file the install put there, not the owner's data: it stays.
+                    deleteContents(app.noBackupFilesDir, keep = StorageInventory.KEPT_BY_WIPE)
+                    // shared_prefs is swept whole, so a settings file a library made is gone too, not only the one this app names.
+                    for (dir in listOf(app.filesDir, app.cacheDir, File(app.applicationInfo.dataDir, "databases"), File(app.applicationInfo.dataDir, "shared_prefs"))) deleteContents(dir)
+                }
             }
             steps += Step("vault") { Vault.shared.lockNow() }
             for (alias in KeyPolicy.allAliases()) steps += Step("alias:$alias") { deleteAlias(alias) }
@@ -73,7 +77,7 @@ object StorageInventory {
     /** Names (the last path part) under the app's private folders. */
     val NAMES = setOf(
         "learner.bin", "memory.key", "memory.key.part", "gnomon_memory.db", "events.log", "crash.txt", "gnomon_era",
-        "diag", "models", "databases", "files", "cache", "shared_prefs",
+        "diag", "models", "databases", "files", "cache", "shared_prefs", "reach_counts", "reach_proposals",
     )
 
     /** Suffixes of temporary and database side files. */

@@ -44,6 +44,7 @@ import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import ai.talkingrock.gnomon.chat.ModelState
 import ai.talkingrock.gnomon.memory.MemoryStore
+import ai.talkingrock.gnomon.reach.ReachDevice
 import ai.talkingrock.gnomon.ui.ChatController
 import ai.talkingrock.gnomon.ui.ChatScreen
 import ai.talkingrock.gnomon.ui.PlayScreen
@@ -489,6 +490,7 @@ class MainActivity : ComponentActivity() {
                 if (securityOpen) {
                     SecureScreen(SensitiveScreens.SECURITY) {
                         SecurityScreen(
+                            resumes = refresh,
                             onLockNow = { Vault.shared.lockNow() },
                             onWipe = ::requestWipe,
                             onClose = { securityOpen = false },
@@ -514,6 +516,8 @@ class MainActivity : ComponentActivity() {
         // A changed time zone is picked up on return, with no receiver.
         loadPlace()
         refresh++
+        // Reach counts since the last look, off the main thread. With reach off or usage access not allowed this reads nothing.
+        ReachDevice.syncAsync(applicationContext)
         // The home app role is logged as a change only: the first look and every later flip, as a 1 or a 0.
         val heldNow = homeHeld()
         if (heldNow != lastHomeHeld) {

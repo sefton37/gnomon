@@ -698,6 +698,17 @@
     <string name="cannot_know_network_state">Anything about the network. Gnomon has no internet access.</string>
     <string name="security_cannot_title">What cannot be stopped</string>
     <string name="security_cannot_body">On a phone that is rooted or already compromised, other software can read Gnomon\'s memory while it runs, capture the screen and tap for you. Encryption protects a stolen copy of the files, not a phone that is already taken over.</string>
+    <string name="reach_title">Reach</string>
+    <string name="reach_off_note">Off. Gnomon counts nothing. When it is on, Gnomon notes for each app how many times it came to the front and for how long, and nothing else: no screen content, no times of day. Android asks you to allow usage access first. The counts stay on this phone.</string>
+    <string name="reach_on_note">On. Counts of visits and time on screen for the latest day with any. Turning it off deletes them.</string>
+    <string name="reach_needs_access">Usage access is not allowed for Gnomon in Android, so nothing is being counted.</string>
+    <string name="reach_empty">Nothing was counted for this day.</string>
+    <string name="button_reach_on">Turn on reach</string>
+    <string name="button_reach_off">Turn off and delete counts</string>
+    <string name="button_reach_settings">Open usage access</string>
+    <string name="reach_on_description">Turn on reach: count visits and time on screen for each app, on this phone only</string>
+    <string name="reach_off_description">Turn off reach and delete its counts and suggestions</string>
+    <string name="reach_settings_description">Open Android\'s usage access page, where you allow or revoke it</string>
     <string name="button_lock_now">Lock now</string>
     <string name="lock_now_description">Lock now: close the chat memory and ask for the phone lock before it opens again</string>
     <string name="security_locked">Locked. The chat memory needs the phone lock to open again.</string>

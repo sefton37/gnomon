@@ -125,7 +125,8 @@ def overclaims(text):
 
 def privacy_problems(priv, manifest):
     bad = [("privacy.md lost: " + ln) for ln in PRIVACY_LINES if ln not in priv]
-    perms = [m.group(0) for m in re.finditer(r"<uses-permission[^>]*>", manifest) if "tools:node=\"remove\"" not in m.group(0)]
+    perms = [m.group(0) for m in re.finditer(r"<uses-permission[^>]*>", manifest)
+             if "tools:node=\"remove\"" not in m.group(0) and "android.permission.PACKAGE_USAGE_STATS" not in m.group(0)]
     if perms:
         bad.append("the manifest requests permissions: %s" % perms)
     return bad

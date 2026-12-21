@@ -3,10 +3,35 @@ import os
 import re
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 
-BT = os.environ["BUILD_TOOLS"]
-APK = os.environ["RELEASE_APK"]
+BT = os.environ.get("BUILD_TOOLS", "")
+APK = os.environ.get("RELEASE_APK", "")
 NS = "http://schemas.android.com/apk/res/android:"
+# The whole permission list Gnomon may ever declare. Contacts and calendar are read on the phone for the Play overlay, and
+# usage access is opt-in reach counting; anything else (INTERNET, QUERY_ALL_PACKAGES, an accessibility bind) fails the build.
+ALLOWED_PERMISSIONS = ("READ_CONTACTS", "READ_CALENDAR", "PACKAGE_USAGE_STATS")
+
+
+def rejected_permissions(names):
+    """The short names in `names` that are outside the allowlist."""
+    short = [n.replace("android.permission.", "") for n in names]
+    return sorted(n for n in set(short) if n not in ALLOWED_PERMISSIONS)
+
+
+def allowlist_line(names):
+    bad = rejected_permissions(names)
+    return ("ALLOWLIST=rejected %s" % ",".join(bad)) if bad else "ALLOWLIST=ok"
+
+
+def allowlist_manifest(path):
+    """`apk_facts.py allowlist <manifest.xml>`: check a plain-XML manifest's uses-permission names."""
+    ns = "{http://schemas.android.com/apk/res/android}"
+    root = ET.parse(path).getroot()
+    names = [e.get(ns + "name", "") for e in root.iter() if e.tag in ("uses-permission", "uses-permission-sdk-23")]
+    line = allowlist_line(names)
+    print(line)
+    return 0 if line == "ALLOWLIST=ok" else 1
 
 
 def run(*cmd):
@@ -95,6 +120,7 @@ def main():
     print("COMPILE_SDK=%s" % manifest.attrs.get("compileSdkVersion"))
     print("VERSION_NAME=%s" % manifest.attrs.get("versionName"))
     print("PERMISSIONS=%s" % (",".join(p.replace("android.permission.", "") for p in perms) or "none"))
+    print(allowlist_line(perms))
     print("INTERNET=%s" % ("present" if "android.permission.INTERNET" in perms else "absent"))
     print("QUERY_ALL_PACKAGES=%s" % ("present" if "android.permission.QUERY_ALL_PACKAGES" in perms else "absent"))
     print("DEBUGGABLE=%s" % ("true" if app.attrs.get("debuggable") == "true" else "false"))
@@ -104,8 +130,10 @@ def main():
     print("LISTENER_BIND_PERMISSION=%s" % yn(listener))
     print("LAUNCHER_QUERY=%s" % yn(query))
     print("LAUNCHER_FILTER=%s" % yn(launcher_filter))
-    return 0
+    return 1 if rejected_permissions(perms) else 0
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "allowlist":
+        sys.exit(allowlist_manifest(sys.argv[2]))
     sys.exit(main())

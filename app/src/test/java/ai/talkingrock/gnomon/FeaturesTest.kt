@@ -24,7 +24,12 @@ class FeaturesTest {
         // It is read from the Person extra the notification already carries: the manifest asks for no contacts permission.
         val manifest = listOf("src/main/AndroidManifest.xml", "app/src/main/AndroidManifest.xml").map(::File).first { it.isFile }
         assertFalse(manifest.readText().contains("CONTACTS"))
-        assertFalse(manifest.readText().contains("uses-permission "))
+        // K4 adds one opt-in permission (usage access, for reach counts); nothing else may be declared.
+        // An element marked tools:node="remove" strips a library's permission from the merge; it declares nothing.
+        val declared = Regex("<uses-permission[^>]*>").findAll(manifest.readText()).map { it.value }
+            .filter { !it.contains("tools:node=\"remove\"") }
+            .map { Regex("android:name=\"([^\"]+)\"").find(it)!!.groupValues[1] }.toSet()
+        assertTrue("undeclared extras: $declared", declared.all { it == "android.permission.PACKAGE_USAGE_STATS" })
     }
 
     @Test

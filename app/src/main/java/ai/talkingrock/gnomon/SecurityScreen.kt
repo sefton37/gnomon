@@ -59,12 +59,12 @@ private fun levelText(level: String?): Int = when (level) {
 /**
  * The Security screen: what the phone shows about itself (advisory), where the keys live, which outside accessibility
  * services are on, what Gnomon cannot tell, what it cannot stop, and the two buttons that act: Lock now and Wipe
- * everything. Wipe takes two taps (the second is a different button), and [onWipe] is what the caller guards with the
+ * everything. It also holds the Reach switch (off by default). Wipe takes two taps (the second is a different button), and [onWipe] is what the caller guards with the
  * phone lock. The screen draws nothing secret.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SecurityScreen(onLockNow: () -> Unit, onWipe: () -> Unit, onClose: () -> Unit) {
+fun SecurityScreen(resumes: Int, onLockNow: () -> Unit, onWipe: () -> Unit, onClose: () -> Unit) {
     val strings = rememberStrings()
     val context = LocalContext.current
     val lines = remember { Posture.assess(Posture.collect(context)) }
@@ -103,6 +103,7 @@ fun SecurityScreen(onLockNow: () -> Unit, onWipe: () -> Unit, onClose: () -> Uni
                 BasicText(strings.text(R.string.security_a11y_note), style = body(Theme.DIM, 11.5f))
                 PixelText(strings.text(R.string.security_cannot_know_title), 2.dp, Color(Theme.SUN))
                 for (id in Posture.CANNOT_KNOW) BasicText(strings.text(cannotKnow(id)), style = body(Theme.FG, 12f))
+                ReachSection(resumes)
                 PixelText(strings.text(R.string.security_cannot_title), 2.dp, Color(Theme.SUN))
                 BasicText(strings.text(R.string.security_cannot_body), style = body(Theme.FG, 12f), modifier = Modifier.testTag("security_cannot_body"))
                 if (locked) BasicText(strings.text(R.string.security_locked), style = body(Theme.FG, 12.5f), modifier = Modifier.testTag("security_locked"))
